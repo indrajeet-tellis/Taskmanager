@@ -1,0 +1,473 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Research Context",
+  "tech_stack_analysis": {
+    "frontend": {
+      "framework": "Next.js 15",
+      "version": "15.x",
+      "best_practices": [
+        "Use App Router for new projects with proper route groups",
+        "Implement Server Components by default, Client Components only when needed",
+        "Use TypeScript for type safety and better developer experience",
+        "Optimize images with Next.js Image component and proper sizing",
+        "Implement proper SEO with metadata API and dynamic sitemaps",
+        "Use environment variables for configuration with NEXT_PUBLIC_ prefix for client-side",
+        "Implement proper error boundaries for both client and server components",
+        "Use React 19 features like Server Actions for data mutations",
+        "Implement incremental static regeneration (ISR) for dynamic content",
+        "Use proper caching strategies with Next.js data cache"
+      ],
+      "recommended_patterns": [
+        "App Router with parallel routes and intercepts for complex UIs",
+        "Server Actions for form handling and data mutations",
+        "Route groups for organizing application structure",
+        "Layouts for shared UI components and state management",
+        "Client-side state management with React Context or Zustand",
+        "API routes for backend integration and external API calls",
+        "Middleware for authentication, redirects, and request modification",
+        "Dynamic imports for code splitting and performance optimization"
+      ],
+      "common_pitfalls": [
+        "Overusing Client Components when Server Components would suffice",
+        "Not properly managing authentication state across server and client",
+        "Ignoring TypeScript strict mode configuration",
+        "Not implementing proper error boundaries and loading states",
+        "Over-reliance on useEffect for data fetching instead of Server Components",
+        "Not optimizing bundle size with proper imports and tree shaking",
+        "Forgetting to implement proper SEO and metadata",
+        "Not using Next.js Image component properly causing layout shifts"
+      ]
+    },
+    "backend": {
+      "framework": "Node.js (Express/NestJS)",
+      "version": "Node.js 20+",
+      "best_practices": [
+        "Use TypeScript for type safety and better maintainability",
+        "Implement proper middleware architecture for cross-cutting concerns",
+        "Use environment variables for configuration management",
+        "Implement proper error handling with custom error classes",
+        "Use async/await patterns consistently for asynchronous operations",
+        "Implement proper logging with structured log formats",
+        "Use dependency injection for better testability and modularity",
+        "Implement rate limiting and request validation middleware",
+        "Use proper database connection pooling and transaction management",
+        "Implement health check endpoints for monitoring"
+      ],
+      "recommended_patterns": [
+        "Repository pattern for data access abstraction",
+        "Service layer pattern for business logic separation",
+        "Controller/Handler pattern for request handling",
+        "Middleware pattern for cross-cutting concerns",
+        "Observer pattern for event-driven architecture",
+        "Factory pattern for creating instances with dependencies",
+        "Strategy pattern for different payment or notification providers",
+        "Circuit breaker pattern for external service calls"
+      ],
+      "common_pitfalls": [
+        "Not properly handling async operations and promises",
+        "Implementing authentication and authorization logic in controllers instead of middleware",
+        "Not using proper input validation and sanitization",
+        "Not implementing proper error handling and logging",
+        "Not using connection pooling for database connections",
+        "Not implementing proper CORS and security headers",
+        "Not using proper environment variable management",
+        "Not implementing proper rate limiting and DoS protection"
+      ]
+    },
+    "database": {
+      "type": "MySQL",
+      "version": "MySQL 8.0+",
+      "best_practices": [
+        "Use proper indexing for frequently queried columns",
+        "Implement proper foreign key constraints for data integrity",
+        "Use appropriate data types to minimize storage and improve performance",
+        "Implement proper database connection pooling",
+        "Use prepared statements to prevent SQL injection",
+        "Implement proper backup and recovery strategies",
+        "Use proper database normalization for data integrity",
+        "Implement proper query optimization and execution plan analysis",
+        "Use proper isolation levels for transactions",
+        "Implement proper monitoring and performance tuning"
+      ],
+      "indexing_strategies": [
+        "Index foreign key columns for better join performance",
+        "Index columns used in WHERE clauses frequently",
+        "Use composite indexes for multi-column queries",
+        "Index columns used in ORDER BY clauses",
+        "Use partial indexes for large text columns",
+        "Regularly analyze and maintain indexes",
+        "Use covering indexes to avoid table access",
+        "Index columns used in GROUP BY operations"
+      ],
+      "common_pitfalls": [
+        "Not properly indexing frequently queried columns",
+        "Using SELECT * in queries instead of specific columns",
+        "Not using proper foreign key constraints",
+        "Not implementing proper transaction management",
+        "Not using prepared statements leading to SQL injection risks",
+        "Not properly normalizing database schema",
+        "Not implementing proper backup strategies",
+        "Not monitoring database performance and query execution plans"
+      ]
+    },
+    "infrastructure": {
+      "platform": "AWS ECS / Railway",
+      "services": [
+        "AWS ECS for container orchestration",
+        "AWS RDS for managed MySQL database",
+        "AWS ElastiCache for Redis",
+        "AWS S3 for file storage",
+        "AWS SES for email services",
+        "CloudWatch for monitoring and logging",
+        "GitHub Actions for CI/CD"
+      ],
+      "best_practices": [
+        "Use infrastructure as code (IaC) for reproducible deployments",
+        "Implement proper containerization with Docker",
+        "Use proper environment and configuration management",
+        "Implement proper logging and monitoring",
+        "Use proper security groups and network segmentation",
+        "Implement proper backup and disaster recovery strategies",
+        "Use proper load balancing and auto-scaling",
+        "Implement proper secrets management",
+        "Use proper cost optimization strategies",
+        "Implement proper CI/CD pipelines"
+      ],
+      "recommended_patterns": [
+        "Microservices architecture for scalability",
+        "Event-driven architecture for decoupled services",
+        "CQRS pattern for read/write separation",
+        "Saga pattern for distributed transactions",
+        "Circuit breaker pattern for resilience",
+        "Observer pattern for event notifications",
+        "Factory pattern for service creation",
+        "Strategy pattern for multi-tenant configurations"
+      ],
+      "common_pitfalls": [
+        "Not properly managing container dependencies and startup order",
+        "Not implementing proper health checks and readiness probes",
+        "Not using proper secrets management",
+        "Not implementing proper monitoring and alerting",
+        "Not properly managing database connections in containerized environment",
+        "Not implementing proper backup strategies",
+        "Not properly configuring auto-scaling policies",
+        "Not implementing proper cost monitoring and optimization"
+      ]
+    }
+  },
+  "architectural_patterns": [
+    {
+      "pattern": "Multi-tenant SaaS Architecture",
+      "description": "Architecture pattern for serving multiple tenants from a single application instance",
+      "when_to_use": "When building a SaaS application that needs to serve multiple customers from a shared infrastructure",
+      "example": "Implement tenant identification by subdomain (salonA.app.com) and row-based security with tenant_id",
+      "benefits": ["Cost efficiency", "Easier maintenance", "Centralized updates", "Resource optimization"],
+      "drawbacks": ["Security complexity", "Performance interference", "Customization limitations", "Backup complexity"]
+    },
+    {
+      "pattern": "Repository Pattern",
+      "description": "Abstracts data access logic and provides a clean interface for data operations",
+      "when_to_use": "When you need to decouple business logic from data access and improve testability",
+      "example": "Create a UserRepository class that handles all user data operations with different data sources",
+      "benefits": ["Testability", "Maintainability", "Flexibility", "Separation of concerns"],
+      "drawbacks": ["Additional abstraction layer", "More boilerplate code", "Over-engineering for simple CRUD"]
+    },
+    {
+      "pattern": "CQRS (Command Query Responsibility Segregation)",
+      "description": "Separates read and write operations for better scalability and performance",
+      "when_to_use": "When you have different requirements for read and write operations or high read/write ratios",
+      "example": "Separate commands for booking appointments from queries for fetching appointment data",
+      "benefits": ["Scalability", "Performance", "Clear separation of concerns", "Optimized data models"],
+      "drawbacks": ["Complexity", "Eventual consistency", "More code to maintain", "Learning curve"]
+    },
+    {
+      "pattern": "Event-Driven Architecture",
+      "description": "Uses events to communicate between services and components for loose coupling",
+      "when_to_use": "When building microservices or need asynchronous communication between components",
+      "example": "Publish AppointmentBooked event that triggers email, SMS, and notification services",
+      "benefits": ["Loose coupling", "Scalability", "Resilience", "Better separation of concerns"],
+      "drawbacks": ["Complex debugging", "Event ordering challenges", "Event schema management", "Testing complexity"]
+    },
+    {
+      "pattern": "Circuit Breaker Pattern",
+      "description": "Prevents cascading failures by stopping requests to failing services",
+      "when_to_use": "When calling external services that might fail or timeout",
+      "example": "Implement circuit breaker for Stripe payment API calls with fallback behavior",
+      "benefits": ["System resilience", "Prevents cascading failures", "Graceful degradation", "Better user experience"],
+      "drawbacks": ["Added complexity", "Configuration overhead", "Potential for false positives", "Monitoring challenges"]
+    }
+  ],
+  "recommended_libraries": [
+    {
+      "name": "zod",
+      "category": "validation",
+      "purpose": "Runtime type validation and schema definition",
+      "why_recommended": "Type-safe validation that works seamlessly with TypeScript, excellent for API request/response validation",
+      "installation": "npm install zod"
+    },
+    {
+      "name": "Prisma",
+      "category": "database",
+      "purpose": "Type-safe database client and ORM",
+      "why_recommended": "Excellent TypeScript integration, auto-generated types, and great migration management",
+      "installation": "npm install prisma @prisma/client"
+    },
+    {
+      "name": "NextAuth.js",
+      "category": "authentication",
+      "purpose": "Authentication solution for Next.js applications",
+      "why_recommended": "Built specifically for Next.js, supports multiple OAuth providers, handles JWT and sessions",
+      "installation": "npm install next-auth"
+    },
+    {
+      "name": "BullMQ",
+      "category": "queue",
+      "purpose": "Redis-backed job queue for background processing",
+      "why_recommended": "Reliable message queue with retry mechanisms, delayed jobs, and good monitoring capabilities",
+      "installation": "npm install bullmq"
+    },
+    {
+      "name": "nodemailer",
+      "category": "email",
+      "purpose": "Email sending library for Node.js",
+      "why_recommended": "Mature library with extensive transport options including AWS SES integration",
+      "installation": "npm install nodemailer"
+    },
+    {
+      "name": "twilio",
+      "category": "sms",
+      "purpose": "Twilio API client for SMS and WhatsApp messaging",
+      "why_recommended": "Official Twilio SDK with comprehensive support for SMS, WhatsApp, and voice",
+      "installation": "npm install twilio"
+    },
+    {
+      "name": "stripe",
+      "category": "payment",
+      "purpose": "Stripe payment processing library",
+      "why_recommended": "Official Stripe SDK with comprehensive payment processing, subscriptions, and webhook handling",
+      "installation": "npm install stripe"
+    },
+    {
+      "name": "Jest",
+      "category": "testing",
+      "purpose": "Testing framework with excellent TypeScript support",
+      "why_recommended": "Zero-config setup, great TypeScript integration, mocking capabilities, and snapshot testing",
+      "installation": "npm install --save-dev jest @types/jest ts-jest"
+    },
+    {
+      "name": "Playwright",
+      "category": "e2e-testing",
+      "purpose": "End-to-end testing framework",
+      "why_recommended": "Modern E2E testing with excellent performance, great debugging features, and multi-browser support",
+      "installation": "npm install --save-dev @playwright/test"
+    },
+    {
+      "name": "Winston",
+      "category": "logging",
+      "purpose": "Structured logging library",
+      "why_recommended": "Flexible logging with multiple transports, structured log formats, and good performance",
+      "installation": "npm install winston"
+    },
+    {
+      "name": "express-rate-limit",
+      "category": "security",
+      "purpose": "Rate limiting middleware for Express",
+      "why_recommended": "Simple but effective rate limiting to prevent abuse and DoS attacks",
+      "installation": "npm install express-rate-limit"
+    },
+    {
+      "name": "helmet",
+      "category": "security",
+      "purpose": "Security middleware for Express",
+      "why_recommended": "Sets various security headers to protect against common web vulnerabilities",
+      "installation": "npm install helmet"
+    },
+    {
+      "name": "cls-hooked",
+      "category": "logging",
+      "purpose": "Context tracking for request-scoped logging",
+      "why_recommended": "Enables request tracking across async operations for better observability",
+      "installation": "npm install cls-hooked"
+    },
+    {
+      "name": "multer",
+      "category": "file-upload",
+      "purpose": "File upload middleware for Express",
+      "why_recommended": "Robust file handling with support for multiple storage options and validation",
+      "installation": "npm install multer"
+    },
+    {
+      "name": "ioredis",
+      "category": "cache",
+      "purpose": "Redis client for Node.js",
+      "why_recommended": "High-performance Redis client with clustering, pipelining, and Lua scripting support",
+      "installation": "npm install ioredis"
+    }
+  ],
+  "testing_strategies": {
+    "unit_testing": {
+      "framework": "Jest",
+      "best_practices": [
+        "Test business logic in isolation from external dependencies",
+        "Mock all external dependencies (database, APIs, file systems)",
+        "Follow AAA pattern (Arrange, Act, Assert) for clear test structure",
+        "Use descriptive test names that explain what is being tested",
+        "Test edge cases and error conditions, not just happy paths",
+        "Keep tests small and focused on single behavior",
+        "Use test factories or builders for creating test data",
+        "Aim for high code coverage but focus on critical paths",
+        "Use TypeScript for type-safe test code",
+        "Implement proper setup and teardown for test isolation"
+      ],
+      "coverage_target": "80%"
+    },
+    "integration_testing": {
+      "framework": "Jest + Supertest",
+      "best_practices": [
+        "Test API endpoints with real database connections using test database",
+        "Use transaction rollback to ensure test isolation",
+        "Test both success and error scenarios for each endpoint",
+        "Validate response schemas and status codes",
+        "Test authentication and authorization middleware",
+        "Test database constraints and relationships",
+        "Use realistic test data that mirrors production scenarios",
+        "Clean up test data after each test suite",
+        "Test integration with external services using mocks or test environments",
+        "Validate cross-cutting concerns like logging and monitoring"
+      ]
+    },
+    "e2e_testing": {
+      "framework": "Playwright",
+      "best_practices": [
+        "Test critical user journeys from end to end",
+        "Use page object model pattern for maintainable tests",
+        "Test responsive design across different screen sizes",
+        "Test authentication flows including logout and session management",
+        "Test form validation and error handling",
+        "Test real-time features like appointment booking and notifications",
+        "Use test data fixtures for consistent test scenarios",
+        "Implement proper waits and synchronization for dynamic content",
+        "Test cross-browser compatibility (Chrome, Firefox, Safari)",
+        "Include accessibility testing in E2E test suite"
+      ]
+    }
+  },
+  "security_considerations": [
+    {
+      "area": "Authentication",
+      "recommendation": "Use JWT with refresh tokens stored in httpOnly cookies, implement proper token validation and rotation",
+      "priority": "critical"
+    },
+    {
+      "area": "Multi-tenant Data Isolation",
+      "recommendation": "Implement row-level security with tenant_id in all database queries, validate tenant context on every request",
+      "priority": "critical"
+    },
+    {
+      "area": "Input Validation",
+      "recommendation": "Validate all user inputs using Zod schemas on both client and server sides",
+      "priority": "critical"
+    },
+    {
+      "area": "Payment Processing",
+      "recommendation": "Never store raw payment card data, use Stripe Elements for card inputs, implement proper webhook signature validation",
+      "priority": "critical"
+    },
+    {
+      "area": "Data Encryption",
+      "recommendation": "Encrypt sensitive data at rest using AES-256, use TLS 1.3 for all communications",
+      "priority": "high"
+    },
+    {
+      "area": "API Security",
+      "recommendation": "Implement rate limiting, CORS configuration, and request size limits",
+      "priority": "high"
+    },
+    {
+      "area": "Session Management",
+      "recommendation": "Use secure, httpOnly cookies with SameSite attribute, implement proper session timeout and invalidation",
+      "priority": "high"
+    },
+    {
+      "area": "SQL Injection Prevention",
+      "recommendation": "Use parameterized queries and ORM with prepared statements, avoid raw SQL queries",
+      "priority": "high"
+    },
+    {
+      "area": "XSS Prevention",
+      "recommendation": "Implement Content Security Policy, sanitize user-generated content, use auto-escaping templates",
+      "priority": "medium"
+    },
+    {
+      "area": "File Upload Security",
+      "recommendation": "Validate file types and sizes, scan uploads for malware, store files in secure S3 buckets with proper permissions",
+      "priority": "medium"
+    },
+    {
+      "area": "Environment Variables",
+      "recommendation": "Never commit secrets to version control, use proper secrets management in production",
+      "priority": "medium"
+    },
+    {
+      "area": "Logging Security",
+      "recommendation": "Never log sensitive data like passwords or tokens, implement proper log rotation and secure storage",
+      "priority": "low"
+    }
+  ],
+  "performance_optimization": [
+    {
+      "technique": "Database Query Optimization",
+      "description": "Optimize database queries with proper indexing, query planning, and connection pooling",
+      "when_to_apply": "When API response times are slow due to database operations"
+    },
+    {
+      "technique": "Redis Caching Strategy",
+      "description": "Cache frequently accessed data like salon information, service lists, and user sessions",
+      "when_to_apply": "For data that doesn't change often but is accessed frequently"
+    },
+    {
+      "technique": "CDN Implementation",
+      "description": "Use CloudFront or similar CDN to cache static assets and API responses globally",
+      "when_to_apply": "For static assets and API responses that can be cached"
+    },
+    {
+      "technique": "Database Read Replicas",
+      "description": "Implement read replicas to offload read operations from primary database",
+      "when_to_apply": "When read operations significantly outnumber write operations"
+    },
+    {
+      "technique": "Image Optimization",
+      "description": "Optimize and serve images in appropriate formats (WebP, AVIF) with proper sizing",
+      "when_to_apply": "For all user-uploaded and static images"
+    },
+    {
+      "technique": "Lazy Loading Implementation",
+      "description": "Implement lazy loading for images and components that are not immediately visible",
+      "when_to_apply": "For long pages with content below the fold"
+    },
+    {
+      "technique": "API Response Compression",
+      "description": "Enable gzip compression for API responses and implement response pagination",
+      "when_to_apply": "For API endpoints returning large amounts of data"
+    },
+    {
+      "technique": "Connection Pooling",
+      "description": "Implement proper connection pooling for database and Redis connections",
+      "when_to_apply": "For all database and cache connections in production"
+    },
+    {
+      "technique": "Background Job Processing",
+      "description": "Move heavy operations like email sending and report generation to background jobs",
+      "when_to_apply": "For operations that don't need immediate response"
+    },
+    {
+      "technique": "Server-Side Rendering (SSR)",
+      "description": "Use Next.js SSR for initial page loads and static generation for content pages",
+      "when_to_apply": "For pages that need fast initial load and good SEO"
+    }
+  ],
+  "metadata": {
+    "generated_at": "2025-10-25T00:00:00Z",
+    "generated_by": "research-agent"
+  }
+}

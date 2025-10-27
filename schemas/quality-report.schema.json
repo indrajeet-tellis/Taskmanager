@@ -1,0 +1,156 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Quality Report Schema",
+  "description": "Schema for final quality validation report",
+  "type": "object",
+  "required": ["overall_score", "validation_results", "ready_for_development"],
+  "properties": {
+    "overall_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Overall quality score (0-100)"
+    },
+    "ready_for_development": {
+      "type": "boolean",
+      "description": "Whether tasks are ready for AI agents to execute"
+    },
+    "validation_results": {
+      "type": "object",
+      "properties": {
+        "completeness_check": {
+          "type": "object",
+          "properties": {
+            "score": {"type": "number", "minimum": 0, "maximum": 100},
+            "passed": {"type": "boolean"},
+            "issues": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "task_id": {"type": "string"},
+                  "field": {"type": "string"},
+                  "issue": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "architecture_alignment": {
+          "type": "object",
+          "properties": {
+            "score": {"type": "number", "minimum": 0, "maximum": 100},
+            "passed": {"type": "boolean"},
+            "conflicts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "task_id": {"type": "string"},
+                  "conflict": {"type": "string"},
+                  "severity": {"type": "string", "enum": ["critical", "high", "medium", "low"]}
+                }
+              }
+            }
+          }
+        },
+        "dependency_validation": {
+          "type": "object",
+          "properties": {
+            "score": {"type": "number", "minimum": 0, "maximum": 100},
+            "passed": {"type": "boolean"},
+            "issues": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "type": {"type": "string", "enum": ["circular_dependency", "missing_dependency", "invalid_reference"]},
+                  "task_ids": {"type": "array", "items": {"type": "string"}},
+                  "description": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "test_coverage": {
+          "type": "object",
+          "properties": {
+            "score": {"type": "number", "minimum": 0, "maximum": 100},
+            "passed": {"type": "boolean"},
+            "tasks_without_tests": {
+              "type": "array",
+              "items": {"type": "string"}
+            }
+          }
+        },
+        "ai_readiness": {
+          "type": "object",
+          "properties": {
+            "score": {"type": "number", "minimum": 0, "maximum": 100},
+            "passed": {"type": "boolean"},
+            "insufficient_context": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "task_id": {"type": "string"},
+                  "missing": {"type": "array", "items": {"type": "string"}}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "critical_issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "severity": {"type": "string", "enum": ["critical", "high", "medium", "low"]},
+          "category": {"type": "string"},
+          "description": {"type": "string"},
+          "affected_tasks": {"type": "array", "items": {"type": "string"}},
+          "recommendation": {"type": "string"}
+        }
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Recommendations for improvement"
+      }
+    },
+    "statistics": {
+      "type": "object",
+      "properties": {
+        "total_epics": {"type": "number"},
+        "total_stories": {"type": "number"},
+        "total_tasks": {"type": "number"},
+        "tasks_with_dependencies": {"type": "number"},
+        "average_complexity": {"type": "string"},
+        "estimated_total_hours": {"type": "number"}
+      }
+    },
+    "human_review_required": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "task_id": {"type": "string"},
+          "reason": {"type": "string"},
+          "priority": {"type": "string", "enum": ["critical", "high", "medium", "low"]}
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "generated_at": {"type": "string", "format": "date-time"},
+        "generated_by": {"type": "string", "const": "quality-auditor-agent"}
+      }
+    }
+  }
+}
+

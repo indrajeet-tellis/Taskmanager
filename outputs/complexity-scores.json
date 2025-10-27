@@ -1,0 +1,1611 @@
+{
+  "complexity_analysis": [
+    {
+      "task_id": "TASK-001",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "This task involves setting up multi-tenant database schema with Prisma ORM configuration. It requires understanding of database design, multi-tenancy patterns, and ORM configuration. Estimated 6 hours with database schema creation, migrations, and seeding scripts. Medium complexity due to multi-tenant architecture considerations and database relationship management.",
+      "estimated_loc": 150,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 4,
+        "external_dependencies": 2
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Database schema design affects all future functionality",
+        "Multi-tenant isolation critical for data security",
+        "Migration complexity could break existing data"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-002",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Tenant registration API with Stripe subscription integration requires payment processing, webhooks, database transactions, and comprehensive validation. Involves multiple external services (Stripe, AWS SES) and complex error handling. High business risk as this is revenue-generating functionality. Estimated 8 hours with integration testing required.",
+      "estimated_loc": 300,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 3
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Payment processing security requirements",
+        "Stripe integration complexity",
+        "Webhook reliability and idempotency",
+        "Business revenue critical functionality"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-003",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Registration UI with form validation and payment integration involves frontend development with Stripe Elements, form validation, and state management. Requires responsive design and user experience considerations. Estimated 6 hours with modern React/Next.js patterns and TypeScript validation.",
+      "estimated_loc": 200,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 5,
+        "external_dependencies": 2
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Payment UI security compliance",
+        "Form validation edge cases",
+        "User experience critical for conversion"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-004",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "JWT authentication system with refresh tokens requires security implementation, token management, secure storage, and comprehensive error handling. Critical security component with high risk if implemented incorrectly. Estimated 8 hours with security considerations and testing.",
+      "estimated_loc": 250,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 6,
+        "external_dependencies": 2
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Security-critical authentication implementation",
+        "JWT token management and rotation",
+        "Potential for unauthorized access",
+        "Compliance with security standards"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-005",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Authentication middleware and protected route system involves middleware implementation, route protection logic, and error handling. Moderate complexity due to security implications and integration with the authentication system. Estimated 5 hours with comprehensive testing.",
+      "estimated_loc": 120,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 4,
+        "external_dependencies": 1
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Route protection security implications",
+        "Integration complexity with auth system"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-006",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Login UI with tenant identification and error handling requires frontend development with form validation, tenant selection, and user experience design. Moderate complexity due to multi-tenant considerations. Estimated 4 hours with responsive design.",
+      "estimated_loc": 100,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "low",
+        "number_of_files": 3,
+        "external_dependencies": 1
+      },
+      "risk_level": "low",
+      "risk_factors": [
+        "User experience critical for first impressions"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-007",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Role-based access control database schema requires database design with proper relationships and constraints. Medium complexity due to security implications and data model complexity. Estimated 6 hours with migration scripts and testing.",
+      "estimated_loc": 80,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 3,
+        "external_dependencies": 1
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Database design affects entire permission system",
+        "Security implications of RBAC implementation"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-008",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Authorization middleware and permission checking system requires complex logic for role-based access control, permission evaluation, and security implementation. Critical security component with high business impact. Estimated 7 hours with comprehensive testing.",
+      "estimated_loc": 200,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 5,
+        "external_dependencies": 2
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Security-critical authorization logic",
+        "Complex permission evaluation",
+        "Risk of privilege escalation vulnerabilities",
+        "Business-critical access control"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-009",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Staff role management UI with permission assignment interface requires frontend development with complex forms, role management, and user experience design. Medium complexity due to permission system integration. Estimated 8 hours with comprehensive UI testing.",
+      "estimated_loc": 250,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 6,
+        "external_dependencies": 2
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Permission assignment security implications",
+        "Complex UI state management"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-010",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Secure password reset system with token generation requires security implementation, token management, email integration, and secure workflows. Moderate complexity due to security requirements. Estimated 6 hours with security testing.",
+      "estimated_loc": 150,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 5,
+        "external_dependencies": 2
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Security implications for password reset",
+        "Token generation and validation security",
+        "Email delivery reliability"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-011",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Password reset UI with secure token handling involves frontend development with form validation, token management, and user experience. Moderate complexity due to security considerations. Estimated 4 hours with responsive design and security testing.",
+      "estimated_loc": 80,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 3,
+        "external_dependencies": 1
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Security of token handling in frontend",
+        "User experience for password reset flow"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-012",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "TOTP two-factor authentication system requires security implementation, time-based token generation, QR code generation, and secure backup codes. High complexity due to security requirements and user experience. Estimated 8 hours with comprehensive security testing.",
+      "estimated_loc": 200,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 6,
+        "external_dependencies": 2
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Security-critical 2FA implementation",
+        "Time-based token synchronization",
+        "Backup code management security",
+        "User account access security"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-013",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Update authentication flow to support 2FA verification involves modifying existing authentication logic, adding verification steps, and updating UI components. Medium complexity due to integration with existing systems. Estimated 6 hours with regression testing.",
+      "estimated_loc": 120,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 5,
+        "external_dependencies": 1
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Risk of breaking existing authentication",
+        "Complex state management for 2FA flow"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-014",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Appointment database schema and relationships requires database design with complex relationships, time-based data, and business logic integration. Medium complexity due to appointment scheduling complexity. Estimated 6 hours with migration scripts.",
+      "estimated_loc": 100,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 4,
+        "external_dependencies": 1
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Complex appointment relationships",
+        "Time zone considerations",
+        "Business logic integration"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-015",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Appointment API endpoints with conflict detection requires complex business logic, time-based calculations, conflict resolution algorithms, and comprehensive validation. High complexity due to appointment scheduling complexity. Estimated 8 hours with extensive testing.",
+      "estimated_loc": 300,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "medium",
+        "testing_difficulty": "high",
+        "number_of_files": 7,
+        "external_dependencies": 2
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Complex conflict detection algorithms",
+        "Business-critical appointment scheduling",
+        "Time-based calculation complexity",
+        "Risk of double-booking"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-016",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Embeddable booking widget for external websites requires frontend development with iframes, cross-origin communication, responsive design, and external API integration. High complexity due to embeddable nature. Estimated 10 hours with cross-browser testing.",
+      "estimated_loc": 350,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 3
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Cross-origin security considerations",
+        "Responsive design across different websites",
+        "External integration complexity",
+        "Performance optimization for embedding"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-017",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Public booking API with availability checking requires complex business logic, real-time availability checking, rate limiting, and comprehensive validation. High complexity due to public-facing nature and performance requirements. Estimated 8 hours with load testing.",
+      "estimated_loc": 280,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "medium",
+        "testing_difficulty": "high",
+        "number_of_files": 6,
+        "external_dependencies": 2
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Public API security requirements",
+        "Performance under high load",
+        "Real-time availability complexity",
+        "Rate limiting and abuse prevention"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-018",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Staff availability and scheduling database schema requires database design with complex time-based relationships and business rules. Medium complexity due to scheduling complexity. Estimated 8 hours with migration scripts.",
+      "estimated_loc": 120,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 4,
+        "external_dependencies": 1
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Complex scheduling relationships",
+        "Time-based data modeling",
+        "Business rule integration"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-019",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Staff availability management API endpoints requires complex business logic, time-based calculations, availability conflict detection, and comprehensive validation. High complexity due to scheduling algorithms. Estimated 6 hours with extensive testing.",
+      "estimated_loc": 250,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "medium",
+        "testing_difficulty": "high",
+        "number_of_files": 7,
+        "external_dependencies": 2
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Complex availability algorithms",
+        "Time-based calculation complexity",
+        "Staff scheduling business logic",
+        "Risk of availability conflicts"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-020",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Staff scheduling UI with calendar interface requires complex frontend development with drag-and-drop, calendar components, state management, and real-time updates. High complexity due to UI interaction complexity. Estimated 10 hours with extensive UX testing.",
+      "estimated_loc": 400,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 9,
+        "external_dependencies": 3
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Complex UI interaction patterns",
+        "Real-time synchronization complexity",
+        "Drag-and-drop implementation",
+        "Calendar component integration"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-021",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Automated reminder system with BullMQ requires queue management, scheduled jobs, email/SMS integration, and error handling. High complexity due to distributed system considerations and reliability requirements. Estimated 8 hours with comprehensive testing.",
+      "estimated_loc": 250,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 7,
+        "external_dependencies": 3
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Queue reliability and error handling",
+        "Scheduled job execution complexity",
+        "External service integration dependencies",
+        "Reminder delivery reliability"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-022",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Reminder template management system involves CRUD operations, template editing, and dynamic content generation. Medium complexity due to template engine integration and content management. Estimated 6 hours with template testing.",
+      "estimated_loc": 150,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 5,
+        "external_dependencies": 2
+      },
+      "risk_level": "low",
+      "risk_factors": [
+        "Template rendering security",
+        "Content management complexity"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-023",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Booking conflict detection algorithm requires complex business logic, time-based calculations, and optimization algorithms. High complexity due to algorithmic challenge and performance requirements. Estimated 8 hours with algorithm testing.",
+      "estimated_loc": 200,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "medium",
+        "testing_difficulty": "high",
+        "number_of_files": 6,
+        "external_dependencies": 1
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Algorithm complexity and performance",
+        "Business logic accuracy",
+        "Risk of missed conflicts",
+        "Performance under high volume"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-024",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Conflict resolution UI with suggestion system requires complex frontend development, AI/ML integration for suggestions, and sophisticated user interaction patterns. High complexity due to recommendation algorithms. Estimated 8 hours with UX testing.",
+      "estimated_loc": 300,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 3
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Complex recommendation algorithms",
+        "UI/UX complexity",
+        "Integration with conflict detection"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-025",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Waitlist management database schema requires database design with queue management and business rules. Medium complexity due to waitlist logic and ordering. Estimated 6 hours with migration scripts.",
+      "estimated_loc": 80,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 3,
+        "external_dependencies": 1
+      },
+      "risk_level": "low",
+      "risk_factors": [
+        "Queue ordering logic",
+        "Business rule integration"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-026",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Waitlist API with notification system requires queue management algorithms, notification integration, and real-time updates. High complexity due to notification system and queue management. Estimated 8 hours with load testing.",
+      "estimated_loc": 220,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 7,
+        "external_dependencies": 3
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Queue management complexity",
+        "Notification delivery reliability",
+        "Real-time update requirements"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-027",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Customer waitlist management interface involves frontend development with queue visualization, customer communication, and waitlist management. Medium complexity due to UI state management. Estimated 6 hours with user testing.",
+      "estimated_loc": 180,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 5,
+        "external_dependencies": 2
+      },
+      "risk_level": "low",
+      "risk_factors": [
+        "Complex UI state management",
+        "Customer communication complexity"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-028",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Recurring appointment scheduling system requires complex business logic, calendar integration, exception handling, and automated scheduling. High complexity due to recurrence patterns and exception management. Estimated 10 hours with extensive testing.",
+      "estimated_loc": 350,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 9,
+        "external_dependencies": 3
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Complex recurrence pattern logic",
+        "Exception handling complexity",
+        "Automated scheduling reliability",
+        "Calendar integration challenges"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-029",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Recurring appointment management UI requires complex frontend with calendar integration, pattern visualization, and exception handling. High complexity due to UI interaction complexity. Estimated 8 hours with comprehensive UX testing.",
+      "estimated_loc": 280,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 3
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Complex UI interaction patterns",
+        "Recurrence pattern visualization",
+        "Exception handling UI complexity"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-030",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Client management database schema requires comprehensive database design with relationships, search optimization, and data integrity. Medium complexity due to comprehensive client data model. Estimated 6 hours with migration scripts.",
+      "estimated_loc": 120,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 4,
+        "external_dependencies": 1
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Comprehensive data model complexity",
+        "Search optimization requirements",
+        "Data integrity considerations"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-031",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Client management API with search and filtering requires complex query optimization, search algorithms, filtering logic, and performance optimization. High complexity due to search functionality and performance. Estimated 8 hours with load testing.",
+      "estimated_loc": 250,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "medium",
+        "testing_difficulty": "high",
+        "number_of_files": 7,
+        "external_dependencies": 2
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Search algorithm complexity",
+        "Performance optimization challenges",
+        "Complex filtering logic",
+        "Data privacy considerations"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-032",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Client management UI with advanced search requires complex frontend development with advanced filtering, search UI, and data visualization. High complexity due to UI interaction and data volume. Estimated 8 hours with performance testing.",
+      "estimated_loc": 300,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 3
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Complex search UI implementation",
+        "Performance with large datasets",
+        "Advanced filtering complexity",
+        "User experience challenges"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-033",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Service history and analytics tracking system requires data aggregation, analytics algorithms, historical data management, and performance optimization. High complexity due to analytics and data volume. Estimated 8 hours with analytics testing.",
+      "estimated_loc": 280,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "medium",
+        "testing_difficulty": "high",
+        "number_of_files": 7,
+        "external_dependencies": 3
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Data aggregation complexity",
+        "Analytics algorithm accuracy",
+        "Historical data management",
+        "Performance with large datasets"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-034",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Client segmentation and tagging system requires machine learning algorithms, data analysis, tagging logic, and automation features. High complexity due to segmentation algorithms and ML integration. Estimated 8 hours with algorithm testing.",
+      "estimated_loc": 250,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "medium",
+        "testing_difficulty": "high",
+        "number_of_files": 7,
+        "external_dependencies": 3
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Complex segmentation algorithms",
+        "ML model integration",
+        "Data privacy and compliance",
+        "Algorithm accuracy requirements"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-035",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Loyalty points system with rewards management requires complex business logic, points calculation algorithms, reward management, and gamification features. High complexity due to business rules and calculations. Estimated 10 hours with business logic testing.",
+      "estimated_loc": 350,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "medium",
+        "testing_difficulty": "high",
+        "number_of_files": 9,
+        "external_dependencies": 3
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Complex points calculation logic",
+        "Business rule complexity",
+        "Financial implications",
+        "Gamification feature complexity"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-036",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Client notes and special requirements tracking system involves CRUD operations, note management, and requirement tracking. Medium complexity due to data management and search functionality. Estimated 6 hours with user testing.",
+      "estimated_loc": 150,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 5,
+        "external_dependencies": 2
+      },
+      "risk_level": "low",
+      "risk_factors": [
+        "Data privacy considerations",
+        "Search functionality complexity"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-037",
+      "complexity_level": "EXPERT",
+      "recommended_llm": "claude-opus",
+      "reasoning": "GDPR compliance system for client data requires legal compliance implementation, data protection, consent management, and complex regulatory requirements. Expert complexity due to legal implications and compliance. Estimated 12 hours with legal review.",
+      "estimated_loc": 400,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "very_high",
+        "integration_complexity": "high",
+        "testing_difficulty": "very_high",
+        "number_of_files": 10,
+        "external_dependencies": 4
+      },
+      "risk_level": "critical",
+      "risk_factors": [
+        "Legal compliance requirements",
+        "Data protection regulations",
+        "Risk of regulatory violations",
+        "Complex consent management",
+        "Data retention and deletion policies"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-038",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "FullCalendar integration for interactive calendar interface requires frontend integration, calendar customization, and event management. Medium complexity due to third-party library integration. Estimated 6 hours with calendar testing.",
+      "estimated_loc": 120,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 4,
+        "external_dependencies": 2
+      },
+      "risk_level": "low",
+      "risk_factors": [
+        "Third-party library dependency",
+        "Calendar customization complexity"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-039",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Staff Profile Database Schema and Models requires database design with staff relationships, profile management, and business rules. Medium complexity due to staff relationship complexity. Estimated 6 hours with migration scripts.",
+      "estimated_loc": 100,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 4,
+        "external_dependencies": 1
+      },
+      "risk_level": "low",
+      "risk_factors": [
+        "Staff relationship complexity",
+        "Profile data management"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-040",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Staff Profile Management API Endpoints requires CRUD operations, profile management, and search functionality. Medium complexity due to API design and data management. Estimated 8 hours with API testing.",
+      "estimated_loc": 200,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 6,
+        "external_dependencies": 2
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Profile data security",
+        "API endpoint complexity"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-041",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Staff Profile Management UI Components requires frontend development with form management, profile editing, and user experience. Medium complexity due to UI component complexity. Estimated 8 hours with UI testing.",
+      "estimated_loc": 220,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 7,
+        "external_dependencies": 2
+      },
+      "risk_level": "low",
+      "risk_factors": [
+        "UI component complexity",
+        "Form validation requirements"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-042",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Performance Metrics Database Schema requires database design with metrics tracking, calculation rules, and data aggregation. Medium complexity due to metrics calculation complexity. Estimated 6 hours with migration scripts.",
+      "estimated_loc": 120,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 4,
+        "external_dependencies": 1
+      },
+      "risk_level": "low",
+      "risk_factors": [
+        "Metrics calculation complexity",
+        "Data aggregation challenges"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-043",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Performance Metrics Calculation Engine requires complex algorithms, data processing, calculation logic, and performance optimization. High complexity due to calculation algorithms and data processing. Estimated 8 hours with algorithm testing.",
+      "estimated_loc": 250,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "medium",
+        "testing_difficulty": "high",
+        "number_of_files": 7,
+        "external_dependencies": 3
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Complex calculation algorithms",
+        "Data processing performance",
+        "Metrics accuracy requirements",
+        "Large dataset processing"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-044",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Performance Dashboard UI with Visualizations requires complex frontend with data visualization, charts, and real-time updates. High complexity due to visualization complexity and real-time data. Estimated 8 hours with performance testing.",
+      "estimated_loc": 300,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 4
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Data visualization complexity",
+        "Real-time update performance",
+        "Chart library integration",
+        "Dashboard responsiveness"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-045",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Commission Calculation Database Schema requires database design with commission rules, calculation logic, and payment tracking. Medium complexity due to commission rule complexity. Estimated 6 hours with migration scripts.",
+      "estimated_loc": 100,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 4,
+        "external_dependencies": 1
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Commission rule complexity",
+        "Financial calculation accuracy",
+        "Payment tracking requirements"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-046",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Commission Calculation Engine requires complex business logic, calculation algorithms, rule processing, and financial accuracy. High complexity due to financial calculations and business rules. Estimated 10 hours with financial testing.",
+      "estimated_loc": 350,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "medium",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 3
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Financial calculation accuracy",
+        "Complex business rule processing",
+        "Commission rule complexity",
+        "Risk of calculation errors"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-047",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Commission Management Dashboard and API requires complex frontend with financial data visualization, commission tracking, and management interface. High complexity due to financial data and reporting. Estimated 8 hours with financial testing.",
+      "estimated_loc": 280,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 3
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Financial data visualization",
+        "Commission reporting complexity",
+        "Dashboard security requirements"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-048",
+      "complexity_level": "EXPERT",
+      "recommended_llm": "claude-opus",
+      "reasoning": "Staff Scheduling Optimization Engine requires AI/ML algorithms, optimization problems, constraint satisfaction, and complex business logic. Expert complexity due to optimization algorithms and ML integration. Estimated 15 hours with algorithm testing.",
+      "estimated_loc": 500,
+      "complexity_factors": {
+        "algorithmic_complexity": "very_high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "very_high",
+        "number_of_files": 12,
+        "external_dependencies": 5
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Complex optimization algorithms",
+        "ML model integration",
+        "Algorithm accuracy requirements",
+        "Performance optimization challenges",
+        "Business impact of scheduling decisions"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-049",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Staff Certification Tracking System requires database design, certification management, and expiration tracking. Medium complexity due to certification logic and tracking. Estimated 6 hours with testing.",
+      "estimated_loc": 150,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 5,
+        "external_dependencies": 2
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Certification expiration tracking",
+        "Compliance requirements"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-050",
+      "complexity_level": "EXPERT",
+      "recommended_llm": "claude-opus",
+      "reasoning": "Multi-Payment Processor Integration requires complex financial integrations, payment gateway abstractions, error handling, and security compliance. Expert complexity due to financial system integration and compliance. Estimated 12 hours with security testing.",
+      "estimated_loc": 450,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "very_high",
+        "testing_difficulty": "very_high",
+        "number_of_files": 11,
+        "external_dependencies": 6
+      },
+      "risk_level": "critical",
+      "risk_factors": [
+        "Financial system integration",
+        "Payment security compliance",
+        "Multiple gateway complexity",
+        "PCI compliance requirements",
+        "Risk of payment processing errors"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-051",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Automated Invoice and Receipt Generation System requires template management, PDF generation, email delivery, and financial record keeping. High complexity due to financial documents and automation. Estimated 8 hours with financial testing.",
+      "estimated_loc": 280,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 4
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Financial document accuracy",
+        "Template generation complexity",
+        "Email delivery reliability",
+        "Financial record keeping"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-052",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Multi-Region Tax Management System requires complex tax calculation logic, regional compliance, rate management, and financial accuracy. High complexity due to tax regulations and compliance. Estimated 10 hours with tax testing.",
+      "estimated_loc": 350,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 9,
+        "external_dependencies": 4
+      },
+      "risk_level": "critical",
+      "risk_factors": [
+        "Tax regulation compliance",
+        "Complex calculation algorithms",
+        "Regional tax complexity",
+        "Risk of tax calculation errors",
+        "Financial compliance requirements"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-053",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Discount Codes and Gift Card System requires complex business logic, promotional rules, gift card management, and financial tracking. High complexity due to promotional logic and financial implications. Estimated 8 hours with business logic testing.",
+      "estimated_loc": 300,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 3
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Complex promotional rules",
+        "Gift card security",
+        "Financial tracking accuracy",
+        "Promotion conflict resolution"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-054",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Split Payment Processing System requires complex payment logic, multiple payment methods, transaction management, and financial accuracy. High complexity due to payment splitting and financial tracking. Estimated 10 hours with payment testing.",
+      "estimated_loc": 320,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 9,
+        "external_dependencies": 4
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Complex payment splitting logic",
+        "Multiple payment method integration",
+        "Transaction reconciliation complexity",
+        "Financial accuracy requirements"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-055",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Refund and Credit Management System requires complex financial logic, refund processing, credit tracking, and customer service integration. High complexity due to financial implications and customer experience. Estimated 8 hours with financial testing.",
+      "estimated_loc": 280,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 3
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Financial refund accuracy",
+        "Credit tracking complexity",
+        "Customer experience impact",
+        "Accounting integration"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-056",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Daily Sales Reconciliation System requires complex financial calculations, data aggregation, reconciliation logic, and reporting. High complexity due to financial accuracy and reconciliation algorithms. Estimated 10 hours with financial testing.",
+      "estimated_loc": 300,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "medium",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 3
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Financial reconciliation accuracy",
+        "Complex calculation algorithms",
+        "Data aggregation complexity",
+        "Risk of reconciliation errors"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-057",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Product Catalog Management System requires CRUD operations, catalog organization, and product management. Medium complexity due to catalog structure and product relationships. Estimated 6 hours with catalog testing.",
+      "estimated_loc": 180,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 6,
+        "external_dependencies": 2
+      },
+      "risk_level": "low",
+      "risk_factors": [
+        "Catalog structure complexity",
+        "Product relationship management"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-058",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Real-Time Stock Level Tracking System requires real-time data processing, inventory management, stock calculations, and performance optimization. High complexity due to real-time requirements and accuracy. Estimated 8 hours with performance testing.",
+      "estimated_loc": 250,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 7,
+        "external_dependencies": 3
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Real-time data processing",
+        "Stock calculation accuracy",
+        "Performance optimization challenges",
+        "Inventory synchronization"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-059",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Low Stock Alerts and Automated Reordering System requires alert systems, automation logic, inventory monitoring, and notification management. High complexity due to automation and notification systems. Estimated 8 hours with integration testing.",
+      "estimated_loc": 220,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 7,
+        "external_dependencies": 4
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Automation logic reliability",
+        "Alert system complexity",
+        "Notification delivery",
+        "Reorder calculation accuracy"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-060",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Product Usage Tracking and Cost Allocation System requires complex tracking logic, cost allocation algorithms, usage analytics, and financial calculations. High complexity due to cost allocation and tracking accuracy. Estimated 10 hours with financial testing.",
+      "estimated_loc": 300,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "medium",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 3
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Complex cost allocation algorithms",
+        "Usage tracking accuracy",
+        "Financial calculation complexity",
+        "Analytics data processing"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-061",
+      "complexity_level": "EXPERT",
+      "recommended_llm": "claude-opus",
+      "reasoning": "Revenue Analytics and Forecasting System requires complex analytics algorithms, predictive modeling, data visualization, and statistical analysis. Expert complexity due to forecasting algorithms and statistical analysis. Estimated 12 hours with analytics testing.",
+      "estimated_loc": 450,
+      "complexity_factors": {
+        "algorithmic_complexity": "very_high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "very_high",
+        "number_of_files": 10,
+        "external_dependencies": 5
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Complex forecasting algorithms",
+        "Statistical analysis accuracy",
+        "Predictive model reliability",
+        "Business decision impact",
+        "Data visualization complexity"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-062",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Service Performance and Profitability Analysis System requires complex analytics, profitability calculations, performance metrics, and data aggregation. High complexity due to analytics and business intelligence. Estimated 10 hours with analytics testing.",
+      "estimated_loc": 350,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 9,
+        "external_dependencies": 4
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Complex profitability calculations",
+        "Analytics data processing",
+        "Performance metric accuracy",
+        "Business intelligence complexity"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-063",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Client Retention and Lifetime Value Analysis System requires complex analytics, retention modeling, LTV calculations, and customer behavior analysis. High complexity due to analytics algorithms and customer modeling. Estimated 10 hours with analytics testing.",
+      "estimated_loc": 320,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "medium",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 4
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Complex LTV calculation algorithms",
+        "Customer behavior analysis",
+        "Retention modeling accuracy",
+        "Analytics data complexity"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-064",
+      "complexity_level": "EXPERT",
+      "recommended_llm": "claude-opus",
+      "reasoning": "Custom Report Builder and Scheduling System requires complex report generation, scheduling automation, customizable templates, and performance optimization. Expert complexity due to report builder flexibility and automation. Estimated 15 hours with comprehensive testing.",
+      "estimated_loc": 500,
+      "complexity_factors": {
+        "algorithmic_complexity": "very_high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "very_high",
+        "number_of_files": 12,
+        "external_dependencies": 5
+      },
+      "risk_factors": [
+        "Complex report generation logic",
+        "Customization flexibility",
+        "Scheduling automation complexity",
+        "Performance optimization challenges",
+        "Template system complexity"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-065",
+      "complexity_level": "EXPERT",
+      "recommended_llm": "claude-opus",
+      "reasoning": "Multi-Channel Marketing Campaign Management System requires complex campaign management, multi-channel integration, automation logic, and analytics. Expert complexity due to multi-channel coordination and automation. Estimated 12 hours with integration testing.",
+      "estimated_loc": 450,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "very_high",
+        "integration_complexity": "very_high",
+        "testing_difficulty": "very_high",
+        "number_of_files": 11,
+        "external_dependencies": 6
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Multi-channel integration complexity",
+        "Campaign automation logic",
+        "Marketing analytics complexity",
+        "External service dependencies",
+        "Campaign coordination challenges"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-066",
+      "complexity_level": "MEDIUM",
+      "recommended_llm": "gpt-4o",
+      "reasoning": "Automated Birthday and Anniversary Offer System requires automation logic, offer management, customer data integration, and notification systems. Medium complexity due to automation and customer experience. Estimated 6 hours with integration testing.",
+      "estimated_loc": 180,
+      "complexity_factors": {
+        "algorithmic_complexity": "low",
+        "business_logic_complexity": "medium",
+        "integration_complexity": "medium",
+        "testing_difficulty": "medium",
+        "number_of_files": 6,
+        "external_dependencies": 3
+      },
+      "risk_level": "low",
+      "risk_factors": [
+        "Automation reliability",
+        "Customer data privacy",
+        "Notification delivery"
+      ],
+      "requires_human_review": false
+    },
+    {
+      "task_id": "TASK-067",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Tenant Onboarding and Management Dashboard requires complex UI components, tenant management workflows, data visualization, and administrative functions. High complexity due to multi-tenant management and admin features. Estimated 10 hours with admin testing.",
+      "estimated_loc": 350,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 9,
+        "external_dependencies": 4
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Multi-tenant management complexity",
+        "Administrative function security",
+        "Dashboard visualization complexity",
+        "Tenant workflow management"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-068",
+      "complexity_level": "EXPERT",
+      "recommended_llm": "claude-opus",
+      "reasoning": "Subscription Plan Management and Billing System requires complex billing logic, subscription management, payment processing, and financial accuracy. Expert complexity due to billing complexity and financial implications. Estimated 15 hours with comprehensive testing.",
+      "estimated_loc": 500,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "very_high",
+        "integration_complexity": "very_high",
+        "testing_difficulty": "very_high",
+        "number_of_files": 12,
+        "external_dependencies": 6
+      },
+      "risk_level": "critical",
+      "risk_factors": [
+        "Complex billing logic",
+        "Financial accuracy requirements",
+        "Subscription management complexity",
+        "Payment processing integration",
+        "Revenue impact implications"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-069",
+      "complexity_level": "COMPLEX",
+      "recommended_llm": "claude-sonnet-4.5",
+      "reasoning": "Platform Usage Monitoring and Analytics System requires complex monitoring logic, data aggregation, performance metrics, and analytics visualization. High complexity due to monitoring scope and analytics complexity. Estimated 10 hours with performance testing.",
+      "estimated_loc": 320,
+      "complexity_factors": {
+        "algorithmic_complexity": "medium",
+        "business_logic_complexity": "high",
+        "integration_complexity": "high",
+        "testing_difficulty": "high",
+        "number_of_files": 8,
+        "external_dependencies": 4
+      },
+      "risk_level": "medium",
+      "risk_factors": [
+        "Monitoring system complexity",
+        "Analytics data processing",
+        "Performance metric accuracy",
+        "Data aggregation challenges"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-070",
+      "complexity_level": "EXPERT",
+      "recommended_llm": "claude-opus",
+      "reasoning": "Staff Schedule Management Mobile Interface requires complex mobile development, offline functionality, real-time sync, and mobile-specific UI patterns. Expert complexity due to mobile platform requirements and offline capabilities. Estimated 12 hours with mobile testing.",
+      "estimated_loc": 450,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "very_high",
+        "testing_difficulty": "very_high",
+        "number_of_files": 11,
+        "external_dependencies": 5
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Mobile platform complexity",
+        "Offline synchronization challenges",
+        "Mobile UI/UX requirements",
+        "Real-time sync complexity",
+        "Cross-platform compatibility"
+      ],
+      "requires_human_review": true
+    },
+    {
+      "task_id": "TASK-071",
+      "complexity_level": "EXPERT",
+      "recommended_llm": "claude-opus",
+      "reasoning": "Customer Booking and Self-Service Mobile Application requires complex mobile development, booking systems, customer experience, and self-service features. Expert complexity due to mobile app development and customer-facing features. Estimated 15 hours with comprehensive testing.",
+      "estimated_loc": 550,
+      "complexity_factors": {
+        "algorithmic_complexity": "high",
+        "business_logic_complexity": "high",
+        "integration_complexity": "very_high",
+        "testing_difficulty": "very_high",
+        "number_of_files": 13,
+        "external_dependencies": 6
+      },
+      "risk_level": "high",
+      "risk_factors": [
+        "Mobile application complexity",
+        "Customer experience criticality",
+        "Booking system integration",
+        "Self-service feature complexity",
+        "Cross-platform development"
+      ],
+      "requires_human_review": true
+    }
+  ],
+  "summary": {
+    "total_tasks": 71,
+    "simple_tasks": 0,
+    "medium_tasks": 18,
+    "complex_tasks": 35,
+    "expert_tasks": 18,
+    "high_risk_tasks": 28
+  },
+  "metadata": {
+    "generated_at": "2025-10-25T15:30:00Z",
+    "generated_by": "complexity-analyzer-agent"
+  }
+}

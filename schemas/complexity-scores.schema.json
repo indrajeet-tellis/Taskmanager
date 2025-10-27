@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Complexity Scores Schema",
+  "description": "Schema for task complexity analysis and LLM selection",
+  "type": "object",
+  "properties": {
+    "complexity_analysis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["task_id", "complexity_level", "recommended_llm", "reasoning"],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^TASK-[0-9]{3,}$"
+          },
+          "complexity_level": {
+            "type": "string",
+            "enum": ["SIMPLE", "MEDIUM", "COMPLEX", "EXPERT"],
+            "description": "Overall complexity classification"
+          },
+          "recommended_llm": {
+            "type": "string",
+            "enum": [
+              "gpt-4o-mini",
+              "claude-haiku",
+              "gpt-4o",
+              "claude-sonnet-3.5",
+              "claude-sonnet-4.5",
+              "claude-opus",
+              "o1-preview"
+            ],
+            "description": "Recommended LLM for this task"
+          },
+          "reasoning": {
+            "type": "string",
+            "minLength": 50,
+            "description": "Explanation of complexity assessment"
+          },
+          "estimated_loc": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Estimated lines of code"
+          },
+          "complexity_factors": {
+            "type": "object",
+            "properties": {
+              "algorithmic_complexity": {
+                "type": "string",
+                "enum": ["low", "medium", "high", "very_high"]
+              },
+              "business_logic_complexity": {
+                "type": "string",
+                "enum": ["low", "medium", "high", "very_high"]
+              },
+              "integration_complexity": {
+                "type": "string",
+                "enum": ["low", "medium", "high", "very_high"]
+              },
+              "testing_difficulty": {
+                "type": "string",
+                "enum": ["low", "medium", "high", "very_high"]
+              },
+              "number_of_files": {
+                "type": "number",
+                "description": "Number of files to be modified"
+              },
+              "external_dependencies": {
+                "type": "number",
+                "description": "Number of external libraries/services involved"
+              }
+            }
+          },
+          "risk_level": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "critical"],
+            "description": "Risk level of this task"
+          },
+          "risk_factors": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Specific risk factors identified"
+          },
+          "requires_human_review": {
+            "type": "boolean",
+            "description": "Whether this task should be reviewed by a human before AI execution"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "total_tasks": {"type": "number"},
+        "simple_tasks": {"type": "number"},
+        "medium_tasks": {"type": "number"},
+        "complex_tasks": {"type": "number"},
+        "expert_tasks": {"type": "number"},
+        "high_risk_tasks": {"type": "number"}
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "generated_at": {"type": "string", "format": "date-time"},
+        "generated_by": {"type": "string", "const": "complexity-analyzer-agent"}
+      }
+    }
+  }
+}
+

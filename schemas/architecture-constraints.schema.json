@@ -1,0 +1,144 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Architecture Constraints Schema",
+  "description": "Schema for validated architecture constraints and technical decisions",
+  "type": "object",
+  "required": ["tech_stack", "architectural_patterns", "constraints", "validation_status"],
+  "properties": {
+    "validation_status": {
+      "type": "string",
+      "enum": ["valid", "issues_found", "incomplete"],
+      "description": "Overall validation status"
+    },
+    "tech_stack": {
+      "type": "object",
+      "required": ["frontend", "backend", "database"],
+      "properties": {
+        "frontend": {
+          "type": "object",
+          "properties": {
+            "framework": {"type": "string"},
+            "version": {"type": "string"},
+            "ui_library": {"type": "string"},
+            "state_management": {"type": "string"},
+            "build_tool": {"type": "string"}
+          }
+        },
+        "backend": {
+          "type": "object",
+          "properties": {
+            "language": {"type": "string"},
+            "framework": {"type": "string"},
+            "version": {"type": "string"},
+            "api_style": {"type": "string", "enum": ["REST", "GraphQL", "gRPC", "tRPC"]}
+          }
+        },
+        "database": {
+          "type": "object",
+          "properties": {
+            "type": {"type": "string", "enum": ["SQL", "NoSQL", "Hybrid"]},
+            "primary": {"type": "string"},
+            "caching": {"type": "string"},
+            "orm": {"type": "string"}
+          }
+        },
+        "infrastructure": {
+          "type": "object",
+          "properties": {
+            "hosting": {"type": "string"},
+            "ci_cd": {"type": "string"},
+            "monitoring": {"type": "string"},
+            "logging": {"type": "string"}
+          }
+        }
+      }
+    },
+    "architectural_patterns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pattern", "usage", "rationale"],
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "description": "Pattern name (e.g., MVC, Microservices, Event-Driven)"
+          },
+          "usage": {
+            "type": "string",
+            "description": "Where and how this pattern is used"
+          },
+          "rationale": {
+            "type": "string",
+            "description": "Why this pattern was chosen"
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "must_use": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Technologies/patterns that MUST be used"
+        },
+        "must_not_use": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Technologies/patterns that MUST NOT be used"
+        },
+        "coding_standards": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Coding standards and conventions to follow"
+        }
+      }
+    },
+    "integration_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "service": {"type": "string"},
+          "type": {"type": "string"},
+          "authentication": {"type": "string"},
+          "data_format": {"type": "string"}
+        }
+      }
+    },
+    "non_functional_requirements": {
+      "type": "object",
+      "properties": {
+        "performance": {
+          "type": "object",
+          "properties": {
+            "response_time_ms": {"type": "number"},
+            "throughput_rps": {"type": "number"},
+            "concurrent_users": {"type": "number"}
+          }
+        },
+        "security": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Security requirements and standards"
+        },
+        "scalability": {
+          "type": "string",
+          "description": "Scalability requirements"
+        }
+      }
+    },
+    "issues_found": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "severity": {"type": "string", "enum": ["critical", "high", "medium", "low"]},
+          "issue": {"type": "string"},
+          "recommendation": {"type": "string"}
+        }
+      }
+    }
+  }
+}
+

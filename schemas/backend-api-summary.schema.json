@@ -1,0 +1,257 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Backend API Summary Schema",
+  "description": "Summary of backend APIs and database models for frontend development",
+  "type": "object",
+  "required": ["project_type", "generated_at", "summary", "apis", "database_models"],
+  "properties": {
+    "project_type": {
+      "type": "string",
+      "const": "backend",
+      "description": "Project type identifier"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when this summary was generated"
+    },
+    "summary": {
+      "type": "object",
+      "required": ["total_apis", "total_database_tables", "authentication_type", "base_url"],
+      "properties": {
+        "total_apis": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total number of API endpoints"
+        },
+        "total_database_tables": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total number of database tables"
+        },
+        "authentication_type": {
+          "type": "string",
+          "enum": ["JWT", "OAuth2", "API_Key", "Session", "None"],
+          "description": "Primary authentication mechanism"
+        },
+        "base_url": {
+          "type": "string",
+          "description": "Base URL for all API endpoints (e.g., /api)"
+        },
+        "api_version": {
+          "type": "string",
+          "description": "API version (e.g., v1, v2)"
+        }
+      }
+    },
+    "apis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["endpoint", "method", "description"],
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "description": "API endpoint path (e.g., /api/users)"
+          },
+          "method": {
+            "type": "string",
+            "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"],
+            "description": "HTTP method"
+          },
+          "description": {
+            "type": "string",
+            "description": "What this endpoint does"
+          },
+          "authentication_required": {
+            "type": "boolean",
+            "description": "Whether authentication is required"
+          },
+          "request_schema": {
+            "type": "object",
+            "description": "Request body schema (for POST/PUT/PATCH)"
+          },
+          "response_schema": {
+            "type": "object",
+            "description": "Response body schema"
+          },
+          "status_codes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {"type": "integer"},
+                "description": {"type": "string"}
+              }
+            },
+            "description": "Possible HTTP status codes"
+          },
+          "rate_limit": {
+            "type": "string",
+            "description": "Rate limiting (e.g., 100/hour)"
+          },
+          "pagination": {
+            "type": "boolean",
+            "description": "Whether endpoint supports pagination"
+          },
+          "filters": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Available filter parameters"
+          },
+          "sorting": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Available sort fields"
+          },
+          "related_tasks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^TASK-[0-9]{3,}$"
+            },
+            "description": "Task IDs that implement this endpoint"
+          }
+        }
+      },
+      "description": "List of all API endpoints"
+    },
+    "database_models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "description"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Model/table name"
+          },
+          "description": {
+            "type": "string",
+            "description": "What this model represents"
+          },
+          "tables": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Database table names"
+          },
+          "key_fields": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Important fields (id, email, etc.)"
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {"type": "string"},
+                "related_model": {"type": "string"},
+                "type": {
+                  "type": "string",
+                  "enum": ["one-to-one", "one-to-many", "many-to-many"]
+                }
+              }
+            },
+            "description": "Relationships to other models"
+          },
+          "related_tasks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^TASK-[0-9]{3,}$"
+            },
+            "description": "Task IDs that create/modify this model"
+          }
+        }
+      },
+      "description": "List of all database models"
+    },
+    "authentication": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["JWT", "OAuth2", "API_Key", "Session", "None"]
+        },
+        "header_name": {
+          "type": "string",
+          "description": "Header name for authentication (e.g., Authorization)"
+        },
+        "token_format": {
+          "type": "string",
+          "description": "Token format (e.g., Bearer {token})"
+        },
+        "expiration": {
+          "type": "string",
+          "description": "Token expiration time"
+        },
+        "refresh_endpoint": {
+          "type": "string",
+          "description": "Endpoint to refresh token"
+        }
+      },
+      "description": "Authentication configuration"
+    },
+    "external_services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "description": {"type": "string"},
+          "endpoints": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "authentication": {"type": "string"},
+          "related_tasks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^TASK-[0-9]{3,}$"
+            }
+          }
+        }
+      },
+      "description": "External services used by backend"
+    },
+    "environment_variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "description": {"type": "string"},
+          "required": {"type": "boolean"},
+          "example": {"type": "string"}
+        }
+      },
+      "description": "Environment variables needed"
+    },
+    "error_codes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {"type": "string"},
+          "description": {"type": "string"},
+          "http_status": {"type": "integer"}
+        }
+      },
+      "description": "Custom error codes used by API"
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "generated_by": {
+          "type": "string",
+          "const": "api-summary-agent"
+        },
+        "backend_tasks_count": {"type": "integer"},
+        "backend_output_file": {"type": "string"}
+      }
+    }
+  }
+}
+

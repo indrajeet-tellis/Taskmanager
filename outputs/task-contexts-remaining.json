@@ -1,0 +1,375 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Task Contexts for Remaining Tasks",
+  "task_contexts": [
+    {
+      "task_id": "TASK-012",
+      "title": "Implement TOTP two-factor authentication system",
+      "code_examples": {
+        "patterns": [
+          {
+            "name": "TOTP Implementation with speakeasy",
+            "description": "How to implement TOTP 2FA using speakeasy library",
+            "code": "import speakeasy from 'speakeasy';\nimport QRCode from 'qrcode';\n\n// Generate TOTP secret\nconst secret = speakeasy.generateSecret({\n  name: `MyApp (${user.email})`,\n  issuer: 'MyApp',\n  length: 32\n});\n\n// Generate QR code\nconst qrCodeUrl = await QRCode.toDataURL(secret.otpauth_url);\n\n// Verify TOTP token\nconst verified = speakeasy.totp.verify({\n  secret: user.twoFactorSecret,\n  encoding: 'base32',\n  token: req.body.token,\n  window: 2\n});"
+          },
+          {
+            "name": "Backup Codes Generation",
+            "description": "How to generate and manage backup codes",
+            "code": "function generateBackupCodes(count = 10) {\n  const codes = [];\n  for (let i = 0; i < count; i++) {\n    codes.push(crypto.randomBytes(4).toString('hex').toUpperCase());\n  }\n  return codes;\n}\n\n// Hash backup codes before storing\nconst hashedCodes = await Promise.all(\n  backupCodes.map(code => bcrypt.hash(code, 12))\n);"
+          }
+        ],
+        "example_code": {
+          "language": "typescript",
+          "description": "Complete TOTP 2FA implementation",
+          "code": "import speakeasy from 'speakeasy';\nimport QRCode from 'qrcode';\nimport bcrypt from 'bcrypt';\nimport { PrismaClient } from '@prisma/client';\n\nconst prisma = new PrismaClient();\n\nclass TwoFactorAuthService {\n  async enableTwoFactor(userId: string) {\n    const user = await prisma.user.findUnique({ where: { id: userId } });\n    \n    const secret = speakeasy.generateSecret({\n      name: `SalonPro (${user.email})`,\n      issuer: 'SalonPro',\n      length: 32\n    });\n\n    const qrCodeUrl = await QRCode.toDataURL(secret.otpauth_url);\n    \n    // Store temporary secret (not confirmed yet)\n    await prisma.user.update({\n      where: { id: userId },\n      data: { twoFactorTempSecret: secret.base32 }\n    });\n\n    return { secret: secret.base32, qrCodeUrl };\n  }\n\n  async verifyAndEnableTwoFactor(userId: string, token: string) {\n    const user = await prisma.user.findUnique({ \n      where: { id: userId },\n      select: { twoFactorTempSecret: true }\n    });\n\n    const verified = speakeasy.totp.verify({\n      secret: user.twoFactorTempSecret,\n      encoding: 'base32',\n      token,\n      window: 2\n    });\n\n    if (verified) {\n      // Generate backup codes\n      const backupCodes = this.generateBackupCodes();\n      const hashedCodes = await this.hashBackupCodes(backupCodes);\n      \n      await prisma.user.update({\n        where: { id: userId },\n        data: {\n          twoFactorEnabled: true,\n          twoFactorSecret: user.twoFactorTempSecret,\n          twoFactorTempSecret: null,\n          backupCodes: hashedCodes\n        }\n      });\n\n      return { backupCodes };\n    }\n\n    throw new Error('Invalid verification code');\n  }\n\n  async verifyToken(userId: string, token: string): Promise<boolean> {\n    const user = await prisma.user.findUnique({\n      where: { id: userId },\n      select: { twoFactorSecret: true }\n    });\n\n    return speakeasy.totp.verify({\n      secret: user.twoFactorSecret,\n      encoding: 'base32',\n      token,\n      window: 2\n    });\n  }\n\n  async verifyBackupCode(userId: string, code: string): Promise<boolean> {\n    const user = await prisma.user.findUnique({\n      where: { id: userId },\n      select: { backupCodes: true }\n    });\n\n    for (const hashedCode of user.backupCodes) {\n      if (await bcrypt.compare(code, hashedCode)) {\n        // Remove used backup code\n        await prisma.user.update({\n          where: { id: userId },\n          data: {\n            backupCodes: user.backupCodes.filter(c => c !== hashedCode)\n          }\n        });\n        return true;\n      }\n    }\n\n    return false;\n  }\n\n  private generateBackupCodes(count = 10): string[] {\n    const codes = [];\n    for (let i = 0; i < count; i++) {\n      codes.push(crypto.randomBytes(4).toString('hex').toUpperCase());\n    }\n    return codes;\n  }\n\n  private async hashBackupCodes(codes: string[]): Promise<string[]> {\n    return Promise.all(codes.map(code => bcrypt.hash(code, 12)));\n  }\n}\n\nexport default TwoFactorAuthService;"
+        },
+        "best_practices": [
+          "Use secure random secret generation with sufficient entropy",
+          "Store secrets using secure hashing (bcrypt/scrypt)",
+          "Implement rate limiting for TOTP verification attempts",
+          "Use time window tolerance to handle clock sync issues",
+          "Generate sufficient backup codes (10-12 recommended)",
+          "Hash backup codes before storing in database",
+          "Implement secure recovery process for lost backup codes",
+          "Use HTTPS for all 2FA-related endpoints"
+        ],
+        "anti_patterns": [
+          "Don't store TOTP secrets in plain text",
+          "Don't use short backup codes or predictable patterns",
+          "Don't allow unlimited verification attempts",
+          "Don't disable 2FA without proper verification",
+          "Don't expose secret keys in client-side code",
+          "Don't use weak random number generators",
+          "Don't skip backup code generation"
+        ]
+      },
+      "documentation_links": {
+        "framework_docs": [
+          {
+            "title": "Speakeasy TOTP Documentation",
+            "url": "https://github.com/speakeasyjs/speakeasy"
+          },
+          {
+            "title": "OWASP Multi-Factor Authentication Cheat Sheet",
+            "url": "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html"
+          }
+        ],
+        "library_docs": [
+          {
+            "title": "QRCode Library Documentation",
+            "url": "https://github.com/soldair/node-qrcode"
+          }
+        ]
+      },
+      "configuration": {
+        "environment_variables": [
+          {
+            "name": "TOTP_WINDOW",
+            "description": "Time window tolerance for TOTP verification",
+            "example": "2",
+            "required": false
+          },
+          {
+            "name": "BACKUP_CODES_COUNT",
+            "description": "Number of backup codes to generate",
+            "example": "10",
+            "required": false
+          }
+        ],
+        "dependencies": [
+          {
+            "package": "speakeasy",
+            "version": "^2.0.0",
+            "reason": "TOTP implementation library"
+          },
+          {
+            "package": "qrcode",
+            "version": "^1.5.3",
+            "reason": "QR code generation for TOTP setup"
+          },
+          {
+            "package": "bcrypt",
+            "version": "^5.1.0",
+            "reason": "Secure backup code hashing"
+          }
+        ]
+      },
+      "architectural_context": "Implements Time-based One-Time Password (TOTP) as second factor authentication following RFC 6238. Provides secure secret management, backup codes for recovery, and integrates with existing authentication system.",
+      "security_considerations": [
+        "Secret keys must be stored encrypted at rest",
+        "Implement rate limiting for verification attempts",
+        "Use secure session management for 2FA state",
+        "Audit all 2FA enable/disable activities"
+      ],
+      "testing_strategy": "Test TOTP token generation, verification with valid/invalid tokens, backup code generation and verification, rate limiting, and recovery scenarios."
+    },
+    {
+      "task_id": "TASK-013",
+      "title": "Update authentication flow to support 2FA verification",
+      "code_examples": {
+        "patterns": [
+          {
+            "name": "Multi-Step Authentication Flow",
+            "description": "How to implement 2FA verification in login flow",
+            "code": "app.post('/login', async (req, res) => {\n  const { email, password } = req.body;\n  \n  // Step 1: Verify credentials\n  const user = await authService.verifyCredentials(email, password);\n  \n  if (!user) {\n    return res.status(401).json({ error: 'Invalid credentials' });\n  }\n  \n  if (user.twoFactorEnabled) {\n    // Step 2: Store temporary session for 2FA\n    const tempToken = jwt.sign(\n      { userId: user.id, step: 'awaiting_2fa' },\n      process.env.TEMP_JWT_SECRET,\n      { expiresIn: '5m' }\n    );\n    \n    return res.json({ requiresTwoFactor: true, tempToken });\n  }\n  \n  // Normal login flow\n  const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET);\n  res.json({ token });\n});"
+          },
+          {
+            "name": "2FA Verification Endpoint",
+            "description": "How to handle 2FA token verification",
+            "code": "app.post('/verify-2fa', async (req, res) => {\n  const { tempToken, token, backupCode } = req.body;\n  \n  try {\n    const decoded = jwt.verify(tempToken, process.env.TEMP_JWT_SECRET);\n    \n    if (decoded.step !== 'awaiting_2fa') {\n      return res.status(400).json({ error: 'Invalid temporary token' });\n    }\n    \n    let verified = false;\n    \n    if (token) {\n      verified = await twoFactorService.verifyToken(decoded.userId, token);\n    } else if (backupCode) {\n      verified = await twoFactorService.verifyBackupCode(decoded.userId, backupCode);\n    }\n    \n    if (verified) {\n      const finalToken = jwt.sign({ userId: decoded.userId }, process.env.JWT_SECRET);\n      res.json({ token: finalToken });\n    } else {\n      res.status(401).json({ error: 'Invalid 2FA code' });\n    }\n  } catch (error) {\n    res.status(401).json({ error: 'Invalid temporary token' });\n  }\n});"
+          }
+        ],
+        "example_code": {
+          "language": "typescript",
+          "description": "Complete authentication middleware with 2FA support",
+          "code": "import jwt from 'jsonwebtoken';\nimport { Request, Response, NextFunction } from 'express';\nimport { PrismaClient } from '@prisma/client';\nimport TwoFactorAuthService from './twoFactorAuth';\n\nconst prisma = new PrismaClient();\nconst twoFactorService = new TwoFactorAuthService();\n\ninterface AuthRequest extends Request {\n  user?: any;\n  tenant?: any;\n}\n\nexport class AuthController {\n  async login(req: Request, res: Response) {\n    try {\n      const { email, password, tenantId } = req.body;\n\n      // Validate tenant context\n      const tenant = await prisma.tenant.findUnique({\n        where: { id: tenantId, status: 'ACTIVE' }\n      });\n\n      if (!tenant) {\n        return res.status(404).json({ error: 'Tenant not found' });\n      }\n\n      // Find user in tenant context\n      const user = await prisma.user.findFirst({\n        where: { \n          email: email.toLowerCase(),\n          tenantId,\n          status: 'ACTIVE'\n        }\n      });\n\n      if (!user || !(await bcrypt.compare(password, user.passwordHash))) {\n        return res.status(401).json({ error: 'Invalid credentials' });\n      }\n\n      // Check if 2FA is enabled\n      if (user.twoFactorEnabled) {\n        // Create temporary token for 2FA verification\n        const tempToken = jwt.sign(\n          { \n            userId: user.id, \n            tenantId,\n            step: 'awaiting_2fa',\n            email: user.email\n          },\n          process.env.TEMP_JWT_SECRET!,\n          { expiresIn: '5m' }\n        );\n\n        return res.json({\n          requiresTwoFactor: true,\n          tempToken,\n          method: user.twoFactorMethod || 'TOTP'\n        });\n      }\n\n      // Complete authentication\n      const authToken = this.generateAuthToken(user, tenant);\n      \n      res.json({\n        token: authToken,\n        user: {\n          id: user.id,\n          email: user.email,\n          name: user.name,\n          role: user.role\n        }\n      });\n\n    } catch (error) {\n      console.error('Login error:', error);\n      res.status(500).json({ error: 'Authentication failed' });\n    }\n  }\n\n  async verifyTwoFactor(req: Request, res: Response) {\n    try {\n      const { tempToken, token, backupCode } = req.body;\n\n      // Verify temporary token\n      const decoded = jwt.verify(tempToken, process.env.TEMP_JWT_SECRET!) as any;\n      \n      if (decoded.step !== 'awaiting_2fa') {\n        return res.status(400).json({ error: 'Invalid session' });\n      }\n\n      // Get user and tenant info\n      const user = await prisma.user.findUnique({\n        where: { id: decoded.userId },\n        include: { tenant: true }\n      });\n\n      if (!user) {\n        return res.status(404).json({ error: 'User not found' });\n      }\n\n      let verified = false;\n\n      if (token) {\n        verified = await twoFactorService.verifyToken(user.id, token);\n      } else if (backupCode) {\n        verified = await twoFactorService.verifyBackupCode(user.id, backupCode);\n      }\n\n      if (!verified) {\n        return res.status(401).json({ error: 'Invalid 2FA code' });\n      }\n\n      // Generate final authentication token\n      const authToken = this.generateAuthToken(user, user.tenant);\n\n      res.json({\n        token: authToken,\n        user: {\n          id: user.id,\n          email: user.email,\n          name: user.name,\n          role: user.role\n        }\n      });\n\n    } catch (error) {\n      if (error instanceof jwt.TokenExpiredError) {\n        return res.status(401).json({ error: 'Session expired' });\n      }\n      res.status(401).json({ error: 'Verification failed' });\n    }\n  }\n\n  async logout(req: AuthRequest, res: Response) {\n    // Implement token blacklisting if needed\n    res.json({ message: 'Logged out successfully' });\n  }\n\n  async refreshToken(req: AuthRequest, res: Response) {\n    try {\n      const user = req.user;\n      const tenant = req.tenant;\n\n      const newToken = this.generateAuthToken(user, tenant);\n      res.json({ token: newToken });\n\n    } catch (error) {\n      res.status(500).json({ error: 'Token refresh failed' });\n    }\n  }\n\n  private generateAuthToken(user: any, tenant: any): string {\n    return jwt.sign(\n      {\n        userId: user.id,\n        tenantId: tenant.id,\n        email: user.email,\n        role: user.role\n      },\n      process.env.JWT_SECRET!,\n      { expiresIn: '7d' }\n    );\n  }\n}\n\n// Authentication middleware\nexport const authenticateToken = async (\n  req: AuthRequest,\n  res: Response,\n  next: NextFunction\n) => {\n  try {\n    const authHeader = req.headers.authorization;\n    const token = authHeader && authHeader.split(' ')[1];\n\n    if (!token) {\n      return res.status(401).json({ error: 'Access token required' });\n    }\n\n    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as any;\n    \n    // Get user and tenant from database\n    const user = await prisma.user.findUnique({\n      where: { id: decoded.userId },\n      include: { tenant: true }\n    });\n\n    if (!user || user.tenantId !== decoded.tenantId) {\n      return res.status(401).json({ error: 'Invalid token' });\n    }\n\n    req.user = user;\n    req.tenant = user.tenant;\n    next();\n\n  } catch (error) {\n    res.status(403).json({ error: 'Invalid token' });\n  }\n};"
+        },
+        "best_practices": [
+          "Use separate JWT secrets for temporary and final tokens",
+          "Set short expiration for temporary tokens (5 minutes)",
+          "Implement proper error handling for different failure scenarios",
+          "Log authentication attempts for security monitoring",
+          "Use secure HTTP-only cookies for token storage in browsers",
+          "Implement proper logout with token invalidation",
+          "Add rate limiting to prevent brute force attacks",
+          "Store audit trail for all authentication events"
+        ],
+        "anti_patterns": [
+          "Don't mix temporary and final token secrets",
+          "Don't allow unlimited 2FA verification attempts",
+          "Don't expose sensitive information in error messages",
+          "Don't skip tenant context validation",
+          "Don't store tokens in localStorage for production apps",
+          "Don't use long-lived temporary tokens"
+        ]
+      },
+      "configuration": {
+        "environment_variables": [
+          {
+            "name": "TEMP_JWT_SECRET",
+            "description": "Secret for temporary 2FA verification tokens",
+            "example": "your-temp-secret-key-here",
+            "required": true
+          },
+          {
+            "name": "JWT_SECRET",
+            "description": "Secret for final authentication tokens",
+            "example": "your-jwt-secret-key-here",
+            "required": true
+          },
+          {
+            "name": "TOKEN_EXPIRY",
+            "description": "Authentication token expiration",
+            "example": "7d",
+            "required": false
+          }
+        ],
+        "dependencies": [
+          {
+            "package": "jsonwebtoken",
+            "version": "^9.0.0",
+            "reason": "JWT token management"
+          },
+          {
+            "package": "bcrypt",
+            "version": "^5.1.0",
+            "reason": "Password verification"
+          }
+        ]
+      },
+      "architectural_context": "Extends existing authentication system to support two-factor authentication with multi-step verification flow, temporary session management, and secure token generation.",
+      "security_considerations": [
+        "Use separate secrets for temporary and final tokens",
+        "Implement rate limiting for all auth endpoints",
+        "Secure storage of temporary tokens",
+        "Audit all authentication attempts",
+        "Proper error handling to avoid information leakage"
+      ],
+      "testing_strategy": "Test complete authentication flow with/without 2FA, temporary token expiration, rate limiting, error handling, and security edge cases."
+    },
+    {
+      "task_id": "TASK-014",
+      "title": "Set up appointment database schema and relationships",
+      "code_examples": {
+        "patterns": [
+          {
+            "name": "Appointment Schema with Multi-tenant Support",
+            "description": "How to design comprehensive appointment database schema",
+            "code": "model Appointment {\n  id              String    @id @default(cuid())\n  tenantId        String\n  clientId        String\n  staffId         String\n  serviceId       String\n  startTime       DateTime\n  endTime         DateTime\n  status          AppointmentStatus @default(SCHEDULED)\n  notes           String?\n  totalAmount     Decimal   @db.Decimal(10, 2)\n  depositAmount   Decimal?  @db.Decimal(10, 2)\n  createdAt       DateTime  @default(now())\n  updatedAt       DateTime  @updatedAt\n  canceledAt      DateTime?\n  cancellationReason String?\n  \n  // Relationships\n  tenant          Tenant    @relation(fields: [tenantId], references: [id])\n  client          Client    @relation(fields: [clientId], references: [id])\n  staff           Staff     @relation(fields: [staffId], references: [id])\n  service         Service   @relation(fields: [serviceId], references: [id])\n  payments        Payment[]\n  reminders       Reminder[]\n  \n  @@index([tenantId, startTime])\n  @@index([clientId, startTime])\n  @@index([staffId, startTime])\n  @@index([status])\n}"
+          },
+          {
+            "name": "Service Schema with Pricing Variations",
+            "description": "How to model services with flexible pricing",
+            "code": "model Service {\n  id              String    @id @default(cuid())\n  tenantId        String\n  name            String\n  description     String?\n  duration        Int       // Duration in minutes\n  basePrice       Decimal   @db.Decimal(10, 2)\n  category        String\n  color           String?   // For calendar display\n  isActive        Boolean   @default(true)\n  requiresDeposit Boolean   @default(false)\n  depositAmount   Decimal?  @db.Decimal(10, 2)\n  cancellationPolicy String?\n  onlineBooking   Boolean   @default(true)\n  maxAdvanceBooking Int?   // Maximum days in advance\n  minAdvanceBooking Int?    // Minimum hours in advance\n  createdAt       DateTime  @default(now())\n  updatedAt       DateTime  @updatedAt\n  \n  // Relationships\n  tenant          Tenant        @relation(fields: [tenantId], references: [id])\n  appointments    Appointment[]\n  staffServices   StaffService[]\n  products        Product[]\n  \n  @@index([tenantId, isActive])\n  @@index([category])\n}"
+          }
+        ],
+        "example_code": {
+          "language": "prisma",
+          "description": "Complete appointment system schema",
+          "code": "// Complete appointment system schema with multi-tenant support\n\nenum AppointmentStatus {\n  SCHEDULED\n  CONFIRMED\n  IN_PROGRESS\n  COMPLETED\n  CANCELED\n  NO_SHOW\n  RESCHEDULED\n}\n\nenum PaymentStatus {\n  PENDING\n  PAID\n  PARTIAL\n  REFUNDED\n  FAILED\n}\n\nmodel Appointment {\n  id                    String    @id @default(cuid())\n  tenantId              String\n  clientId              String\n  staffId               String\n  serviceId             String\n  startTime             DateTime\n  endTime               DateTime\n  status                AppointmentStatus @default(SCHEDULED)\n  notes                 String?\n  internalNotes         String?\n  totalAmount           Decimal   @db.Decimal(10, 2)\n  depositAmount         Decimal?  @db.Decimal(10, 2)\n  depositPaid           Boolean   @default(false)\n  clientConfirmed       Boolean   @default(false)\n  staffConfirmed        Boolean   @default(false)\n  reminderSent24h        Boolean   @default(false)\n  reminderSent2h        Boolean   @default(false)\n  source                String    @default('MANUAL') // MANUAL, ONLINE, WALK_IN\n  createdAt             DateTime  @default(now())\n  updatedAt             DateTime  @updatedAt\n  confirmedAt           DateTime?\n  completedAt           DateTime?\n  canceledAt            DateTime?\n  cancellationReason    String?\n  cancellationBy        String?   // CLIENT, STAFF, SYSTEM\n  rescheduledFromId     String?   // For tracking reschedule chain\n  rescheduledToId       String?   // For tracking reschedule chain\n  \n  // Relationships\n  tenant                Tenant        @relation(fields: [tenantId], references: [id])\n  client                Client        @relation(fields: [clientId], references: [id])\n  staff                 Staff         @relation(fields: [staffId], references: [id])\n  service               Service       @relation(fields: [serviceId], references: [id])\n  payments              Payment[]\n  reminders             Reminder[]\n  appointmentProducts   AppointmentProduct[]\n  reviews               Review[]\n  rescheduledFrom       Appointment? @relation('RescheduleFrom', fields: [rescheduledFromId], references: [id])\n  rescheduledTo         Appointment? @relation('RescheduleTo', fields: [rescheduledToId], references: [id])\n  \n  @@index([tenantId, startTime])\n  @@index([clientId, startTime])\n  @@index([staffId, startTime])\n  @@index([status, startTime])\n  @@index([source])\n  @@unique([tenantId, startTime, staffId]) // Prevent double bookings\n}\n\nmodel Service {\n  id                    String    @id @default(cuid())\n  tenantId              String\n  name                  String\n  description           String?\n  duration              Int       // Duration in minutes\n  basePrice             Decimal   @db.Decimal(10, 2)\n  category              String\n  subcategory           String?\n  color                 String?   // For calendar display\n  isActive              Boolean   @default(true)\n  requiresDeposit       Boolean   @default(false)\n  depositAmount         Decimal?  @db.Decimal(10, 2)\n  depositPercentage     Decimal?  @db.Decimal(5, 2)\n  cancellationPolicy    String?\n  cancellationWindow    Int?      // Hours before appointment\n  onlineBooking         Boolean   @default(true)\n  maxAdvanceBooking     Int?      // Maximum days in advance\n  minAdvanceBooking     Int?      // Minimum hours in advance\n  paddingBefore         Int?      // Buffer time before (minutes)\n  paddingAfter          Int?      // Buffer time after (minutes)\n  maxConcurrent         Int?      // Maximum concurrent appointments\n  bookingLimit          Int?      // Per client limit\n  autoConfirm           Boolean   @default(false)\n  requiresApproval      Boolean   @default(false)\n  tags                  String[]  // For search and filtering\n  sortOrder             Int       @default(0)\n  createdAt             DateTime  @default(now())\n  updatedAt             DateTime  @updatedAt\n  \n  // Relationships\n  tenant                Tenant          @relation(fields: [tenantId], references: [id])\n  appointments          Appointment[]\n  staffServices         StaffService[]\n  serviceProducts       ServiceProduct[]\n  resources             Resource[]\n  \n  @@index([tenantId, isActive])\n  @@index([category])\n  @@index([subcategory])\n}\n\nmodel StaffService {\n  id                    String    @id @default(cuid())\n  tenantId              String\n  staffId               String\n  serviceId             String\n  customPrice           Decimal?  @db.Decimal(10, 2)\n  customDuration        Int?      // Custom duration for this staff\n  isActive              Boolean   @default(true)\n  skillLevel            String?   // BEGINNER, INTERMEDIATE, EXPERT\n  createdAt             DateTime  @default(now())\n  updatedAt             DateTime  @updatedAt\n  \n  // Relationships\n  tenant                Tenant    @relation(fields: [tenantId], references: [id])\n  staff                 Staff     @relation(fields: [staffId], references: [id])\n  service               Service   @relation(fields: [serviceId], references: [id])\n  \n  @@unique([staffId, serviceId])\n  @@index([tenantId, staffId])\n  @@index([tenantId, serviceId])\n}\n\nmodel AppointmentProduct {\n  id                    String    @id @default(cuid())\n  appointmentId         String\n  productId             String\n  quantity              Int\n  unitPrice             Decimal   @db.Decimal(10, 2)\n  totalPrice            Decimal   @db.Decimal(10, 2)\n  usedDuringService     Boolean   @default(true)\n  soldToClient          Boolean   @default(false)\n  createdAt             DateTime  @default(now())\n  \n  // Relationships\n  appointment           Appointment @relation(fields: [appointmentId], references: [id])\n  product               Product     @relation(fields: [productId], references: [id])\n  \n  @@index([appointmentId])\n  @@index([productId])\n}\n\nmodel Resource {\n  id                    String    @id @default(cuid())\n  tenantId              String\n  name                  String\n  type                  String    // ROOM, EQUIPMENT, CHAIR\n  description           String?\n  isActive              Boolean   @default(true)\n  bookingRequired       Boolean   @default(false)\n  maxConcurrent         Int       @default(1)\n  color                 String?\n  createdAt             DateTime  @default(now())\n  updatedAt             DateTime  @updatedAt\n  \n  // Relationships\n  tenant                Tenant    @relation(fields: [tenantId], references: [id])\n  services              Service[]\n  resourceBookings      ResourceBooking[]\n  \n  @@index([tenantId, isActive])\n  @@index([type])\n}\n\nmodel ResourceBooking {\n  id                    String    @id @default(cuid())\n  resourceId            String\n  appointmentId         String\n  startTime             DateTime\n  endTime               DateTime\n  status                String    @default('BOOKED')\n  createdAt             DateTime  @default(now())\n  \n  // Relationships\n  resource              Resource     @relation(fields: [resourceId], references: [id])\n  appointment           Appointment  @relation(fields: [appointmentId], references: [id], onDelete: Cascade)\n  \n  @@index([resourceId, startTime])\n  @@index([appointmentId])\n  @@unique([resourceId, startTime, endTime]) // Prevent double booking of resources\n}"
+        },
+        "best_practices": [
+          "Use tenant_id for multi-tenant isolation in all tables",
+          "Create proper indexes for common query patterns",
+          "Use foreign key constraints for data integrity",
+          "Implement soft deletes with status fields",
+          "Use appropriate data types (Decimal for money, DateTime for times)",
+          "Add audit fields (createdAt, updatedAt)",
+          "Use unique constraints to prevent double bookings",
+          "Implement proper relationships between entities"
+        ],
+        "anti_patterns": [
+          "Don't use FLOAT for financial calculations",
+          "Don't skip tenant_id in queries",
+          "Don't store timestamps as strings",
+          "Don't ignore timezone handling",
+          "Don't create circular dependencies",
+          "Don't forget proper indexing",
+          "Don't use magic strings for enums"
+        ]
+      },
+      "documentation_links": {
+        "framework_docs": [
+          {
+            "title": "Prisma Schema Reference",
+            "url": "https://www.prisma.io/docs/reference/api-reference/prisma-schema-reference"
+          },
+          {
+            "title": "MySQL Data Types",
+            "url": "https://dev.mysql.com/doc/refman/8.0/en/data-types.html"
+          }
+        ]
+      },
+      "configuration": {
+        "environment_variables": [
+          {
+            "name": "DATABASE_URL",
+            "description": "MySQL connection string",
+            "example": "mysql://user:password@localhost:3306/salonpro",
+            "required": true
+          }
+        ],
+        "dependencies": [
+          {
+            "package": "@prisma/client",
+            "version": "^5.0.0",
+            "reason": "Database ORM"
+          },
+          {
+            "package": "prisma",
+            "version": "^5.0.0",
+            "reason": "Database CLI and migrations",
+            "dev": true
+          }
+        ],
+        "setup_steps": [
+          "Review and approve schema design",
+          "Add schema to prisma/schema.prisma",
+          "Run 'npx prisma migrate dev --name appointment_schema'",
+          "Generate Prisma client",
+          "Create seed data for testing"
+        ]
+      },
+      "architectural_context": "Implements comprehensive appointment management system with multi-tenant support, service catalog management, staff assignments, resource booking, and complex business rules.",
+      "performance_considerations": [
+        "Index frequently queried fields (tenantId, startTime, status)",
+        "Use proper foreign key constraints for join performance",
+        "Consider partitioning large tables by tenant or date",
+        "Implement caching for service catalog and staff availability"
+      ],
+      "testing_strategy": "Test schema constraints, relationships, indexes, multi-tenant isolation, and data integrity through unit and integration tests."
+    },
+    {
+      "task_id": "TASK-015",
+      "title": "Build appointment API endpoints with conflict detection",
+      "code_examples": {
+        "patterns": [
+          {
+            "name": "Appointment CRUD with Conflict Detection",
+            "description": "How to implement appointment management with conflict detection",
+            "code": "class AppointmentService {\n  async createAppointment(data: CreateAppointmentDTO) {\n    return await prisma.$transaction(async (tx) => {\n      // Check for conflicts\n      const conflicts = await this.detectConflicts(\n        data.staffId,\n        data.startTime,\n        data.endTime,\n        tx\n      );\n      \n      if (conflicts.length > 0) {\n        throw new ConflictError('Appointment conflicts detected', conflicts);\n      }\n      \n      // Create appointment\n      const appointment = await tx.appointment.create({\n        data: {\n          ...data,\n          endTime: data.endTime || this.calculateEndTime(data.startTime, data.serviceId)\n        },\n        include: {\n          client: true,\n          staff: true,\n          service: true\n        }\n      });\n      \n      // Book resources if needed\n      if (data.resourceIds) {\n        await this.bookResources(appointment.id, data.resourceIds, data.startTime, data.endTime, tx);\n      }\n      \n      return appointment;\n    });\n  }\n  \n  private async detectConflicts(\n    staffId: string,\n    startTime: Date,\n    endTime: Date,\n    tx: PrismaTransaction\n  ): Promise<Conflict[]> {\n    const overlapping = await tx.appointment.findMany({\n      where: {\n        staffId,\n        status: { notIn: ['CANCELED', 'NO_SHOW'] },\n        OR: [\n          { startTime: { lt: endTime }, endTime: { gt: startTime } }\n        ]\n      },\n      include: {\n        client: true,\n        service: true\n      }\n    });\n    \n    return overlapping.map(apt => ({\n      type: 'STAFF_CONFLICT',\n      appointment: apt,\n      message: `Staff already booked at this time`\n    }));\n  }\n}"
+          },
+          {
+            "name": "Advanced Conflict Detection with Resources",
+            "description": "How to detect conflicts including resource availability",
+            "code": "async detectAllConflicts(data: CreateAppointmentDTO): Promise<Conflict[]> {\n  const conflicts: Conflict[] = [];\n  \n  // Check staff availability\n  const staffConflicts = await this.checkStaffAvailability(\n    data.staffId,\n    data.startTime,\n    data.endTime\n  );\n  conflicts.push(...staffConflicts);\n  \n  // Check business hours\n  const businessHoursConflict = await this.checkBusinessHours(\n    data.startTime,\n    data.endTime\n  );\n  if (businessHoursConflict) {\n    conflicts.push(businessHoursConflict);\n  }\n  \n  // Check resource availability\n  if (data.resourceIds?.length > 0) {\n    const resourceConflicts = await this.checkResourceAvailability(\n      data.resourceIds,\n      data.startTime,\n      data.endTime\n    );\n    conflicts.push(...resourceConflicts);\n  }\n  \n  // Check staff working hours\n  const scheduleConflict = await this.checkStaffSchedule(\n    data.staffId,\n    data.startTime,\n    data.endTime\n  );\n  if (scheduleConflict) {\n    conflicts.push(scheduleConflict);\n  }\n  \n  return conflicts;\n}"
+          }
+        ],
+        "example_code": {
+          "language": "typescript",
+          "description": "Complete appointment API with conflict detection",
+          "code": "import { PrismaClient, AppointmentStatus } from '@prisma/client';\nimport { z } from 'zod';\nimport { ConflictError, NotFoundError, ValidationError } from '../utils/errors';\n\nconst prisma = new PrismaClient();\n\nconst CreateAppointmentSchema = z.object({\n  clientId: z.string().cuid(),\n  staffId: z.string().cuid(),\n  serviceId: z.string().cuid(),\n  startTime: z.string().datetime(),\n  endTime: z.string().datetime().optional(),\n  notes: z.string().optional(),\n  internalNotes: z.string().optional(),\n  depositAmount: z.number().optional(),\n  resourceIds: z.array(z.string().cuid()).optional(),\n  source: z.enum(['MANUAL', 'ONLINE', 'WALK_IN']).default('MANUAL')\n});\n\nconst UpdateAppointmentSchema = z.object({\n  startTime: z.string().datetime().optional(),\n  endTime: z.string().datetime().optional(),\n  notes: z.string().optional(),\n  internalNotes: z.string().optional(),\n  status: z.nativeEnum(AppointmentStatus).optional(),\n  staffId: z.string().cuid().optional()\n});\n\ninterface Conflict {\n  type: 'STAFF_CONFLICT' | 'RESOURCE_CONFLICT' | 'BUSINESS_HOURS' | 'STAFF_SCHEDULE';\n  message: string;\n  appointment?: any;\n  details?: any;\n}\n\nexport class AppointmentService {\n  async createAppointment(tenantId: string, data: any) {\n    const validatedData = CreateAppointmentSchema.parse(data);\n    \n    return await prisma.$transaction(async (tx) => {\n      // Validate service exists and get duration\n      const service = await tx.service.findFirst({\n        where: { \n          id: validatedData.serviceId,\n          tenantId,\n          isActive: true\n        }\n      });\n      \n      if (!service) {\n        throw new NotFoundError('Service not found');\n      }\n      \n      // Calculate end time if not provided\n      const startTime = new Date(validatedData.startTime);\n      const endTime = validatedData.endTime \n        ? new Date(validatedData.endTime)\n        : new Date(startTime.getTime() + service.duration * 60000);\n      \n      // Check for all conflicts\n      const conflicts = await this.detectAllConflicts(\n        tenantId,\n        {\n          ...validatedData,\n          startTime,\n          endTime\n        },\n        tx\n      );\n      \n      if (conflicts.length > 0) {\n        throw new ConflictError('Appointment conflicts detected', conflicts);\n      }\n      \n      // Create appointment\n      const appointment = await tx.appointment.create({\n        data: {\n          tenantId,\n          clientId: validatedData.clientId,\n          staffId: validatedData.staffId,\n          serviceId: validatedData.serviceId,\n          startTime,\n          endTime,\n          notes: validatedData.notes,\n          internalNotes: validatedData.internalNotes,\n          totalAmount: service.basePrice,\n          depositAmount: validatedData.depositAmount || service.depositAmount,\n          source: validatedData.source\n        },\n        include: {\n          client: {\n            select: { id: true, name: true, email: true, phone: true }\n          },\n          staff: {\n            select: { id: true, name: true, email: true }\n          },\n          service: {\n            select: { id: true, name: true, duration: true, color: true }\n          }\n        }\n      });\n      \n      // Book resources if specified\n      if (validatedData.resourceIds?.length > 0) {\n        await this.bookResources(\n          appointment.id,\n          validatedData.resourceIds,\n          startTime,\n          endTime,\n          tx\n        );\n      }\n      \n      return appointment;\n    });\n  }\n  \n  async updateAppointment(tenantId: string, appointmentId: string, data: any) {\n    const validatedData = UpdateAppointmentSchema.parse(data);\n    \n    return await prisma.$transaction(async (tx) => {\n      // Check if appointment exists and belongs to tenant\n      const existing = await tx.appointment.findFirst({\n        where: {\n          id: appointmentId,\n          tenantId\n        }\n      });\n      \n      if (!existing) {\n        throw new NotFoundError('Appointment not found');\n      }\n      \n      // Prepare update data\n      const updateData: any = { ...validatedData };\n      \n      // If time is changing, check for conflicts\n      if (validatedData.startTime || validatedData.endTime) {\n        const newStartTime = validatedData.startTime \n          ? new Date(validatedData.startTime)\n          : existing.startTime;\n        const newEndTime = validatedData.endTime\n          ? new Date(validatedData.endTime)\n          : existing.endTime;\n          \n        updateData.startTime = newStartTime;\n        updateData.endTime = newEndTime;\n        \n        // Skip conflict check for status changes to cancelled appointments\n        if (validatedData.status !== 'CANCELED') {\n          const conflicts = await this.detectAllConflicts(\n            tenantId,\n            {\n              staffId: validatedData.staffId || existing.staffId,\n              startTime: newStartTime,\n              endTime: newEndTime\n            },\n            tx,\n            appointmentId // Exclude current appointment from conflict check\n          );\n          \n          if (conflicts.length > 0) {\n            throw new ConflictError('Cannot reschedule - conflicts detected', conflicts);\n          }\n        }\n      }\n      \n      // Update appointment\n      const appointment = await tx.appointment.update({\n        where: { id: appointmentId },\n        data: updateData,\n        include: {\n          client: true,\n          staff: true,\n          service: true\n        }\n      });\n      \n      return appointment;\n    });\n  }\n  \n  async getAppointment(tenantId: string, appointmentId: string) {\n    const appointment = await prisma.appointment.findFirst({\n      where: {\n        id: appointmentId,\n        tenantId\n      },\n      include: {\n        client: true,\n        staff: true,\n        service: true,\n        payments: true,\n        reminders: true,\n        appointmentProducts: {\n          include: {\n            product: true\n          }\n        }\n      }\n    });\n    \n    if (!appointment) {\n      throw new NotFoundError('Appointment not found');\n    }\n    \n    return appointment;\n  }\n  \n  async getAppointments(\n    tenantId: string,\n    filters: {\n      startDate?: Date;\n      endDate?: Date;\n      staffId?: string;\n      clientId?: string;\n      status?: AppointmentStatus;\n      page?: number;\n      limit?: number;\n    }\n  ) {\n    const where: any = { tenantId };\n    \n    if (filters.startDate || filters.endDate) {\n      where.startTime = {};\n      if (filters.startDate) where.startTime.gte = filters.startDate;\n      if (filters.endDate) where.startTime.lte = filters.endDate;\n    }\n    \n    if (filters.staffId) where.staffId = filters.staffId;\n    if (filters.clientId) where.clientId = filters.clientId;\n    if (filters.status) where.status = filters.status;\n    \n    const [appointments, total] = await Promise.all([\n      prisma.appointment.findMany({\n        where,\n        include: {\n          client: {\n            select: { id: true, name: true, email: true, phone: true }\n          },\n          staff: {\n            select: { id: true, name: true, color: true }\n          },\n          service: {\n            select: { id: true, name: true, duration: true, color: true }\n          }\n        },\n        orderBy: { startTime: 'asc' },\n        skip: ((filters.page || 1) - 1) * (filters.limit || 50),\n        take: filters.limit || 50\n      }),\n      prisma.appointment.count({ where })\n    ]);\n    \n    return {\n      appointments,\n      pagination: {\n        total,\n        page: filters.page || 1,\n        limit: filters.limit || 50,\n        pages: Math.ceil(total / (filters.limit || 50))\n      }\n    };\n  }\n  \n  async deleteAppointment(tenantId: string, appointmentId: string) {\n    const appointment = await prisma.appointment.findFirst({\n      where: { id: appointmentId, tenantId }\n    });\n    \n    if (!appointment) {\n      throw new NotFoundError('Appointment not found');\n    }\n    \n    // Soft delete by marking as cancelled\n    return await prisma.appointment.update({\n      where: { id: appointmentId },\n      data: {\n        status: AppointmentStatus.CANCELED,\n        canceledAt: new Date(),\n        cancellationReason: 'Deleted by user',\n        cancellationBy: 'STAFF'\n      }\n    });\n  }\n  \n  private async detectAllConflicts(\n    tenantId: string,\n    data: any,\n    tx: any,\n    excludeAppointmentId?: string\n  ): Promise<Conflict[]> {\n    const conflicts: Conflict[] = [];\n    \n    // Check staff availability\n    const staffConflicts = await this.checkStaffAvailability(\n      tenantId,\n      data.staffId,\n      data.startTime,\n      data.endTime,\n      tx,\n      excludeAppointmentId\n    );\n    conflicts.push(...staffConflicts);\n    \n    // Check business hours\n    const businessHoursConflict = await this.checkBusinessHours(\n      tenantId,\n      data.startTime,\n      data.endTime,\n      tx\n    );\n    if (businessHoursConflict) {\n      conflicts.push(businessHoursConflict);\n    }\n    \n    // Check staff working hours\n    const scheduleConflict = await this.checkStaffSchedule(\n      tenantId,\n      data.staffId,\n      data.startTime,\n      data.endTime,\n      tx\n    );\n    if (scheduleConflict) {\n      conflicts.push(scheduleConflict);\n    }\n    \n    return conflicts;\n  }\n  \n  private async checkStaffAvailability(\n    tenantId: string,\n    staffId: string,\n    startTime: Date,\n    endTime: Date,\n    tx: any,\n    excludeAppointmentId?: string\n  ): Promise<Conflict[]> {\n    const where: any = {\n      tenantId,\n      staffId,\n      status: { notIn: ['CANCELED', 'NO_SHOW'] },\n      OR: [\n        { startTime: { lt: endTime }, endTime: { gt: startTime } }\n      ]\n    };\n    \n    if (excludeAppointmentId) {\n      where.id = { not: excludeAppointmentId };\n    }\n    \n    const overlapping = await tx.appointment.findMany({\n      where,\n      include: {\n        client: { select: { name: true } },\n        service: { select: { name: true } }\n      }\n    });\n    \n    return overlapping.map(apt => ({\n      type: 'STAFF_CONFLICT' as const,\n      message: `Staff already booked for ${apt.client.name} - ${apt.service.name}`,\n      appointment: apt\n    }));\n  }\n  \n  private async checkBusinessHours(\n    tenantId: string,\n    startTime: Date,\n    endTime: Date,\n    tx: any\n  ): Promise<Conflict | null> {\n    const dayOfWeek = startTime.getDay();\n    const businessHours = await tx.businessHour.findFirst({\n      where: {\n        tenantId,\n        dayOfWeek,\n        isActive: true\n      }\n    });\n    \n    if (!businessHours) {\n      return {\n        type: 'BUSINESS_HOURS',\n        message: 'Business is closed on this day'\n      };\n    }\n    \n    if (startTime < businessHours.openTime || endTime > businessHours.closeTime) {\n      return {\n        type: 'BUSINESS_HOURS',\n        message: `Appointment must be within business hours: ${businessHours.openTime} - ${businessHours.closeTime}`\n      };\n    }\n    \n    return null;\n  }\n  \n  private async checkStaffSchedule(\n    tenantId: string,\n    staffId: string,\n    startTime: Date,\n    endTime: Date,\n    tx: any\n  ): Promise<Conflict | null> {\n    const dayOfWeek = startTime.getDay();\n    const staffSchedule = await tx.staffSchedule.findFirst({\n      where: {\n        tenantId,\n        staffId,\n        dayOfWeek,\n        isAvailable: true\n      }\n    });\n    \n    if (!staffSchedule) {\n      return {\n        type: 'STAFF_SCHEDULE',\n        message: 'Staff is not scheduled to work on this day'\n      };\n    }\n    \n    if (startTime < staffSchedule.startTime || endTime > staffSchedule.endTime) {\n      return {\n        type: 'STAFF_SCHEDULE',\n        message: `Staff working hours: ${staffSchedule.startTime} - ${staffSchedule.endTime}`\n      };\n    }\n    \n    return null;\n  }\n  \n  private async bookResources(\n    appointmentId: string,\n    resourceIds: string[],\n    startTime: Date,\n    endTime: Date,\n    tx: any\n  ) {\n    for (const resourceId of resourceIds) {\n      await tx.resourceBooking.create({\n        data: {\n          resourceId,\n          appointmentId,\n          startTime,\n          endTime\n        }\n      });\n    }\n  }\n}\n\nexport default AppointmentService;"
+        },
+        "best_practices": [
+          "Use database transactions for atomic operations",
+          "Implement comprehensive conflict detection",
+          "Use proper error handling with custom error classes",
+          "Validate all input data with Zod schemas",
+          "Use selective includes for API responses",
+          "Implement proper pagination for list endpoints",
+          "Use soft deletes instead of hard deletes",
+          "Check tenant isolation in all operations"
+        ],
+        "anti_patterns": [
+          "Don't skip conflict detection for appointment updates",
+          "Don't allow appointments outside business hours",
+          "Don't forget tenant validation",
+          "Don't use N+1 queries",
+          "Don't expose sensitive data in API responses",
+          "Don't skip input validation",
+          "Don't ignore timezone handling"
+        ]
+      },
+      "documentation_links": {
+        "framework_docs": [
+          {
+            "title": "Express.js Routing Best Practices",
+            "url": "https://expressjs.com/en/guide/routing.html"
+          },
+          {
+            "title": "Zod Validation Documentation",
+            "url": "https://zod.dev/"
+          }
+        ]
+      },
+      "configuration": {
+        "dependencies": [
+          {
+            "package": "@prisma/client",
+            "version": "^5.0.0",
+            "reason": "Database operations"
+          },
+          {
+            "package": "zod",
+            "version": "^3.22.0",
+            "reason": "Input validation"
+          }
+        ]
+      },
+      "architectural_context": "Implements RESTful API for appointment management with sophisticated conflict detection algorithms, real-time availability checking, and multi-tenant data isolation.",
+      "performance_considerations": [
+        "Use database indexes for conflict detection queries",
+        "Implement caching for business hours and staff schedules",
+        "Use connection pooling for high concurrency",
+        "Consider read replicas for appointment listing queries"
+      ],
+      "testing_strategy": "Test CRUD operations, conflict detection scenarios, edge cases, performance with concurrent bookings, and tenant isolation."
+    }
+  ],
+  "summary": {
+    "total_tasks": 4,
+    "tasks_with_contexts": 4,
+    "focus_areas": [
+      "Two-Factor Authentication Implementation",
+      "Authentication Flow Updates",
+      "Appointment Database Schema Design",
+      "Appointment API with Conflict Detection"
+    ]
+  },
+  "metadata": {
+    "generated_at": "2025-10-25T00:00:00Z",
+    "generated_by": "context-builder-agent",
+    "remaining_tasks": 67,
+    "next_focus": "Continue with remaining appointment tasks (TASK-016 to TASK-025)"
+  }
+}

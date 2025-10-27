@@ -1,0 +1,376 @@
+{
+  "tech_stack_analysis": {
+    "frontend": {
+      "framework": "Next.js 14 with React 18",
+      "best_practices": [
+        "Use App Router for better performance and code organization",
+        "Implement Server Components by default for optimal performance",
+        "Use Tailwind CSS with custom design tokens for consistent styling",
+        "Leverage Next.js Image component for automatic optimization",
+        "Implement proper SEO metadata with Next.js metadata API",
+        "Use React Query for server state management and caching",
+        "Implement proper error boundaries and error handling"
+      ],
+      "recommended_patterns": [
+        "App Router with Layout patterns for nested routes",
+        "Server Components for data fetching, Client Components for interactivity",
+        "Route Handlers for API endpoints within the app",
+        "Parallel and Sequential data fetching patterns",
+        "Streaming patterns with Suspense for better UX",
+        "Dynamic route segments for salon-specific pages",
+        "Middleware for tenant identification and authentication"
+      ],
+      "common_pitfalls": [
+        "Overusing Client Components when Server Components would suffice",
+        "Not optimizing images and fonts properly",
+        "Improper data fetching causing waterfalls",
+        "Forgetting to handle loading and error states",
+        "Not implementing proper caching strategies",
+        "Ignoring Core Web Vitals and performance metrics",
+        "Not securing API routes and environment variables"
+      ]
+    },
+    "backend": {
+      "framework": "Laravel 11 / Node.js with NestJS",
+      "best_practices": [
+        "Implement RESTful API design with proper HTTP methods",
+        "Use repository pattern for data access abstraction",
+        "Implement proper input validation with middleware",
+        "Use service classes for business logic separation",
+        "Implement comprehensive logging and monitoring",
+        "Use environment-based configuration management",
+        "Implement proper database migrations and seeding"
+      ],
+      "recommended_patterns": [
+        "Repository Pattern for data access layer",
+        "Factory Pattern for creating different service types",
+        "Observer Pattern for event-driven notifications",
+        "Strategy Pattern for payment gateway abstraction",
+        "API Resource Pattern for consistent response formatting",
+        "Multi-tenant architecture with tenant-scoped models",
+        "Queue-based job processing for heavy operations"
+      ],
+      "common_pitfalls": [
+        "Not implementing proper error handling and logging",
+        "Mixing business logic with controller logic",
+        "Not using database transactions for complex operations",
+        "Ignoring database query optimization",
+        "Not implementing proper caching strategies",
+        "Forgetting about API rate limiting and security",
+        "Not handling concurrent requests properly"
+      ]
+    },
+    "database": {
+      "type": "MySQL 8.0 with InnoDB",
+      "best_practices": [
+        "Use proper indexing strategy for frequently queried columns",
+        "Implement database constraints and foreign keys",
+        "Use database migrations for schema management",
+        "Implement proper connection pooling",
+        "Use read replicas for scaling read operations",
+        "Implement regular database backups",
+        "Use prepared statements to prevent SQL injection"
+      ],
+      "indexing_strategies": [
+        "Index tenant_id in all multi-tenant tables",
+        "Composite indexes for common query patterns",
+        "Full-text indexes for search functionality",
+        "Unique indexes for email and phone fields",
+        "Partial indexes for filtering common conditions"
+      ],
+      "common_pitfalls": [
+        "N+1 query problems with eager loading",
+        "Not using proper database normalization",
+        "Ignoring database query performance",
+        "Not implementing proper connection management",
+        "Forgetting about database scaling and sharding",
+        "Not considering data archiving strategies"
+      ]
+    }
+  },
+  "recommended_libraries": [
+    {
+      "name": "NextAuth.js",
+      "category": "authentication",
+      "purpose": "Complete authentication solution for Next.js apps",
+      "why_recommended": "Built specifically for Next.js, supports multiple providers, secure by default",
+      "installation": "npm install next-auth @next-auth/prisma-adapter"
+    },
+    {
+      "name": "Zod",
+      "category": "validation",
+      "purpose": "TypeScript-first schema validation",
+      "why_recommended": "Runtime type validation, excellent TypeScript support, great developer experience",
+      "installation": "npm install zod"
+    },
+    {
+      "name": "Prisma",
+      "category": "database",
+      "purpose": "Next-generation ORM for Node.js and TypeScript",
+      "why_recommended": "Type-safe database access, excellent migration system, great for multi-tenant apps",
+      "installation": "npm install prisma @prisma/client"
+    },
+    {
+      "name": "React Query / TanStack Query",
+      "category": "state_management",
+      "purpose": "Server state management and caching",
+      "why_recommended": "Excellent caching, automatic refetching, great developer tools",
+      "installation": "npm install @tanstack/react-query"
+    },
+    {
+      "name": "Laravel Sanctum",
+      "category": "authentication",
+      "purpose": "API authentication for SPAs and mobile apps",
+      "why_recommended": "Built for Laravel, supports token-based auth, integrates with Laravel Passport",
+      "installation": "composer require laravel/sanctum"
+    },
+    {
+      "name": "Redis",
+      "category": "caching",
+      "purpose": "In-memory data structure store for caching",
+      "why_recommended": "Excellent for session storage, caching, and job queues",
+      "installation": "npm install redis ioredis"
+    },
+    {
+      "name": "Bull Queue",
+      "category": "job_queue",
+      "purpose": "Redis-based queue for background jobs",
+      "why_recommended": "Reliable job processing, retry mechanisms, job prioritization",
+      "installation": "npm install bull @types/bull"
+    },
+    {
+      "name": "Stripe SDK",
+      "category": "payment",
+      "purpose": "Payment processing and subscription management",
+      "why_recommended": "Official SDK, comprehensive features, excellent documentation",
+      "installation": "npm install stripe @types/stripe"
+    },
+    {
+      "name": "Twilio SDK",
+      "category": "sms_communication",
+      "purpose": "SMS and WhatsApp messaging",
+      "why_recommended": "Reliable delivery, global coverage, webhook support",
+      "installation": "npm install twilio @types/twilio"
+    },
+    {
+      "name": "Jest",
+      "category": "testing",
+      "purpose": "Testing framework for JavaScript and TypeScript",
+      "why_recommended": "Built for React projects, great mocking capabilities",
+      "installation": "npm install jest @types/jest ts-jest"
+    },
+    {
+      "name": "Playwright",
+      "category": "e2e_testing",
+      "purpose": "End-to-end testing framework",
+      "why_recommended": "Cross-browser testing, fast execution, great debugging experience",
+      "installation": "npm install @playwright/test"
+    },
+    {
+      "name": "Sentry",
+      "category": "error_tracking",
+      "purpose": "Error tracking and performance monitoring",
+      "why_recommended": "Real-time error tracking, performance insights, release tracking",
+      "installation": "npm install @sentry/nextjs @sentry/node"
+    }
+  ],
+  "architectural_patterns": [
+    {
+      "pattern": "Multi-Tenant Architecture",
+      "description": "Single application instance serving multiple tenants with data isolation",
+      "when_to_use": "When building SaaS applications with multiple customers",
+      "example": "Use tenant_id column in all tables and tenant-scoped middleware",
+      "benefits": [
+        "Cost efficiency",
+        "Easy maintenance",
+        "Consistent updates"
+      ],
+      "drawbacks": [
+        "Complex data isolation",
+        "Security considerations",
+        "Performance impact"
+      ]
+    },
+    {
+      "pattern": "API Gateway Pattern",
+      "description": "Single entry point for all client requests",
+      "when_to_use": "For microservices architecture or complex backend systems",
+      "example": "Use AWS API Gateway or build custom gateway with rate limiting",
+      "benefits": [
+        "Centralized management",
+        "Security",
+        "Load balancing"
+      ],
+      "drawbacks": [
+        "Single point of failure",
+        "Complexity overhead"
+      ]
+    },
+    {
+      "pattern": "CQRS with Event Sourcing",
+      "description": "Separate read and write operations with immutable event log",
+      "when_to_use": "For complex business logic with audit requirements",
+      "example": "Implement booking system with appointment events",
+      "benefits": [
+        "Scalability",
+        "Audit trail",
+        "Performance optimization"
+      ],
+      "drawbacks": [
+        "Complexity",
+        "Event versioning",
+        "Learning curve"
+      ]
+    },
+    {
+      "pattern": "Saga Pattern",
+      "description": "Manage distributed transactions across multiple services",
+      "when_to_use": "For complex workflows involving multiple system updates",
+      "example": "Payment processing that updates inventory, billing, and notifications",
+      "benefits": [
+        "Data consistency",
+        "Failure recovery",
+        "Scalability"
+      ],
+      "drawbacks": [
+        "Complexity",
+        "Testing challenges",
+        "Debugging difficulty"
+      ]
+    },
+    {
+      "pattern": "Circuit Breaker Pattern",
+      "description": "Prevent cascade failures in distributed systems",
+      "when_to_use": "When calling external services or APIs",
+      "example": "Implement circuit breaker for payment gateway calls",
+      "benefits": [
+        "Fault tolerance",
+        "Fallback mechanisms",
+        "System stability"
+      ],
+      "drawbacks": [
+        "Complexity",
+        "Tuning requirements",
+        "Latency overhead"
+      ]
+    }
+  ],
+  "testing_strategies": {
+    "unit_testing": {
+      "framework": "Jest with React Testing Library",
+      "best_practices": [
+        "Test component behavior, not implementation details",
+        "Use meaningful test names and descriptions",
+        "Mock external dependencies and APIs",
+        "Test edge cases and error conditions",
+        "Aim for 80-90% code coverage",
+        "Use TypeScript for type-safe testing",
+        "Implement snapshot testing for UI components"
+      ],
+      "coverage_target": "85%"
+    },
+    "integration_testing": {
+      "framework": "Supertest with Test Database",
+      "best_practices": [
+        "Test API endpoints with real database interactions",
+        "Use dedicated test database with migrations",
+        "Clean up test data after each test",
+        "Test authentication and authorization flows",
+        "Test file upload and download functionality",
+        "Verify database constraints and validations",
+        "Use factory patterns for test data generation"
+      ]
+    },
+    "e2e_testing": {
+      "framework": "Playwright",
+      "best_practices": [
+        "Test critical user journeys like booking flow",
+        "Use page object model for better test organization",
+        "Run tests in parallel for faster execution",
+        "Test across multiple browsers and devices",
+        "Include visual regression testing",
+        "Test responsive design and mobile flows",
+        "Mock external services for reliable testing"
+      ]
+    }
+  },
+  "security_considerations": [
+    {
+      "area": "Authentication & Authorization",
+      "recommendation": "Implement JWT with refresh tokens, use RBAC for permissions, and secure admin panels with 2FA",
+      "priority": "critical"
+    },
+    {
+      "area": "Data Encryption",
+      "recommendation": "Encrypt sensitive data at rest and in transit, use TLS 1.3, and implement key rotation",
+      "priority": "critical"
+    },
+    {
+      "area": "Input Validation",
+      "recommendation": "Validate all user inputs using Zod schemas, implement rate limiting, and sanitize user content",
+      "priority": "critical"
+    },
+    {
+      "area": "API Security",
+      "recommendation": "Use API rate limiting, implement CORS policies, and protect against DDoS attacks",
+      "priority": "high"
+    },
+    {
+      "area": "Multi-Tenant Security",
+      "recommendation": "Implement tenant data isolation, prevent cross-tenant data access, and audit tenant activities",
+      "priority": "critical"
+    },
+    {
+      "area": "Payment Security",
+      "recommendation": "Use PCI compliant payment gateways, never store raw card details, implement fraud detection",
+      "priority": "critical"
+    },
+    {
+      "area": "Environment Security",
+      "recommendation": "Use environment variables for secrets, implement proper logging, and secure container deployments",
+      "priority": "high"
+    }
+  ],
+  "performance_optimization": [
+    {
+      "technique": "Database Query Optimization",
+      "description": "Optimize slow queries with proper indexing and query analysis",
+      "when_to_apply": "When queries take longer than 100ms or under high load"
+    },
+    {
+      "technique": "Redis Caching",
+      "description": "Cache frequently accessed data like user sessions and appointment data",
+      "when_to_apply": "For data with read-heavy access patterns"
+    },
+    {
+      "technique": "CDN for Static Assets",
+      "description": "Use CloudFront or similar CDN for images, CSS, and JavaScript files",
+      "when_to_apply": "Always for production applications"
+    },
+    {
+      "technique": "Database Connection Pooling",
+      "description": "Use connection pooling to reduce database connection overhead",
+      "when_to_apply": "For all production database connections"
+    },
+    {
+      "technique": "Lazy Loading Components",
+      "description": "Load React components only when needed to reduce initial bundle size",
+      "when_to_apply": "For components not immediately visible on page load"
+    },
+    {
+      "technique": "Image Optimization",
+      "description": "Use WebP format, proper sizing, and compression for all images",
+      "when_to_apply": "For all user uploads and static images"
+    },
+    {
+      "technique": "API Response Compression",
+      "description": "Enable gzip compression for API responses to reduce bandwidth",
+      "when_to_apply": "For all API responses in production"
+    }
+  ],
+  "metadata": {
+    "generated_at": "2025-10-25T07:00:59.102Z",
+    "generated_by": "research-agent",
+    "version": "1.0"
+  }
+}

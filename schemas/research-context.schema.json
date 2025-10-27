@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Research Context Schema",
+  "description": "Schema for technical research and best practices",
+  "type": "object",
+  "properties": {
+    "tech_stack_analysis": {
+      "type": "object",
+      "properties": {
+        "frontend": {
+          "type": "object",
+          "properties": {
+            "framework": {"type": "string"},
+            "best_practices": {"type": "array", "items": {"type": "string"}},
+            "recommended_patterns": {"type": "array", "items": {"type": "string"}},
+            "common_pitfalls": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "backend": {
+          "type": "object",
+          "properties": {
+            "framework": {"type": "string"},
+            "best_practices": {"type": "array", "items": {"type": "string"}},
+            "recommended_patterns": {"type": "array", "items": {"type": "string"}},
+            "common_pitfalls": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "database": {
+          "type": "object",
+          "properties": {
+            "type": {"type": "string"},
+            "best_practices": {"type": "array", "items": {"type": "string"}},
+            "indexing_strategies": {"type": "array", "items": {"type": "string"}},
+            "common_pitfalls": {"type": "array", "items": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "recommended_libraries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string"},
+          "category": {"type": "string"},
+          "purpose": {"type": "string"},
+          "why_recommended": {"type": "string"},
+          "installation": {"type": "string"}
+        }
+      }
+    },
+    "architectural_patterns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pattern": {"type": "string"},
+          "description": {"type": "string"},
+          "when_to_use": {"type": "string"},
+          "example": {"type": "string"},
+          "benefits": {"type": "array", "items": {"type": "string"}},
+          "drawbacks": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "testing_strategies": {
+      "type": "object",
+      "properties": {
+        "unit_testing": {
+          "type": "object",
+          "properties": {
+            "framework": {"type": "string"},
+            "best_practices": {"type": "array", "items": {"type": "string"}},
+            "coverage_target": {"type": "string"}
+          }
+        },
+        "integration_testing": {
+          "type": "object",
+          "properties": {
+            "framework": {"type": "string"},
+            "best_practices": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "e2e_testing": {
+          "type": "object",
+          "properties": {
+            "framework": {"type": "string"},
+            "best_practices": {"type": "array", "items": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "security_considerations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "area": {"type": "string"},
+          "recommendation": {"type": "string"},
+          "priority": {"type": "string", "enum": ["critical", "high", "medium", "low"]}
+        }
+      }
+    },
+    "performance_optimization": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "technique": {"type": "string"},
+          "description": {"type": "string"},
+          "when_to_apply": {"type": "string"}
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "generated_at": {"type": "string", "format": "date-time"},
+        "generated_by": {"type": "string", "const": "research-agent"}
+      }
+    }
+  }
+}
+

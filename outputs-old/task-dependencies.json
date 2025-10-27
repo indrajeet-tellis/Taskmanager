@@ -1,0 +1,675 @@
+{
+  "tasks_with_dependencies": [
+    {
+      "task_id": "TASK-001",
+      "title": "Multi-Tenant Database Schema Design",
+      "estimated_hours": 8,
+      "direct_dependencies": [],
+      "blocking_tasks": [
+        "TASK-002",
+        "TASK-003",
+        "TASK-004",
+        "TASK-006",
+        "TASK-008",
+        "TASK-009",
+        "TASK-012",
+        "TASK-018",
+        "TASK-021",
+        "TASK-024",
+        "TASK-027"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-002",
+      "title": "Salon Registration API Implementation",
+      "estimated_hours": 10,
+      "direct_dependencies": [
+        "TASK-001"
+      ],
+      "blocking_tasks": [
+        "TASK-003"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-003",
+      "title": "Registration Frontend Interface",
+      "estimated_hours": 12,
+      "direct_dependencies": [
+        "TASK-001",
+        "TASK-002"
+      ],
+      "blocking_tasks": [],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-004",
+      "title": "User Invitation System Backend",
+      "estimated_hours": 8,
+      "direct_dependencies": [
+        "TASK-001"
+      ],
+      "blocking_tasks": [
+        "TASK-005"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-005",
+      "title": "Invitation Management Interface",
+      "estimated_hours": 6,
+      "direct_dependencies": [
+        "TASK-004"
+      ],
+      "blocking_tasks": [],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-006",
+      "title": "Calendar Component Integration",
+      "estimated_hours": 16,
+      "direct_dependencies": [
+        "TASK-001"
+      ],
+      "blocking_tasks": [
+        "TASK-007",
+        "TASK-008"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-007",
+      "title": "Real-time Calendar Synchronization",
+      "estimated_hours": 10,
+      "direct_dependencies": [
+        "TASK-006"
+      ],
+      "blocking_tasks": [],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-008",
+      "title": "Calendar Data API Endpoints",
+      "estimated_hours": 8,
+      "direct_dependencies": [
+        "TASK-001",
+        "TASK-006"
+      ],
+      "blocking_tasks": [
+        "TASK-009"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-009",
+      "title": "Appointment Creation System",
+      "estimated_hours": 10,
+      "direct_dependencies": [
+        "TASK-001",
+        "TASK-008"
+      ],
+      "blocking_tasks": [
+        "TASK-010",
+        "TASK-011",
+        "TASK-012",
+        "TASK-014",
+        "TASK-015",
+        "TASK-018",
+        "TASK-024"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-010",
+      "title": "Service Catalog Management",
+      "estimated_hours": 8,
+      "direct_dependencies": [
+        "TASK-009"
+      ],
+      "blocking_tasks": [
+        "TASK-011"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-011",
+      "title": "Staff Qualification System",
+      "estimated_hours": 6,
+      "direct_dependencies": [
+        "TASK-009",
+        "TASK-010"
+      ],
+      "blocking_tasks": [],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-012",
+      "title": "Client Profile Management System",
+      "estimated_hours": 10,
+      "direct_dependencies": [
+        "TASK-001",
+        "TASK-009"
+      ],
+      "blocking_tasks": [
+        "TASK-013",
+        "TASK-014",
+        "TASK-015",
+        "TASK-027"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-013",
+      "title": "Client Search and Filtering",
+      "estimated_hours": 6,
+      "direct_dependencies": [
+        "TASK-012"
+      ],
+      "blocking_tasks": [],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-014",
+      "title": "Visit History Tracking",
+      "estimated_hours": 4,
+      "direct_dependencies": [
+        "TASK-009",
+        "TASK-012"
+      ],
+      "blocking_tasks": [],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-015",
+      "title": "Loyalty Points Calculation Engine",
+      "estimated_hours": 12,
+      "direct_dependencies": [
+        "TASK-012",
+        "TASK-009"
+      ],
+      "blocking_tasks": [
+        "TASK-016",
+        "TASK-017"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-016",
+      "title": "Reward Management System",
+      "estimated_hours": 8,
+      "direct_dependencies": [
+        "TASK-015"
+      ],
+      "blocking_tasks": [
+        "TASK-017"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-017",
+      "title": "Loyalty Dashboard",
+      "estimated_hours": 10,
+      "direct_dependencies": [
+        "TASK-015",
+        "TASK-016"
+      ],
+      "blocking_tasks": [],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-018",
+      "title": "Performance Metrics Calculation",
+      "estimated_hours": 8,
+      "direct_dependencies": [
+        "TASK-001",
+        "TASK-009"
+      ],
+      "blocking_tasks": [
+        "TASK-019"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-019",
+      "title": "Performance Dashboard UI",
+      "estimated_hours": 12,
+      "direct_dependencies": [
+        "TASK-018"
+      ],
+      "blocking_tasks": [
+        "TASK-020"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-020",
+      "title": "Data Visualization Components",
+      "estimated_hours": 6,
+      "direct_dependencies": [
+        "TASK-019"
+      ],
+      "blocking_tasks": [],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-021",
+      "title": "Payment Gateway Integration",
+      "estimated_hours": 16,
+      "direct_dependencies": [
+        "TASK-001"
+      ],
+      "blocking_tasks": [
+        "TASK-022",
+        "TASK-023",
+        "TASK-024"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-022",
+      "title": "Payment Processing Security",
+      "estimated_hours": 10,
+      "direct_dependencies": [
+        "TASK-021"
+      ],
+      "blocking_tasks": [
+        "TASK-023"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-023",
+      "title": "Payment Form Components",
+      "estimated_hours": 8,
+      "direct_dependencies": [
+        "TASK-021",
+        "TASK-022"
+      ],
+      "blocking_tasks": [],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-024",
+      "title": "Invoice Generation System",
+      "estimated_hours": 8,
+      "direct_dependencies": [
+        "TASK-001",
+        "TASK-009",
+        "TASK-021"
+      ],
+      "blocking_tasks": [
+        "TASK-025",
+        "TASK-026"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-025",
+      "title": "PDF Invoice Templates",
+      "estimated_hours": 6,
+      "direct_dependencies": [
+        "TASK-024"
+      ],
+      "blocking_tasks": [],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-026",
+      "title": "Email Invoice Delivery",
+      "estimated_hours": 4,
+      "direct_dependencies": [
+        "TASK-024"
+      ],
+      "blocking_tasks": [],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-027",
+      "title": "SMS Campaign Platform",
+      "estimated_hours": 10,
+      "direct_dependencies": [
+        "TASK-001",
+        "TASK-012"
+      ],
+      "blocking_tasks": [
+        "TASK-028",
+        "TASK-029"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-028",
+      "title": "Campaign Scheduling System",
+      "estimated_hours": 6,
+      "direct_dependencies": [
+        "TASK-027"
+      ],
+      "blocking_tasks": [
+        "TASK-029"
+      ],
+      "related_tasks": []
+    },
+    {
+      "task_id": "TASK-029",
+      "title": "Campaign Analytics Dashboard",
+      "estimated_hours": 8,
+      "direct_dependencies": [
+        "TASK-027",
+        "TASK-028"
+      ],
+      "blocking_tasks": [],
+      "related_tasks": []
+    }
+  ],
+  "execution_levels": [
+    {
+      "level": 0,
+      "tasks": [
+        "TASK-001"
+      ],
+      "total_hours": 8,
+      "description": "Foundation tasks - no dependencies"
+    },
+    {
+      "level": 1,
+      "tasks": [
+        "TASK-002",
+        "TASK-004",
+        "TASK-006",
+        "TASK-021"
+      ],
+      "total_hours": 50,
+      "description": "Core implementation tasks"
+    },
+    {
+      "level": 2,
+      "tasks": [
+        "TASK-003",
+        "TASK-005",
+        "TASK-007",
+        "TASK-008",
+        "TASK-022"
+      ],
+      "total_hours": 46,
+      "description": "Integration and enhancement tasks"
+    },
+    {
+      "level": 3,
+      "tasks": [
+        "TASK-009",
+        "TASK-023"
+      ],
+      "total_hours": 18,
+      "description": "Finalization and polish tasks"
+    },
+    {
+      "level": 4,
+      "tasks": [
+        "TASK-010",
+        "TASK-012",
+        "TASK-018",
+        "TASK-024"
+      ],
+      "total_hours": 34,
+      "description": "Finalization and polish tasks"
+    },
+    {
+      "level": 5,
+      "tasks": [
+        "TASK-011",
+        "TASK-013",
+        "TASK-014",
+        "TASK-015",
+        "TASK-019",
+        "TASK-025",
+        "TASK-026",
+        "TASK-027"
+      ],
+      "total_hours": 60,
+      "description": "Finalization and polish tasks"
+    },
+    {
+      "level": 6,
+      "tasks": [
+        "TASK-016",
+        "TASK-020",
+        "TASK-028"
+      ],
+      "total_hours": 20,
+      "description": "Finalization and polish tasks"
+    },
+    {
+      "level": 7,
+      "tasks": [
+        "TASK-017",
+        "TASK-029"
+      ],
+      "total_hours": 18,
+      "description": "Finalization and polish tasks"
+    }
+  ],
+  "critical_path": {
+    "path": [
+      "TASK-001",
+      "TASK-006",
+      "TASK-008",
+      "TASK-009",
+      "TASK-012",
+      "TASK-015",
+      "TASK-016",
+      "TASK-017"
+    ],
+    "total_hours": 82,
+    "description": "Longest chain of dependent tasks - determines minimum project timeline"
+  },
+  "parallel_groups": [
+    {
+      "group_id": "PG-001",
+      "level": 1,
+      "tasks": [
+        "TASK-002",
+        "TASK-004",
+        "TASK-006",
+        "TASK-021"
+      ],
+      "total_hours": 50,
+      "description": "Level 1 tasks that can run in parallel"
+    },
+    {
+      "group_id": "PG-002",
+      "level": 2,
+      "tasks": [
+        "TASK-003",
+        "TASK-005",
+        "TASK-007",
+        "TASK-008",
+        "TASK-022"
+      ],
+      "total_hours": 46,
+      "description": "Level 2 tasks that can run in parallel"
+    },
+    {
+      "group_id": "PG-003",
+      "level": 3,
+      "tasks": [
+        "TASK-009",
+        "TASK-023"
+      ],
+      "total_hours": 18,
+      "description": "Level 3 tasks that can run in parallel"
+    },
+    {
+      "group_id": "PG-004",
+      "level": 4,
+      "tasks": [
+        "TASK-010",
+        "TASK-012",
+        "TASK-018",
+        "TASK-024"
+      ],
+      "total_hours": 34,
+      "description": "Level 4 tasks that can run in parallel"
+    },
+    {
+      "group_id": "PG-005",
+      "level": 5,
+      "tasks": [
+        "TASK-011",
+        "TASK-013",
+        "TASK-014",
+        "TASK-015",
+        "TASK-019",
+        "TASK-025",
+        "TASK-026",
+        "TASK-027"
+      ],
+      "total_hours": 60,
+      "description": "Level 5 tasks that can run in parallel"
+    },
+    {
+      "group_id": "PG-006",
+      "level": 6,
+      "tasks": [
+        "TASK-016",
+        "TASK-020",
+        "TASK-028"
+      ],
+      "total_hours": 20,
+      "description": "Level 6 tasks that can run in parallel"
+    },
+    {
+      "group_id": "PG-007",
+      "level": 7,
+      "tasks": [
+        "TASK-017",
+        "TASK-029"
+      ],
+      "total_hours": 18,
+      "description": "Level 7 tasks that can run in parallel"
+    }
+  ],
+  "timeline_analysis": {
+    "sequential_timeline_hours": 254,
+    "critical_path_hours": 82,
+    "parallel_timeline_hours": 254,
+    "speedup_factor": 3.1,
+    "recommended_team_size": 8,
+    "estimated_calendar_days": 11
+  },
+  "circular_dependencies": [],
+  "dependency_issues": [],
+  "execution_plan": [
+    {
+      "phase": 1,
+      "duration_hours": 8,
+      "tasks": [
+        "TASK-001"
+      ],
+      "team_members": 1,
+      "description": "Foundation tasks - no dependencies"
+    },
+    {
+      "phase": 2,
+      "duration_hours": 50,
+      "tasks": [
+        "TASK-002",
+        "TASK-004",
+        "TASK-006",
+        "TASK-021"
+      ],
+      "team_members": 4,
+      "description": "Core implementation tasks"
+    },
+    {
+      "phase": 3,
+      "duration_hours": 46,
+      "tasks": [
+        "TASK-003",
+        "TASK-005",
+        "TASK-007",
+        "TASK-008",
+        "TASK-022"
+      ],
+      "team_members": 5,
+      "description": "Integration and enhancement tasks"
+    },
+    {
+      "phase": 4,
+      "duration_hours": 18,
+      "tasks": [
+        "TASK-009",
+        "TASK-023"
+      ],
+      "team_members": 2,
+      "description": "Finalization and polish tasks"
+    },
+    {
+      "phase": 5,
+      "duration_hours": 34,
+      "tasks": [
+        "TASK-010",
+        "TASK-012",
+        "TASK-018",
+        "TASK-024"
+      ],
+      "team_members": 4,
+      "description": "Finalization and polish tasks"
+    },
+    {
+      "phase": 6,
+      "duration_hours": 60,
+      "tasks": [
+        "TASK-011",
+        "TASK-013",
+        "TASK-014",
+        "TASK-015",
+        "TASK-019",
+        "TASK-025",
+        "TASK-026",
+        "TASK-027"
+      ],
+      "team_members": 8,
+      "description": "Finalization and polish tasks"
+    },
+    {
+      "phase": 7,
+      "duration_hours": 20,
+      "tasks": [
+        "TASK-016",
+        "TASK-020",
+        "TASK-028"
+      ],
+      "team_members": 3,
+      "description": "Finalization and polish tasks"
+    },
+    {
+      "phase": 8,
+      "duration_hours": 18,
+      "tasks": [
+        "TASK-017",
+        "TASK-029"
+      ],
+      "team_members": 2,
+      "description": "Finalization and polish tasks"
+    }
+  ],
+  "risk_analysis": {
+    "critical_tasks": [
+      "TASK-001",
+      "TASK-006",
+      "TASK-008"
+    ],
+    "high_risk_dependencies": [],
+    "bottleneck_tasks": [
+      "TASK-001",
+      "TASK-006"
+    ],
+    "recommendations": [
+      "Prioritize critical path tasks to avoid project delays",
+      "Consider assigning senior developers to complex tasks",
+      "Run parallel tasks concurrently to reduce timeline",
+      "Monitor progress on foundation tasks closely"
+    ]
+  }
+}

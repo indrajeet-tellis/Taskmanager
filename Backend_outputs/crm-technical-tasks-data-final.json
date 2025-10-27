@@ -1,0 +1,244 @@
+{
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "story_id": "US-001",
+      "epic_id": "EPIC-001",
+      "title": "Setup Node.js project structure with TypeScript configuration",
+      "description": "Initialize the project with proper structure, TypeScript configuration, and development tooling setup for a production-ready Node.js backend.",
+      "branch_name": "feature/multi-tenant-foundation-project-setup",
+      "acceptance_criteria": [
+        "Project builds successfully with TypeScript",
+        "All linting rules pass without warnings",
+        "Tests run and generate coverage reports",
+        "Pre-commit hooks enforce code quality",
+        "Development environment is fully functional"
+      ],
+      "implementation_steps": [
+        "Create package.json with required dependencies and scripts",
+        "Configure TypeScript with strict mode and proper path mapping",
+        "Setup ESLint rules for backend Node.js development",
+        "Configure Prettier for consistent code formatting",
+        "Create Git hooks with Husky for code quality enforcement",
+        "Setup Jest configuration with coverage and environment mocking",
+        "Create folder structure for apps, packages, libs, config, and tests"
+      ],
+      "files_to_create": [
+        "package.json",
+        "tsconfig.json",
+        ".eslintrc.js",
+        ".prettierrc.js",
+        "jest.config.js",
+        "src/",
+        "tests/",
+        "docs/"
+      ],
+      "files_to_modify": [],
+      "api_contracts": [],
+      "estimated_hours": 6,
+      "complexity": "SIMPLE",
+      "technical_notes": {
+        "patterns": "Monorepo structure, TypeScript configuration",
+        "considerations": "Ensure strict TypeScript mode for type safety",
+        "security_notes": "Configure secure npm registry and dependency scanning",
+        "performance_notes": "Optimize build configuration for faster compilation"
+      }
+    },
+    {
+      "task_id": "TASK-002",
+      "story_id": "US-001",
+      "epic_id": "EPIC-001",
+      "title": "Implement PostgreSQL database schema with multi-tenant tables",
+      "description": "Create the database schema with all required tables for multi-tenant architecture, including proper indexing, constraints, and relationships.",
+      "branch_name": "feature/multi-tenant-foundation-database-schema",
+      "acceptance_criteria": [
+        "All migrations run successfully",
+        "Database schema passes integrity checks",
+        "Query performance meets requirements",
+        "Data isolation works correctly between tenants",
+        "Seed data loads properly for development"
+      ],
+      "implementation_steps": [
+        "Design database schema diagram with all entities",
+        "Create initial migration for tenants table",
+        "Create migrations for user-related tables with tenant isolation",
+        "Create migrations for appointment and service tables",
+        "Add proper indexing strategy for performance",
+        "Implement foreign key constraints",
+        "Create migration rollback scripts",
+        "Setup database seeding for development environment"
+      ],
+      "files_to_create": [
+        "migrations/001_create_tenants_table.sql",
+        "migrations/002_create_users_table.sql",
+        "migrations/003_create_appointments_table.sql",
+        "migrations/004_create_services_table.sql",
+        "seeds/development.sql"
+      ],
+      "files_to_modify": [
+        "src/config/database.ts",
+        "src/models/",
+        "src/repositories/"
+      ],
+      "api_contracts": [],
+      "estimated_hours": 8,
+      "complexity": "MEDIUM",
+      "technical_notes": {
+        "patterns": "Database migrations, Multi-tenant design",
+        "considerations": "All tables must include tenant_id for data isolation",
+        "security_notes": "Implement proper database user permissions",
+        "performance_notes": "Add indexes on tenant_id and frequently queried columns"
+      }
+    },
+    {
+      "task_id": "TASK-003",
+      "story_id": "US-001",
+      "epic_id": "EPIC-001",
+      "title": "Implement tenant middleware and context management",
+      "description": "Create middleware to handle tenant identification, routing, and context management throughout the application lifecycle.",
+      "branch_name": "feature/multi-tenant-foundation-tenant-middleware",
+      "acceptance_criteria": [
+        "Tenant identification works correctly from subdomain",
+        "Tenant context is properly maintained in request lifecycle",
+        "Database operations respect tenant isolation",
+        "Performance is optimized with tenant caching",
+        "Error handling covers all edge cases"
+      ],
+      "implementation_steps": [
+        "Create tenant extraction middleware from subdomain",
+        "Implement tenant context service for request lifecycle",
+        "Create tenant validation and error handling",
+        "Setup Redis caching for tenant configurations",
+        "Implement tenant-aware database connection pool",
+        "Create tenant configuration service with JSONB storage",
+        "Add tenant request logging and monitoring",
+        "Create tenant middleware integration tests"
+      ],
+      "files_to_create": [
+        "src/middleware/tenant.ts",
+        "src/services/tenant-context.ts",
+        "src/services/tenant-config.ts",
+        "src/utils/tenant-cache.ts"
+      ],
+      "files_to_modify": [
+        "src/app.ts",
+        "src/config/database.ts",
+        "src/middleware/index.ts"
+      ],
+      "api_contracts": [],
+      "estimated_hours": 8,
+      "complexity": "COMPLEX",
+      "technical_notes": {
+        "patterns": "Middleware pattern, Context management",
+        "considerations": "Tenant context must be thread-safe and isolated per request",
+        "security_notes": "Validate tenant context to prevent privilege escalation",
+        "performance_notes": "Cache tenant configurations to reduce database queries"
+      }
+    },
+    {
+      "task_id": "TASK-004",
+      "story_id": "US-001",
+      "epic_id": "EPIC-001",
+      "title": "Create tenant management API endpoints",
+      "description": "Develop RESTful API endpoints for tenant management including CRUD operations, validation, and business logic.",
+      "branch_name": "feature/multi-tenant-foundation-tenant-api",
+      "acceptance_criteria": [
+        "Tenant CRUD operations work correctly",
+        "Request validation prevents invalid data",
+        "API responses include proper HTTP status codes",
+        "Error handling provides meaningful messages",
+        "API documentation is complete and accurate"
+      ],
+      "implementation_steps": [
+        "Create tenant controller with CRUD methods",
+        "Implement tenant validation schemas using Zod",
+        "Create tenant service with business logic",
+        "Setup tenant routes with proper middleware",
+        "Implement tenant API error handling",
+        "Create tenant pagination and filtering logic",
+        "Add tenant API rate limiting",
+        "Generate OpenAPI documentation"
+      ],
+      "files_to_create": [
+        "src/controllers/tenant.controller.ts",
+        "src/services/tenant.service.ts",
+        "src/schemas/tenant.schema.ts",
+        "src/routes/tenant.routes.ts",
+        "docs/api/tenant.md"
+      ],
+      "files_to_modify": [
+        "src/app.ts",
+        "src/routes/index.ts"
+      ],
+      "api_contracts": [
+        "POST /api/tenants",
+        "GET /api/tenants",
+        "GET /api/tenants/:id",
+        "PUT /api/tenants/:id",
+        "DELETE /api/tenants/:id"
+      ],
+      "estimated_hours": 8,
+      "complexity": "MEDIUM",
+      "technical_notes": {
+        "patterns": "REST API, Controller pattern",
+        "considerations": "API must be tenant-aware and properly validate permissions",
+        "security_notes": "Implement rate limiting and input validation",
+        "performance_notes": "Add caching for frequently accessed tenant data"
+      }
+    },
+    {
+      "task_id": "TASK-005",
+      "story_id": "US-002",
+      "epic_id": "EPIC-001",
+      "title": "Implement JWT authentication and authorization system",
+      "description": "Create a secure JWT-based authentication system with role-based access control, refresh tokens, and session management.",
+      "branch_name": "feature/multi-tenant-foundation-authentication",
+      "acceptance_criteria": [
+        "JWT tokens are generated and validated correctly",
+        "Role-based access control enforces permissions",
+        "Refresh tokens work without user re-authentication",
+        "Session management prevents token misuse",
+        "Authentication fails properly with invalid credentials"
+      ],
+      "implementation_steps": [
+        "Create JWT token generation and validation utilities",
+        "Implement user authentication service",
+        "Create role-based access control middleware",
+        "Setup refresh token rotation mechanism",
+        "Implement session management and cleanup",
+        "Create authentication API endpoints",
+        "Add password hashing and security utilities",
+        "Setup authentication middleware stack"
+      ],
+      "files_to_create": [
+        "src/services/auth.service.ts",
+        "src/middleware/auth.ts",
+        "src/middleware/rbac.ts",
+        "src/utils/jwt.ts",
+        "src/utils/password.ts",
+        "src/controllers/auth.controller.ts",
+        "src/routes/auth.routes.ts"
+      ],
+      "files_to_modify": [
+        "src/app.ts",
+        "src/models/user.model.ts",
+        "src/config/index.ts"
+      ],
+      "api_contracts": [
+        "POST /api/auth/login",
+        "POST /api/auth/register",
+        "POST /api/auth/refresh",
+        "POST /api/auth/logout",
+        "GET /api/auth/profile"
+      ],
+      "estimated_hours": 12,
+      "complexity": "COMPLEX",
+      "technical_notes": {
+        "patterns": "JWT authentication, RBAC, Middleware chain",
+        "considerations": "Tokens must include tenant context and user roles",
+        "security_notes": "Use strong encryption, implement token rotation, secure storage",
+        "performance_notes": "Cache user permissions to reduce database queries"
+      }
+    }
+  ]
+}

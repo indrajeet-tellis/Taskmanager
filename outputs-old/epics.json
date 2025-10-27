@@ -1,0 +1,508 @@
+{
+  "epics": [
+    {
+      "epic_id": "EP-001",
+      "title": "Multi-Tenant User Authentication & Authorization",
+      "description": "Implement secure authentication system with tenant isolation for salon owners, staff, and customers",
+      "business_value": "Foundation for all platform features with proper security and data isolation",
+      "user_value": "Secure access to salon-specific data and features based on role permissions",
+      "success_metrics": [
+        "99.9% authentication success rate",
+        "Login response time < 500ms",
+        "Zero cross-tenant data access violations"
+      ],
+      "primary_persona": "Salon Owner",
+      "secondary_personas": [
+        "Staff",
+        "Customers",
+        "Platform Admin"
+      ],
+      "features": [
+        "Tenant-based registration and onboarding",
+        "Role-based access control (Owner, Manager, Staff, Customer)",
+        "JWT with refresh tokens",
+        "OAuth integration (Google, Facebook)",
+        "Passwordless login options",
+        "Multi-factor authentication for admins"
+      ],
+      "priority": "MUST",
+      "complexity": "L",
+      "estimated_days": 14,
+      "acceptance_criteria": [
+        "Salons can register and set up their account",
+        "Users are automatically scoped to their tenant",
+        "Role permissions work correctly for all user types",
+        "OAuth login functions properly",
+        "Session management with proper token refresh",
+        "MFA works for admin accounts"
+      ],
+      "dependencies": {
+        "depends_on": [],
+        "blocks": [
+          "EP-002",
+          "EP-003",
+          "EP-004",
+          "EP-005"
+        ],
+        "related": []
+      },
+      "risks": [
+        {
+          "risk": "Cross-tenant data leakage",
+          "impact": "Critical security breach",
+          "mitigation": "Row-level security with tenant_id filtering and comprehensive testing"
+        },
+        {
+          "risk": "OAuth integration complexity",
+          "impact": "Delayed user registration",
+          "mitigation": "Use NextAuth.js for simplified OAuth handling"
+        }
+      ],
+      "notes": "Critical foundation epic - must be completed before any feature development"
+    },
+    {
+      "epic_id": "EP-002",
+      "title": "Appointments & Scheduling System",
+      "description": "Core booking system with calendar views, service management, and automated reminders",
+      "business_value": "Primary revenue-generating feature that solves the main pain point of salon operations",
+      "user_value": "Easy appointment booking for customers and efficient schedule management for salons",
+      "success_metrics": [
+        "50% increase in booking completion rate",
+        "80% reduction in scheduling conflicts",
+        "95% customer satisfaction with booking experience"
+      ],
+      "primary_persona": "Receptionist/Manager",
+      "secondary_personas": [
+        "Customers",
+        "Salon Owner",
+        "Staff"
+      ],
+      "features": [
+        "Interactive calendar with day/week/month views",
+        "Service-based appointment scheduling",
+        "Staff availability and specialization management",
+        "Online booking widget for websites",
+        "Automated SMS/Email/WhatsApp reminders",
+        "Booking cancellation and rescheduling",
+        "Waitlist management"
+      ],
+      "priority": "MUST",
+      "complexity": "XL",
+      "estimated_days": 21,
+      "acceptance_criteria": [
+        "Staff can view and manage their schedules",
+        "Customers can book appointments online",
+        "Automated reminders are sent 24 hours before",
+        "Double bookings are prevented",
+        "Waitlist automatically fills cancelled slots",
+        "Mobile-responsive booking interface"
+      ],
+      "dependencies": {
+        "depends_on": [
+          "EP-001"
+        ],
+        "blocks": [
+          "EP-003",
+          "EP-006"
+        ],
+        "related": [
+          "EP-004"
+        ]
+      },
+      "risks": [
+        {
+          "risk": "Complex calendar synchronization",
+          "impact": "Booking conflicts and customer frustration",
+          "mitigation": "Use proven calendar library with proper conflict resolution"
+        },
+        {
+          "risk": "SMS reminder delivery failures",
+          "impact": "Increased no-show rate",
+          "mitigation": "Multiple reminder channels (SMS, Email, WhatsApp)"
+        }
+      ],
+      "notes": "Core business logic - highest complexity due to calendar handling and real-time updates"
+    },
+    {
+      "epic_id": "EP-003",
+      "title": "Client Relationship Management (CRM)",
+      "description": "Comprehensive client management with visit history, preferences, and targeted marketing tools",
+      "business_value": "Increases customer retention and enables personalized service delivery",
+      "user_value": "Personalized experience for clients and valuable insights for salon owners",
+      "success_metrics": [
+        "30% increase in client retention",
+        "60% adoption of client tagging",
+        "40% increase in repeat business"
+      ],
+      "primary_persona": "Salon Owner",
+      "secondary_personas": [
+        "Staff",
+        "Receptionist/Manager"
+      ],
+      "features": [
+        "Client profiles with contact information",
+        "Visit history and service preferences",
+        "Loyalty points management",
+        "Client tagging and segmentation",
+        "Purchase history for products and services",
+        "Client notes and appointment history",
+        "Birthday and anniversary tracking"
+      ],
+      "priority": "SHOULD",
+      "complexity": "M",
+      "estimated_days": 12,
+      "acceptance_criteria": [
+        "Staff can create and update client profiles",
+        "Visit history is automatically recorded",
+        "Loyalty points are calculated correctly",
+        "Clients can be tagged for campaigns",
+        "Purchase history is tracked accurately"
+      ],
+      "dependencies": {
+        "depends_on": [
+          "EP-001",
+          "EP-002"
+        ],
+        "blocks": [
+          "EP-005",
+          "EP-007"
+        ],
+        "related": [
+          "EP-006"
+        ]
+      },
+      "risks": [
+        {
+          "risk": "GDPR compliance requirements",
+          "impact": "Legal and regulatory issues",
+          "mitigation": "Implement proper consent management and data deletion workflows"
+        }
+      ],
+      "notes": "Essential for business growth and customer retention"
+    },
+    {
+      "epic_id": "EP-004",
+      "title": "Staff Management & Performance Tracking",
+      "description": "Complete staff administration including roles, performance metrics, and commission management",
+      "business_value": "Improves staff productivity and enables fair compensation management",
+      "user_value": "Clear performance insights and transparent commission tracking for staff",
+      "success_metrics": [
+        "25% increase in staff productivity",
+        "100% accurate commission calculations",
+        "90% staff satisfaction with performance visibility"
+      ],
+      "primary_persona": "Salon Owner",
+      "secondary_personas": [
+        "Staff",
+        "Receptionist/Manager"
+      ],
+      "features": [
+        "Staff profiles with roles and permissions",
+        "Service assignment and specialization",
+        "Attendance tracking and time management",
+        "Performance metrics and KPIs dashboard",
+        "Commission calculation and reporting",
+        "Staff scheduling integration",
+        "Performance reviews and feedback"
+      ],
+      "priority": "SHOULD",
+      "complexity": "M",
+      "estimated_days": 10,
+      "acceptance_criteria": [
+        "Staff profiles can be created and managed",
+        "Commissions are calculated automatically",
+        "Performance metrics are tracked accurately",
+        "Staff can view their schedules and performance",
+        "Time tracking is integrated with appointments"
+      ],
+      "dependencies": {
+        "depends_on": [
+          "EP-001"
+        ],
+        "blocks": [
+          "EP-006"
+        ],
+        "related": [
+          "EP-002",
+          "EP-003"
+        ]
+      },
+      "risks": [
+        {
+          "risk": "Complex commission calculation rules",
+          "impact": "Incorrect payments and staff disputes",
+          "mitigation": "Configurable commission rules with audit trails"
+        }
+      ],
+      "notes": "Important for staff retention and business efficiency"
+    },
+    {
+      "epic_id": "EP-005",
+      "title": "Inventory & Product Management",
+      "description": "Comprehensive inventory tracking with supplier management and automated stock alerts",
+      "business_value": "Prevents stockouts, reduces waste, and improves cost management",
+      "user_value": "Always-available products and efficient inventory operations",
+      "success_metrics": [
+        "90% reduction in stockouts",
+        "30% reduction in product waste",
+        "50% time savings in inventory management"
+      ],
+      "primary_persona": "Salon Owner",
+      "secondary_personas": [
+        "Staff"
+      ],
+      "features": [
+        "Product catalog with categories and pricing",
+        "Stock level tracking and management",
+        "Supplier information and order management",
+        "Low stock alerts and reordering",
+        "Usage tracking and waste analysis",
+        "Inventory reporting and analytics"
+      ],
+      "priority": "COULD",
+      "complexity": "M",
+      "estimated_days": 8,
+      "acceptance_criteria": [
+        "Products can be added and categorized",
+        "Stock levels update automatically with usage",
+        "Low stock alerts are sent timely",
+        "Supplier orders can be created and tracked",
+        "Usage reports provide valuable insights"
+      ],
+      "dependencies": {
+        "depends_on": [
+          "EP-001",
+          "EP-003"
+        ],
+        "blocks": [],
+        "related": [
+          "EP-006"
+        ]
+      },
+      "risks": [
+        {
+          "risk": "Real-time inventory synchronization",
+          "impact": "Inaccurate stock levels",
+          "mitigation": "Implement proper transaction handling and conflict resolution"
+        }
+      ],
+      "notes": "Nice-to-have for MVP but valuable for business operations"
+    },
+    {
+      "epic_id": "EP-006",
+      "title": "Billing, Payments & Revenue Management",
+      "description": "Complete payment processing system with multiple payment gateways and financial reporting",
+      "business_value": "Enables revenue generation and provides financial insights",
+      "user_value": "Flexible payment options and transparent billing",
+      "success_metrics": [
+        "95% payment success rate",
+        "Support for 3+ payment methods",
+        "Real-time financial reporting"
+      ],
+      "primary_persona": "Receptionist/Manager",
+      "secondary_personas": [
+        "Salon Owner",
+        "Customers"
+      ],
+      "features": [
+        "Multi-payment gateway integration (Stripe, Razorpay, PayPal)",
+        "Invoice generation and management",
+        "Discount and gift card system",
+        "Loyalty point redemption",
+        "Tax management (GST, VAT)",
+        "Financial reporting and analytics",
+        "Refund and cancellation processing"
+      ],
+      "priority": "MUST",
+      "complexity": "XL",
+      "estimated_days": 18,
+      "acceptance_criteria": [
+        "Payments process successfully through all gateways",
+        "Invoices are generated correctly",
+        "Discounts and gift cards apply properly",
+        "Taxes are calculated correctly",
+        "Financial reports are accurate",
+        "Refunds process smoothly"
+      ],
+      "dependencies": {
+        "depends_on": [
+          "EP-001",
+          "EP-002",
+          "EP-003"
+        ],
+        "blocks": [
+          "EP-007"
+        ],
+        "related": [
+          "EP-004",
+          "EP-005"
+        ]
+      },
+      "risks": [
+        {
+          "risk": "Payment gateway integration complexity",
+          "impact": "Lost revenue and customer frustration",
+          "mitigation": "Thorough testing with sandbox environments and robust error handling"
+        },
+        {
+          "risk": "PCI compliance requirements",
+          "impact": "Security and compliance issues",
+          "mitigation": "Use tokenization and avoid storing card details"
+        }
+      ],
+      "notes": "Critical for revenue generation - high complexity due to payment handling"
+    },
+    {
+      "epic_id": "EP-007",
+      "title": "Marketing Automation & Customer Engagement",
+      "description": "Automated marketing campaigns across SMS, WhatsApp, and email with review collection",
+      "business_value": "Increases customer acquisition and retention through targeted marketing",
+      "user_value": "Relevant offers and improved communication from salons",
+      "success_metrics": [
+        "40% increase in customer acquisition",
+        "25% increase in repeat visits",
+        "80% automated birthday/anniversary offers"
+      ],
+      "primary_persona": "Salon Owner",
+      "secondary_personas": [
+        "Receptionist/Manager"
+      ],
+      "features": [
+        "SMS and WhatsApp campaign management",
+        "Email marketing with templates",
+        "Automated birthday/anniversary offers",
+        "Targeted campaigns based on client tags",
+        "Google and Meta review collection",
+        "Campaign analytics and reporting",
+        "Loyalty program communication"
+      ],
+      "priority": "COULD",
+      "complexity": "L",
+      "estimated_days": 15,
+      "acceptance_criteria": [
+        "Campaigns can be created and scheduled",
+        "Automated offers trigger correctly",
+        "Review collection works across platforms",
+        "Campaign reports provide insights",
+        "Multi-channel messaging functions properly"
+      ],
+      "dependencies": {
+        "depends_on": [
+          "EP-001",
+          "EP-003",
+          "EP-006"
+        ],
+        "blocks": [],
+        "related": [
+          "EP-008"
+        ]
+      },
+      "risks": [
+        {
+          "risk": "SMS/WhatsApp deliverability issues",
+          "impact": "Poor campaign performance",
+          "mitigation": "Use reputable providers and maintain sender reputation"
+        },
+        {
+          "risk": "Spam compliance regulations",
+          "impact": "Legal issues and delivery blocks",
+          "mitigation": "Implement proper consent management and opt-out handling"
+        }
+      ],
+      "notes": "Important for growth but can be added after core features"
+    },
+    {
+      "epic_id": "EP-008",
+      "title": "Multi-Branch Management & Analytics",
+      "description": "Manage multiple salon locations with comprehensive reporting and business intelligence",
+      "business_value": "Enables business scaling and provides actionable insights for growth",
+      "user_value": "Centralized management of multiple locations and performance visibility",
+      "success_metrics": [
+        "Support for 5+ locations per account",
+        "Real-time business dashboard",
+        "Comprehensive financial and operational reports"
+      ],
+      "primary_persona": "Salon Owner",
+      "secondary_personas": [
+        "Platform Admin"
+      ],
+      "features": [
+        "Multi-branch setup and management",
+        "Branch-level user access control",
+        "Centralized dashboard with branch comparison",
+        "Revenue and performance reports",
+        "Staff performance across branches",
+        "Inventory management across locations",
+        "Consolidated financial reporting"
+      ],
+      "priority": "COULD",
+      "complexity": "L",
+      "estimated_days": 12,
+      "acceptance_criteria": [
+        "Multiple branches can be set up",
+        "Users can be assigned to specific branches",
+        "Reports show consolidated and branch-specific data",
+        "Dashboard provides comprehensive insights",
+        "Access controls work correctly across branches"
+      ],
+      "dependencies": {
+        "depends_on": [
+          "EP-001",
+          "EP-002",
+          "EP-003",
+          "EP-004",
+          "EP-005",
+          "EP-006"
+        ],
+        "blocks": [],
+        "related": []
+      },
+      "risks": [
+        {
+          "risk": "Complex data aggregation across branches",
+          "impact": "Inaccurate reporting and insights",
+          "mitigation": "Proper data modeling and aggregation strategies"
+        }
+      ],
+      "notes": "Enterprise-level feature for larger salon chains"
+    }
+  ],
+  "summary": {
+    "total_epics": 8,
+    "must_count": 3,
+    "should_count": 3,
+    "could_count": 2,
+    "wont_count": 0,
+    "total_estimated_days": 110,
+    "critical_path": [
+      "EP-001",
+      "EP-002",
+      "EP-006"
+    ],
+    "parallel_epics": [
+      [
+        "EP-003",
+        "EP-004"
+      ],
+      [
+        "EP-005",
+        "EP-007",
+        "EP-008"
+      ]
+    ],
+    "mvp_core": [
+      "EP-001",
+      "EP-002",
+      "EP-006"
+    ],
+    "growth_features": [
+      "EP-003",
+      "EP-007"
+    ],
+    "operational_features": [
+      "EP-004",
+      "EP-005",
+      "EP-008"
+    ]
+  }
+}

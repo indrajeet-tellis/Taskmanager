@@ -1,0 +1,698 @@
+{
+  "user_stories": [
+    {
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "title": "Salon Owner Registration and Tenant Setup",
+      "description": "As a salon owner, I want to register my salon and create my account, so that I can start managing my business",
+      "persona": "Salon Owner",
+      "acceptance_criteria": [
+        {
+          "scenario": "Successful salon registration",
+          "given": "I am on the salon registration page",
+          "when": "I enter valid salon information and my details",
+          "then": "A new tenant is created and I receive a confirmation email"
+        },
+        {
+          "scenario": "Duplicate salon name",
+          "given": "I am entering salon details",
+          "when": "I enter a salon name that already exists",
+          "then": "I see an error message asking me to choose a different name"
+        },
+        {
+          "scenario": "Invalid email format",
+          "given": "I am entering my email address",
+          "when": "I enter an invalid email format",
+          "then": "I see a real-time validation error message"
+        }
+      ],
+      "technical_notes": {
+        "considerations": [
+          "Create tenant record first, then owner account",
+          "Implement tenant subdomain generation",
+          "Send welcome email with onboarding steps"
+        ],
+        "dependencies": [],
+        "edge_cases": [
+          "Special characters in salon name",
+          "Very long business descriptions",
+          "Concurrent registration attempts"
+        ],
+        "performance_notes": "Registration should complete within 3 seconds",
+        "security_notes": "Validate all inputs, use HTTPS, hash passwords properly"
+      },
+      "story_points": 5,
+      "estimated_hours": 10,
+      "priority": "MUST",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true,
+        "is_invest_compliant": true
+      },
+      "definition_of_done": [
+        "Database migrations for tenants and users",
+        "Registration API endpoint",
+        "Frontend registration form",
+        "Email service integration",
+        "Unit and integration tests",
+        "Manual testing scenarios"
+      ],
+      "related_stories": [
+        "US-002",
+        "US-003"
+      ],
+      "notes": "Foundation for multi-tenant system"
+    },
+    {
+      "story_id": "US-002",
+      "epic_id": "EP-001",
+      "title": "Role-Based User Invitation System",
+      "description": "As a salon owner, I want to invite staff members with specific roles, so that they can access the system with appropriate permissions",
+      "persona": "Salon Owner",
+      "acceptance_criteria": [
+        {
+          "scenario": "Successful staff invitation",
+          "given": "I am logged in as salon owner",
+          "when": "I invite a staff member with a specific role",
+          "then": "They receive an invitation email to set up their account"
+        },
+        {
+          "scenario": "Invalid email address",
+          "given": "I am entering staff email",
+          "when": "I enter an invalid email address",
+          "then": "I see an error message and cannot send the invitation"
+        },
+        {
+          "scenario": "Duplicate staff invitation",
+          "given": "A staff member is already invited",
+          "when": "I try to invite the same email again",
+          "then": "I see a message that they are already invited"
+        }
+      ],
+      "technical_notes": {
+        "considerations": [
+          "Implement invitation tokens with expiration",
+          "Send role-specific onboarding emails",
+          "Create pending user records"
+        ],
+        "dependencies": [
+          "US-001"
+        ],
+        "edge_cases": [
+          "Expired invitation links",
+          "Role changes after invitation",
+          "Multiple salons inviting same email"
+        ],
+        "performance_notes": "Invitation should be sent within 2 seconds",
+        "security_notes": "Secure invitation tokens, validate email domains"
+      },
+      "story_points": 3,
+      "estimated_hours": 6,
+      "priority": "MUST",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true,
+        "is_invest_compliant": true
+      },
+      "definition_of_done": [
+        "Invitation system backend",
+        "Email templates for each role",
+        "Invitation management UI",
+        "Role-based permission checks",
+        "Test coverage for invitation flows"
+      ],
+      "related_stories": [
+        "US-001",
+        "US-004"
+      ],
+      "notes": "Essential for multi-user salon management"
+    },
+    {
+      "story_id": "US-003",
+      "epic_id": "EP-002",
+      "title": "Interactive Calendar with Staff Schedules",
+      "description": "As a receptionist, I want to view and manage appointments on an interactive calendar, so that I can efficiently schedule and organize appointments",
+      "persona": "Receptionist/Manager",
+      "acceptance_criteria": [
+        {
+          "scenario": "View monthly calendar",
+          "given": "I am on the scheduling page",
+          "when": "I select month view",
+          "then": "I see all appointments for the month with color coding by staff"
+        },
+        {
+          "scenario": "Drag and drop appointment",
+          "given": "I am viewing the calendar",
+          "when": "I drag an appointment to a new time slot",
+          "then": "The appointment is moved and I see a confirmation message"
+        },
+        {
+          "scenario": "Staff availability display",
+          "given": "I am viewing the calendar",
+          "when": "I look at a specific day",
+          "then": "I can see which staff members are available and their working hours"
+        }
+      ],
+      "technical_notes": {
+        "considerations": [
+          "Use FullCalendar or similar library",
+          "Real-time updates for multiple users",
+          "Timezone handling for different locations"
+        ],
+        "dependencies": [
+          "US-001",
+          "US-002"
+        ],
+        "edge_cases": [
+          "Multiple timezones",
+          "Concurrent appointment editing",
+          "Very large calendars with many appointments"
+        ],
+        "performance_notes": "Calendar should load within 2 seconds, support smooth scrolling",
+        "security_notes": "Tenant isolation, permission-based access"
+      },
+      "story_points": 8,
+      "estimated_hours": 16,
+      "priority": "MUST",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true,
+        "is_invest_compliant": true
+      },
+      "definition_of_done": [
+        "Calendar component integration",
+        "Real-time synchronization via WebSocket",
+        "Drag and drop functionality",
+        "Timezone support",
+        "Mobile responsive design"
+      ],
+      "related_stories": [
+        "US-004",
+        "US-005"
+      ],
+      "notes": "Core scheduling functionality, high complexity due to real-time features"
+    },
+    {
+      "story_id": "US-004",
+      "epic_id": "EP-002",
+      "title": "Service-Based Appointment Creation",
+      "description": "As a receptionist, I want to create appointments based on specific services and staff specializations, so that I can book the right staff for each service",
+      "persona": "Receptionist/Manager",
+      "acceptance_criteria": [
+        {
+          "scenario": "Create new appointment",
+          "given": "I am on the calendar and click new appointment",
+          "when": "I select service, staff, customer, and time",
+          "then": "The appointment is created and appears on the calendar"
+        },
+        {
+          "scenario": "Service duration calculation",
+          "given": "I am booking a multi-service appointment",
+          "when": "I add multiple services",
+          "then": "The system calculates total duration and finds available slots"
+        },
+        {
+          "scenario": "Staff specialization matching",
+          "given": "I am creating an appointment",
+          "when": "I select a specific service",
+          "then": "Only qualified staff members are shown as options"
+        }
+      ],
+      "technical_notes": {
+        "considerations": [
+          "Service catalog with duration and pricing",
+          "Staff qualification mapping",
+          "Availability conflict detection"
+        ],
+        "dependencies": [
+          "US-003"
+        ],
+        "edge_cases": [
+          "Overlapping appointments",
+          "Staff emergency availability changes",
+          "Service modifications during active appointments"
+        ],
+        "performance_notes": "Appointment creation should complete within 1 second",
+        "security_notes": "Validate business rules, prevent unauthorized bookings"
+      },
+      "story_points": 5,
+      "estimated_hours": 10,
+      "priority": "MUST",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true,
+        "is_invest_compliant": true
+      },
+      "definition_of_done": [
+        "Appointment creation form",
+        "Service and staff selection logic",
+        "Conflict detection algorithm",
+        "Appointment validation rules",
+        "Database schema for appointments"
+      ],
+      "related_stories": [
+        "US-003",
+        "US-005"
+      ],
+      "notes": "Core business logic for appointment management"
+    },
+    {
+      "story_id": "US-005",
+      "epic_id": "EP-003",
+      "title": "Client Profile Management",
+      "description": "As a salon owner, I want to create and manage client profiles, so that I can maintain accurate customer information and service history",
+      "persona": "Salon Owner",
+      "acceptance_criteria": [
+        {
+          "scenario": "Create new client profile",
+          "given": "I am in the CRM section",
+          "when": "I click add client and enter their information",
+          "then": "A new client profile is created with contact details"
+        },
+        {
+          "scenario": "Update client information",
+          "given": "I am viewing a client profile",
+          "when": "I edit their contact information",
+          "then": "The changes are saved and I see a confirmation message"
+        },
+        {
+          "scenario": "View visit history",
+          "given": "I am viewing a client profile",
+          "when": "I navigate to their history tab",
+          "then": "I see all past appointments and services received"
+        }
+      ],
+      "technical_notes": {
+        "considerations": [
+          "Client data model with GDPR compliance",
+          "Automatic visit history tracking",
+          "Search and filtering capabilities"
+        ],
+        "dependencies": [
+          "US-001",
+          "US-004"
+        ],
+        "edge_cases": [
+          "Duplicate client profiles",
+          "Client data export requests",
+          "Historical data privacy"
+        ],
+        "performance_notes": "Client search should return results within 1 second",
+        "security_notes": "GDPR compliance, data encryption, consent management"
+      },
+      "story_points": 5,
+      "estimated_hours": 10,
+      "priority": "SHOULD",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true,
+        "is_invest_compliant": true
+      },
+      "definition_of_done": [
+        "Client management interface",
+        "Automatic visit history tracking",
+        "Client search and filtering",
+        "GDPR compliance features",
+        "Data import/export capabilities"
+      ],
+      "related_stories": [
+        "US-006",
+        "US-007"
+      ],
+      "notes": "Essential for customer relationship management"
+    },
+    {
+      "story_id": "US-006",
+      "epic_id": "EP-003",
+      "title": "Loyalty Points and Rewards System",
+      "description": "As a salon owner, I want to implement a loyalty points system, so that I can reward repeat customers and increase retention",
+      "persona": "Salon Owner",
+      "acceptance_criteria": [
+        {
+          "scenario": "Earn loyalty points",
+          "given": "A client completes an appointment",
+          "when": "The appointment is paid for",
+          "then": "The client automatically earns points based on service value"
+        },
+        {
+          "scenario": "Redeem rewards",
+          "given": "A client has sufficient points",
+          "when": "They choose to redeem points for a discount",
+          "then": "The discount is applied and points are deducted"
+        },
+        {
+          "scenario": "View loyalty status",
+          "given": "I am viewing a client profile",
+          "when": "I navigate to loyalty tab",
+          "then": "I can see their current points, rewards earned, and redemption history"
+        }
+      ],
+      "technical_notes": {
+        "considerations": [
+          "Points calculation rules engine",
+          "Reward tier management",
+          "Points expiration handling"
+        ],
+        "dependencies": [
+          "US-005",
+          "US-012"
+        ],
+        "edge_cases": [
+          "Points refund on appointment cancellation",
+          "Multiple reward redemption scenarios",
+          "Points transfer between family members"
+        ],
+        "performance_notes": "Points calculation should complete in real-time",
+        "security_notes": "Prevent points manipulation, audit trail for all transactions"
+      },
+      "story_points": 8,
+      "estimated_hours": 16,
+      "priority": "SHOULD",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true,
+        "is_invest_compliant": true
+      },
+      "definition_of_done": [
+        "Points calculation system",
+        "Reward management interface",
+        "Redemption workflow",
+        "Points expiration system",
+        "Loyalty reporting and analytics"
+      ],
+      "related_stories": [
+        "US-005",
+        "US-012"
+      ],
+      "notes": "Complex business logic for loyalty management"
+    },
+    {
+      "story_id": "US-007",
+      "epic_id": "EP-004",
+      "title": "Staff Performance Dashboard",
+      "description": "As a salon owner, I want to view staff performance metrics, so that I can track productivity and identify training opportunities",
+      "persona": "Salon Owner",
+      "acceptance_criteria": [
+        {
+          "scenario": "View performance metrics",
+          "given": "I am in the staff management section",
+          "when": "I click on performance dashboard",
+          "then": "I see key metrics like appointments completed, revenue generated, and customer ratings"
+        },
+        {
+          "scenario": "Compare staff performance",
+          "given": "I am viewing the performance dashboard",
+          "when": "I select multiple staff members",
+          "then": "I can see side-by-side comparisons of their metrics"
+        },
+        {
+          "scenario": "Filter by time period",
+          "given": "I am viewing performance data",
+          "when": "I select a custom date range",
+          "then": "The metrics update to show data for that period only"
+        }
+      ],
+      "technical_notes": {
+        "considerations": [
+          "Real-time performance calculations",
+          "Data visualization with charts",
+          "Performance benchmarking"
+        ],
+        "dependencies": [
+          "US-001",
+          "US-004"
+        ],
+        "edge_cases": [
+          "New staff with no history",
+          "Seasonal business variations",
+          "Part-time vs full-time comparisons"
+        ],
+        "performance_notes": "Dashboard should load within 3 seconds",
+        "security_notes": "Staff privacy considerations, role-based data access"
+      },
+      "story_points": 5,
+      "estimated_hours": 10,
+      "priority": "SHOULD",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true,
+        "is_invest_compliant": true
+      },
+      "definition_of_done": [
+        "Performance data aggregation",
+        "Interactive dashboard UI",
+        "Chart and graph visualizations",
+        "Time period filtering",
+        "Performance comparison tools"
+      ],
+      "related_stories": [
+        "US-008"
+      ],
+      "notes": "Important for staff management and business optimization"
+    },
+    {
+      "story_id": "US-008",
+      "epic_id": "EP-006",
+      "title": "Multi-Payment Gateway Integration",
+      "description": "As a receptionist, I want to process payments through multiple payment methods, so that customers can pay using their preferred option",
+      "persona": "Receptionist/Manager",
+      "acceptance_criteria": [
+        {
+          "scenario": "Process credit card payment",
+          "given": "A customer is checking out",
+          "when": "I enter their credit card details and process payment",
+          "then": "The payment is authorized and I receive a confirmation"
+        },
+        {
+          "scenario": "Handle payment failure",
+          "given": "A payment attempt fails",
+          "when": "The payment gateway declines the transaction",
+          "then": "I see a clear error message and can retry with different payment method"
+        },
+        {
+          "scenario": "Process refund",
+          "given": "A customer needs a refund",
+          "when": "I process a refund through the system",
+          "then": "The refund is processed and customer is notified"
+        }
+      ],
+      "technical_notes": {
+        "considerations": [
+          "PCI DSS compliance",
+          "Multiple payment gateway APIs",
+          "Error handling and retry logic"
+        ],
+        "dependencies": [
+          "US-001",
+          "US-004"
+        ],
+        "edge_cases": [
+          "Partial refunds",
+          "Chargeback handling",
+          "Currency conversion for international payments"
+        ],
+        "performance_notes": "Payment processing should complete within 10 seconds",
+        "security_notes": "PCI compliance, tokenization, fraud detection"
+      },
+      "story_points": 8,
+      "estimated_hours": 16,
+      "priority": "MUST",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true,
+        "is_invest_compliant": true
+      },
+      "definition_of_done": [
+        "Payment gateway integrations",
+        "Secure payment form",
+        "Error handling and retry logic",
+        "Refund processing workflow",
+        "Payment logging and reconciliation"
+      ],
+      "related_stories": [
+        "US-009",
+        "US-010"
+      ],
+      "notes": "Critical for revenue generation, high security requirements"
+    },
+    {
+      "story_id": "US-009",
+      "epic_id": "EP-006",
+      "title": "Invoice Generation and Management",
+      "description": "As a salon owner, I want to generate and manage invoices for services rendered, so that I can maintain proper financial records and provide receipts to customers",
+      "persona": "Salon Owner",
+      "acceptance_criteria": [
+        {
+          "scenario": "Generate service invoice",
+          "given": "An appointment is completed and paid",
+          "when": "I click generate invoice",
+          "then": "A detailed invoice is created with service details and taxes"
+        },
+        {
+          "scenario": "Email invoice to customer",
+          "given": "An invoice is generated",
+          "when": "I click email to customer",
+          "then": "The customer receives the invoice via email"
+        },
+        {
+          "scenario": "View invoice history",
+          "given": "I am in the billing section",
+          "when": "I view invoice history",
+          "then": "I can see all past invoices with filtering and search options"
+        }
+      ],
+      "technical_notes": {
+        "considerations": [
+          "Tax calculation rules",
+          "Invoice template system",
+          "PDF generation",
+          "Email integration"
+        ],
+        "dependencies": [
+          "US-008"
+        ],
+        "edge_cases": [
+          "Multi-service invoices",
+          "Discount and coupon application",
+          "International tax regulations"
+        ],
+        "performance_notes": "Invoice generation should complete within 2 seconds",
+        "security_notes": "Financial data protection, audit trail compliance"
+      },
+      "story_points": 5,
+      "estimated_hours": 10,
+      "priority": "MUST",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true,
+        "is_invest_compliant": true
+      },
+      "definition_of_done": [
+        "Invoice generation system",
+        "Tax calculation engine",
+        "PDF invoice templates",
+        "Email delivery system",
+        "Invoice history and search"
+      ],
+      "related_stories": [
+        "US-008",
+        "US-010"
+      ],
+      "notes": "Essential for financial management and compliance"
+    },
+    {
+      "story_id": "US-010",
+      "epic_id": "EP-007",
+      "title": "SMS Campaign Management",
+      "description": "As a salon owner, I want to create and send SMS marketing campaigns, so that I can promote special offers and keep customers engaged",
+      "persona": "Salon Owner",
+      "acceptance_criteria": [
+        {
+          "scenario": "Create SMS campaign",
+          "given": "I am in the marketing section",
+          "when": "I create a new SMS campaign with message and recipient list",
+          "then": "The campaign is scheduled and I can track delivery status"
+        },
+        {
+          "scenario": "Schedule campaign",
+          "given": "I have created a campaign",
+          "when": "I set a future date and time",
+          "then": "The campaign is automatically sent at the scheduled time"
+        },
+        {
+          "scenario": "View campaign results",
+          "given": "A campaign has been sent",
+          "when": "I view campaign analytics",
+          "then": "I can see delivery rates, open rates, and customer responses"
+        }
+      ],
+      "technical_notes": {
+        "considerations": [
+          "Twilio SMS integration",
+          "Campaign scheduling system",
+          "SMS template management"
+        ],
+        "dependencies": [
+          "US-005",
+          "US-006"
+        ],
+        "edge_cases": [
+          "Failed message delivery",
+          "Opt-out management",
+          "International SMS regulations"
+        ],
+        "performance_notes": "Campaign creation should complete within 3 seconds",
+        "security_notes": "SMS compliance, consent management, opt-out handling"
+      },
+      "story_points": 5,
+      "estimated_hours": 10,
+      "priority": "COULD",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true,
+        "is_invest_compliant": true
+      },
+      "definition_of_done": [
+        "SMS campaign interface",
+        "Twilio integration",
+        "Campaign scheduling system",
+        "Delivery tracking",
+        "Compliance and opt-out management"
+      ],
+      "related_stories": [
+        "US-011"
+      ],
+      "notes": "Important for customer engagement and marketing"
+    }
+  ],
+  "summary": {
+    "total_stories": 10,
+    "total_story_points": 57,
+    "total_estimated_hours": 114,
+    "must_count": 6,
+    "should_count": 3,
+    "could_count": 1,
+    "invest_compliant_count": 10,
+    "average_story_points": 5.7
+  }
+}

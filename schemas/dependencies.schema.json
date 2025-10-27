@@ -1,0 +1,114 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Task Dependencies Schema",
+  "description": "Schema for task dependency mapping and validation",
+  "type": "object",
+  "properties": {
+    "dependency_graph": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["task_id", "depends_on", "dependency_type"],
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "pattern": "^TASK-[0-9]{3,}$"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^TASK-[0-9]{3,}$"
+            },
+            "description": "List of task IDs this task depends on"
+          },
+          "dependency_type": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["blocking", "soft", "data", "infrastructure", "api"]
+            },
+            "description": "Type of dependency relationship"
+          },
+          "dependency_reason": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Explanation for each dependency"
+          },
+          "can_start_before_completion": {
+            "type": "boolean",
+            "description": "Whether this task can start before dependencies complete"
+          }
+        }
+      }
+    },
+    "execution_order": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "number",
+            "description": "Execution level (0 = no dependencies, can start immediately)"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Tasks that can be executed in parallel at this level"
+          }
+        }
+      }
+    },
+    "critical_path": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Task IDs on the critical path (longest dependency chain)"
+    },
+    "validation_results": {
+      "type": "object",
+      "properties": {
+        "has_circular_dependencies": {"type": "boolean"},
+        "circular_dependency_chains": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {"type": "string"}
+          }
+        },
+        "orphaned_tasks": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Tasks with dependencies that don't exist"
+        },
+        "max_dependency_depth": {
+          "type": "number",
+          "description": "Maximum depth of dependency chain"
+        }
+      }
+    },
+    "parallel_execution_groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "group_id": {"type": "string"},
+          "tasks": {"type": "array", "items": {"type": "string"}},
+          "description": {"type": "string"}
+        }
+      },
+      "description": "Groups of tasks that can be executed in parallel"
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "total_tasks": {"type": "number"},
+        "total_dependencies": {"type": "number"},
+        "generated_at": {"type": "string", "format": "date-time"},
+        "generated_by": {"type": "string", "const": "dependency-mapper-agent"}
+      }
+    }
+  }
+}
+

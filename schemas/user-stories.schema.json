@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "User Stories Schema",
+  "description": "Schema for INVEST-compliant user stories",
+  "type": "object",
+  "properties": {
+    "user_stories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["story_id", "epic_id", "title", "user_story", "acceptance_criteria", "definition_of_done"],
+        "properties": {
+          "story_id": {
+            "type": "string",
+            "pattern": "^US-[0-9]{3,}$",
+            "description": "Unique story identifier (e.g., US-001)"
+          },
+          "epic_id": {
+            "type": "string",
+            "pattern": "^EP-[0-9]{3,}$",
+            "description": "Parent epic ID"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 100,
+            "description": "Clear story title"
+          },
+          "user_story": {
+            "type": "string",
+            "pattern": "^As a .+, I want .+, so that .+$",
+            "description": "Story in 'As a [persona], I want [goal], so that [benefit]' format"
+          },
+          "acceptance_criteria": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "description": "Given-When-Then format criteria"
+            }
+          },
+          "definition_of_done": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "string",
+              "description": "Checklist items that define completion"
+            }
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^US-[0-9]{3,}$"
+            },
+            "description": "Other story IDs this depends on"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"]
+          },
+          "invest_validation": {
+            "type": "object",
+            "description": "INVEST criteria validation",
+            "properties": {
+              "independent": {"type": "boolean"},
+              "negotiable": {"type": "boolean"},
+              "valuable": {"type": "boolean"},
+              "estimable": {"type": "boolean"},
+              "small": {"type": "boolean"},
+              "testable": {"type": "boolean"}
+            }
+          },
+          "technical_notes": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Technical considerations for implementation"
+          }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "total_stories": {"type": "number"},
+        "generated_at": {"type": "string", "format": "date-time"},
+        "generated_by": {"type": "string", "const": "story-writer-agent"}
+      }
+    }
+  }
+}
+

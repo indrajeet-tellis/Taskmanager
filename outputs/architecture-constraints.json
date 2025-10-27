@@ -1,0 +1,167 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Architecture Constraints",
+  "validation_status": "valid",
+  "tech_stack": {
+    "frontend": {
+      "framework": "Next.js",
+      "version": "14.x",
+      "ui_library": "Tailwind CSS",
+      "state_management": "React Context/Zustand",
+      "build_tool": "Next.js built-in"
+    },
+    "backend": {
+      "language": "PHP/Node.js",
+      "framework": "Laravel / Express/NestJS",
+      "version": "10.x / 18.x / 10.x",
+      "api_style": "REST"
+    },
+    "database": {
+      "type": "SQL",
+      "primary": "MySQL",
+      "caching": "Redis",
+      "orm": "Eloquent / Prisma / TypeORM"
+    },
+    "infrastructure": {
+      "hosting": "AWS ECS / Railway",
+      "ci_cd": "GitHub Actions",
+      "monitoring": "Sentry / CloudWatch / Datadog",
+      "logging": "CloudWatch"
+    }
+  },
+  "architectural_patterns": [
+    {
+      "pattern": "Multi-tenant SaaS",
+      "usage": "Core application architecture with tenant isolation by domain/subdomain",
+      "rationale": "Enables cost-effective service delivery to multiple salons from single codebase"
+    },
+    {
+      "pattern": "MVC (Model-View-Controller)",
+      "usage": "Backend API structure using Laravel/Node.js frameworks",
+      "rationale": "Separates business logic from presentation and data layers"
+    },
+    {
+      "pattern": "RESTful API",
+      "usage": "Frontend-backend communication via HTTPS",
+      "rationale": "Standardized, scalable API design with stateless communication"
+    },
+    {
+      "pattern": "Event-Driven",
+      "usage": "Notification system for SMS/Email/WhatsApp reminders",
+      "rationale": "Asynchronous processing of notifications and background jobs"
+    }
+  ],
+  "constraints": {
+    "must_use": [
+      "Multi-tenant architecture with row-based filtering",
+      "JWT authentication with tenant-scoped tokens",
+      "REST API design with HTTPS",
+      "Redis for caching and queue management",
+      "Docker containerization",
+      "Git version control with GitHub"
+    ],
+    "must_not_use": [
+      "Direct database access from frontend",
+      "Hardcoded tenant identification",
+      "Synchronous notification sending",
+      "Monolithic deployment without containerization"
+    ],
+    "coding_standards": [
+      "Follow PSR-12 for PHP (Laravel)",
+      "Use ESLint and Prettier for JavaScript/TypeScript",
+      "Implement proper error handling and logging",
+      "Use environment variables for configuration",
+      "Follow semantic versioning for releases"
+    ]
+  },
+  "integration_points": [
+    {
+      "service": "Stripe",
+      "type": "Payment Processing",
+      "authentication": "API Key",
+      "data_format": "JSON"
+    },
+    {
+      "service": "Razorpay",
+      "type": "Payment Processing",
+      "authentication": "API Key",
+      "data_format": "JSON"
+    },
+    {
+      "service": "PayPal",
+      "type": "Payment Processing",
+      "authentication": "OAuth 2.0",
+      "data_format": "JSON"
+    },
+    {
+      "service": "Twilio",
+      "type": "SMS Service",
+      "authentication": "API Key",
+      "data_format": "JSON"
+    },
+    {
+      "service": "WhatsApp Cloud API",
+      "type": "Messaging Service",
+      "authentication": "OAuth 2.0",
+      "data_format": "JSON"
+    },
+    {
+      "service": "AWS SES",
+      "type": "Email Service",
+      "authentication": "IAM Credentials",
+      "data_format": "JSON"
+    },
+    {
+      "service": "Google Reviews",
+      "type": "Review Collection",
+      "authentication": "OAuth 2.0",
+      "data_format": "JSON"
+    },
+    {
+      "service": "Meta API",
+      "type": "Social Integration",
+      "authentication": "OAuth 2.0",
+      "data_format": "JSON"
+    },
+    {
+      "service": "AWS S3",
+      "type": "File Storage",
+      "authentication": "IAM Credentials",
+      "data_format": "Binary"
+    }
+  ],
+  "non_functional_requirements": {
+    "performance": {
+      "response_time_ms": 200,
+      "throughput_rps": 1000,
+      "concurrent_users": 1000
+    },
+    "security": [
+      "JWT-based authentication with refresh tokens",
+      "Role-based access control (RBAC)",
+      "Data encryption at rest and in transit",
+      "PCI DSS compliance for payment processing",
+      "GDPR compliance for customer data",
+      "Tenant data isolation",
+      "Regular security audits and penetration testing"
+    ],
+    "scalability": "Auto-scaling based on load with support for 10,000+ concurrent salons"
+  },
+  "issues_found": [
+    {
+      "severity": "medium",
+      "issue": "Backend framework ambiguity - Laravel/Node.js both mentioned",
+      "recommendation": "Choose either Laravel (PHP) or Node.js (Express/NestJS) for consistency"
+    },
+    {
+      "severity": "low",
+      "issue": "No specific version numbers provided for most technologies",
+      "recommendation": "Specify exact versions for reproducible builds"
+    },
+    {
+      "severity": "low",
+      "issue": "Mobile app technology not finalized (React Native vs Flutter)",
+      "recommendation": "Decide on mobile technology before Phase 2 development"
+    }
+  ]
+}

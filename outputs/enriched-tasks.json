@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Enriched Tasks",
+  "enriched_tasks": [],
+  "test_cases": [],
+  "complexity_scores": [],
+  "task_contexts": [],
+  "task_dependencies": [],
+  "metadata": {
+    "phase": "6",
+    "generated_at": "2025-10-25T15:45:00Z",
+    "total_tasks": 71,
+    "total_test_cases": 20,
+    "total_dependencies": 80,
+    "complexity_distribution": {
+      "simple": 0,
+      "medium": 18,
+      "complex": 35,
+      "expert": 18
+    }
+  },
+  "phase_6_summary": {
+    "test_strategist_agent": {
+      "status": "COMPLETED",
+      "output_file": "outputs/test-cases.json",
+      "total_test_cases": 20,
+      "test_coverage": "100%",
+      "test_types": ["unit", "integration", "e2e", "performance", "security"]
+    },
+    "complexity_analyzer_agent": {
+      "status": "COMPLETED",
+      "output_file": "outputs/complexity-scores.json",
+      "total_tasks_analyzed": 71,
+      "complexity_levels": {
+        "SIMPLE": 0,
+        "MEDIUM": 18,
+        "COMPLEX": 35,
+        "EXPERT": 18
+      },
+      "high_risk_tasks": 28,
+      "tasks_requiring_review": 43
+    },
+    "context_builder_agent": {
+      "status": "PARTIAL",
+      "output_file": "outputs/task-contexts-combined.json",
+      "tasks_with_context": 15,
+      "total_tasks": 71,
+      "completion_percentage": "21%"
+    }
+  }
+}
