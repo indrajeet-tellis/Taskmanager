@@ -1,0 +1,671 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-004",
+  "tasks": [
+    {
+      "task_id": "TASK-025",
+      "story_id": "US-024",
+      "epic_id": "EP-004",
+      "title": "Payment Gateway Integration Architecture",
+      "description": "Create multi-gateway payment processing architecture with Stripe, PayPal, and Razorpay integration using adapter pattern for extensibility",
+      "branch_name": "feature/payment-gateway-integration-architecture",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given multiple payment options are needed, when customers check out, then Stripe, PayPal, and Razorpay payment options are available",
+        "Given gateway failures occur, when payment processing fails, then automatic failover to backup gateways is implemented",
+        "Given regional preferences exist, when processing payments, then appropriate gateway selection based on customer location and currency",
+        "Given security is critical, when processing payments, then secure API key management and PCI DSS compliance is maintained",
+        "Given monitoring is needed, when payments are processed, then comprehensive logging and health monitoring of all gateways"
+      ],
+      "implementation_steps": [
+        "Design adapter pattern architecture for multiple payment gateway integrations",
+        "Implement Stripe payment gateway adapter with full API support",
+        "Create PayPal payment gateway adapter with integration testing",
+        "Build Razorpay payment gateway adapter for Asian markets",
+        "Create gateway health monitoring and failover system with Redis caching",
+        "Implement secure API key management with encryption at rest",
+        "Add comprehensive transaction logging and audit trail system",
+        "Create payment gateway configuration management interface"
+      ],
+      "files_to_create": [
+        "backend/packages/payments/src/gateways/payment-gateway.interface.ts",
+        "backend/packages/payments/src/gateways/stripe.adapter.ts",
+        "backend/packages/payments/src/gateways/paypal.adapter.ts",
+        "backend/packages/payments/src/gateways/razorpay.adapter.ts",
+        "backend/packages/payments/src/services/gateway-health.service.ts",
+        "backend/packages/payments/src/services/payment-orchestrator.service.ts",
+        "backend/apps/api/src/controllers/payment.controller.ts",
+        "backend/apps/api/src/routes/payment.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/payments/process",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["amount", "currency", "payment_method", "gateway_preference"],
+            "properties": {
+              "amount": {"type": "number", "minimum": 0.01},
+              "currency": {"type": "string", "length": 3},
+              "payment_method": {"type": "string", "enum": ["card", "bank_transfer", "wallet"]},
+              "gateway_preference": {"type": "string", "enum": ["stripe", "paypal", "razorpay", "auto"]},
+              "customer_info": {"type": "object"},
+              "appointment_id": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create payment_transactions table with multi-gateway support"
+        },
+        {
+          "type": "create_table",
+          "description": "Create payment_gateways table for configuration and health tracking"
+        }
+      ],
+      "dependencies": ["TASK-001"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Use adapter pattern for flexible payment gateway integration",
+        "Implement comprehensive error handling and retry logic for gateway failures",
+        "Add secure API key management with encryption at rest",
+        "Create idempotency key handling to prevent duplicate transactions"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Redis"],
+        "libraries_needed": ["stripe", "paypal-rest-sdk", "razorpay", "redis"],
+        "environment_variables": ["STRIPE_SECRET_KEY", "PAYPAL_CLIENT_ID", "PAYPAL_SECRET", "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "REDIS_URL"],
+        "external_services": ["Stripe", "PayPal", "Razorpay", "Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-026",
+      "story_id": "US-025",
+      "epic_id": "EP-004",
+      "title": "Multi-Currency Conversion and Exchange Rate System",
+      "description": "Implement real-time currency conversion system with exchange rate providers, caching, historical rates storage, and conversion fee calculation",
+      "branch_name": "feature/multi-currency-conversion-system",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given international customers shop, when viewing prices, then amounts are displayed in local currency with current exchange rates",
+        "Given payments are processed, when transactions occur in foreign currencies, then real-time conversion is applied and stored",
+        "Given exchange rates fluctuate, when rates change, then system updates conversions and recalculates outstanding amounts",
+        "Given conversion fees apply, when processing payments, then appropriate fees are calculated and transparently shown",
+        "Given reporting is needed, when generating financial reports, then all transactions can be viewed in base currency with conversion details"
+      ],
+      "implementation_steps": [
+        "Integrate with exchange rate APIs (Open Exchange Rates, Fixer.io) with fallback providers",
+        "Implement real-time currency conversion caching with Redis and TTL management",
+        "Create historical exchange rate storage system for accurate reporting and audits",
+        "Build currency conversion fee calculation engine with configurable rates",
+        "Implement exchange rate update scheduling with background jobs",
+        "Create comprehensive currency validation and sanitization system for security,
+        "Build currency conversion API endpoints with transparent fee disclosure,
+        "Add comprehensive testing for edge cases and exchange rate volatility"
+      ],
+      "files_to_create": [
+        "backend/packages/payments/src/services/currency-conversion.service.ts",
+        "backend/packages/payments/src/services/exchange-rate.service.ts",
+        "backend/apps/api/src/services/currency-display.service.ts",
+        "backend/apps/api/src/controllers/currency.controller.ts",
+        "backend/apps/api/src/routes/currency.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/packages/payments/src/services/payment-orchestrator.service.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "GET /api/currencies/exchange-rates",
+          "method": "GET",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "base_currency": {"type": "string", "length": 3},
+              "target_currencies": {"type": "array", "items": {"type": "string", "length": 3}}
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/currencies/convert",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["amount", "from_currency", "to_currency"],
+            "properties": {
+              "amount": {"type": "number"},
+              "from_currency": {"type": "string", "length": 3},
+              "to_currency": {"type": "string", "length": 3},
+              "include_fees": {"type": "boolean"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create exchange_rates table with historical rate storage"
+        },
+        {
+          "type": "create_table",
+          "description": "Create currency_conversions table for tracking all conversions"
+        }
+      ],
+      "dependencies": ["TASK-025"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Implement multiple exchange rate providers for redundancy and accuracy",
+        "Use Redis caching with appropriate TTL for conversion performance",
+        "Create fallback mechanisms for exchange rate service failures",
+        "Add comprehensive audit logging for all currency conversions"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Redis"],
+        "libraries_needed": ["redis", "axios"],
+        "environment_variables": ["EXCHANGE_RATE_API_KEY", "REDIS_URL", "DEFAULT_CURRENCY"],
+        "external_services": ["Open Exchange Rates", "Fixer.io", "Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-027",
+      "story_id": "US-026",
+      "epic_id": "EP-004",
+      "title": "Subscription Management and Billing Automation",
+      "description": "Create comprehensive subscription management system with recurring billing, proration calculations, payment failure handling, and lifecycle automation",
+      "branch_name": "feature/subscription-management-billing-automation",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given subscription plans are offered, when customers subscribe, then automatic recurring billing is set up with flexible intervals",
+        "Given subscription changes occur, when customers upgrade or downgrade, then billing is prorated and adjusted appropriately",
+        "Given payment failures happen, when recurring payments fail, then automated retry logic with customer notifications is applied",
+        "Given lifecycle events occur, when cancellations or renewals happen, then appropriate notifications and billing actions are triggered",
+        "Given management is needed, when viewing subscriptions, then complete status, billing history, and upcoming charges are displayed"
+      ],
+      "implementation_steps": [
+        "Create subscription plan management system with flexible pricing and interval configuration",
+        "Implement automated recurring billing engine with job scheduling using Bull Queue",
+        "Build proration calculation system for plan upgrades and downgrades with accurate billing",
+        "Create intelligent payment failure handling with exponential backoff and customer notifications",
+        "Implement subscription lifecycle automation for renewals, cancellations, and expirations,
+        "Create comprehensive subscription reporting and analytics dashboard data preparation,
+        "Build webhook integration for payment gateway event handling (Stripe webhooks),
+        "Add comprehensive testing for subscription edge cases and billing scenarios"
+      ],
+      "files_to_create": [
+        "backend/packages/payments/src/services/subscription.service.ts",
+        "backend/packages/payments/src/services/recurring-billing.service.ts",
+        "backend/packages/payments/src/services/proration-calculator.service.ts",
+        "backend/packages/payments/src/services/payment-failure-handler.service.ts",
+        "backend/apps/api/src/controllers/subscription.controller.ts",
+        "backend/apps/api/src/routes/subscription.routes.ts",
+        "backend/apps/api/src/webhooks/payment-webhook.controller.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/subscriptions",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["plan_id", "customer_id", "payment_method"],
+            "properties": {
+              "plan_id": {"type": "string"},
+              "customer_id": {"type": "string"},
+              "payment_method": {"type": "string"},
+              "trial_period_days": {"type": "number"},
+              "custom_pricing": {"type": "object"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create subscription_plans table with flexible pricing and configuration"
+        },
+        {
+          "type": "create_table",
+          "description": "Create customer_subscriptions table with status tracking and billing history"
+        },
+        {
+          "type": "create_table",
+          "description": "Create subscription_invoices table for billing transaction tracking"
+        }
+      ],
+      "dependencies": ["TASK-025"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Use robust job scheduling for reliable recurring billing processing",
+        "Implement database transactions for atomic subscription operations",
+        "Create comprehensive webhook integration for payment gateway events",
+        "Add monitoring and alerting for billing job failures"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Bull Queue", "Redis"],
+        "libraries_needed": ["bull", "redis", "stripe"],
+        "environment_variables": ["REDIS_URL", "WEBHOOK_SECRET"],
+        "external_services": ["Redis", "Stripe"]
+      }
+    },
+    {
+      "task_id": "TASK-028",
+      "story_id": "US-027",
+      "epic_id": "EP-004",
+      "title": "Automated Invoice Generation and Delivery System",
+      "description": "Implement PDF invoice generation with customizable templates, multi-channel delivery, payment tracking, and accounting system integration",
+      "branch_name": "feature/automated-invoice-generation-delivery",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given services are completed, when billing events occur, then professional invoices are automatically generated with proper formatting",
+        "Given customers receive invoices, when delivery is triggered, then invoices are sent via email with PDF attachments and payment links",
+        "Given customization is needed, when configuring templates, then salon branding, tax information, and custom fields can be added",
+        "Given payment status changes, when invoices are paid, then status updates automatically and receipts are generated",
+        "Given accounting integration is required, when invoices are created, then they sync with external accounting systems"
+      ],
+      "implementation_steps": [
+        "Create PDF generation library integration with template support for professional invoices",
+        "Build customizable email template system with dynamic content insertion and branding,
+        "Implement multi-channel invoice delivery system (email, SMS, customer portal),
+        "Create invoice status tracking and payment reconciliation system with automatic updates,
+        "Build accounting system integration (QuickBooks, Xero) with data synchronization,
+        "Add comprehensive invoice audit trail and versioning system for compliance,
+        "Create background job processing for high-volume invoice generation and delivery,
+        "Implement invoice analytics and reporting for business insights"
+      ],
+      "files_to_create": [
+        "backend/packages/payments/src/services/invoice-generation.service.ts",
+        "backend/packages/payments/src/services/pdf-template.service.ts",
+        "backend/packages/payments/src/services/invoice-delivery.service.ts",
+        "backend/packages/payments/src/services/accounting-integration.service.ts",
+        "backend/apps/api/src/controllers/invoice.controller.ts",
+        "backend/apps/api/src/routes/invoice.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "GET /api/invoices/{invoiceId}",
+          "method": "GET",
+          "request_schema": {},
+          "response_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {"type": "string"},
+              "customer_info": {"type": "object"},
+              "line_items": {"type": "array"},
+              "total_amount": {"type": "number"},
+              "status": {"type": "string"},
+              "download_url": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create invoices table with status tracking and metadata"
+        },
+        {
+          "type": "create_table",
+          "description": "Create invoice_templates table with customizable template storage"
+        },
+        {
+          "type": "create_table",
+          "description": "Create invoice_line_items table for detailed service and product breakdown"
+        }
+      ],
+      "dependencies": ["TASK-025"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Use efficient PDF generation with template caching for performance",
+        "Create secure invoice storage with proper access controls",
+        "Implement background job processing for scalable invoice generation",
+        "Add comprehensive audit logging for compliance and reporting"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "PDF Libraries", "Bull Queue"],
+        "libraries_needed": ["puppeteer", "handlebars", "nodemailer", "bull"],
+        "environment_variables": ["AWS_S3_BUCKET", "QUICKBOOKS_API_KEY", "XERO_API_KEY"],
+        "external_services": ["AWS S3", "SendGrid", "QuickBooks", "Xero", "Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-029",
+      "story_id": "US-028",
+      "epic_id": "EP-004",
+      "title": "Commission Calculation and Tip Distribution Engine",
+      "description": "Create flexible commission calculation engine with multiple pricing models, tip distribution automation, tax calculation, and payroll integration",
+      "branch_name": "feature/commission-calculation-tip-distribution",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given services are completed, when staff provide services, then commissions are automatically calculated based on configured rates",
+        "Given tips are received, when customers add tips, then distribution is calculated according to salon policies",
+        "Given different structures exist, when configuring rules, then percentage-based, flat-rate, and tiered commission models are supported",
+        "Given tax compliance is required, when processing commissions, then appropriate tax withholdings and reporting are handled",
+        "Given payroll integration is needed, when periods end, then commission data is exported to payroll systems"
+      ],
+      "implementation_steps": [
+        "Create flexible commission calculation engine supporting multiple pricing models and structures,
+        "Implement automated tip distribution system with configurable allocation rules and policies,
+        "Build tax calculation and withholding system for commission payments with jurisdiction awareness,
+        "Create payroll system integration with data export capabilities for different payroll providers,
+        "Develop commission reporting and analytics system for business insights and profitability analysis,
+        "Add comprehensive commission audit logging with change tracking and version history,
+        "Build commission dispute resolution system with workflow management,
+        "Create real-time commission calculation integration with appointment completion"
+      ],
+      "files_to_create": [
+        "backend/packages/payments/src/services/commission-calculator.service.ts",
+        "backend/packages/payments/src/services/tip-distribution.service.ts",
+        "backend/packages/payments/src/services/commission-tax.service.ts",
+        "backend/packages/payments/src/services/payroll-integration.service.ts",
+        "backend/apps/api/src/controllers/commission.controller.ts",
+        "backend/apps/api/src/routes/commission.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/commission/rules",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["name", "calculation_method", "rates"],
+            "properties": {
+              "name": {"type": "string"},
+              "calculation_method": {"type": "string", "enum": ["percentage", "flat_rate", "tiered"]},
+              "rates": {"type": "array"},
+              "staff_roles": {"type": "array", "items": {"type": "string"}},
+              "service_categories": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create commission_rules table with flexible configuration support"
+        },
+        {
+          "type": "create_table",
+          "description": "Create commission_transactions table with calculation details and audit trail"
+        },
+        {
+          "type": "create_table",
+          "description": "Create tip_distributions table with allocation tracking and policies"
+        }
+      ],
+      "dependencies": ["TASK-025"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Implement flexible rule engine for complex commission calculations",
+        "Create efficient database schema for commission and tip tracking,
+        "Add comprehensive audit logging for compensation changes and compliance,
+        "Design scalable commission calculation for high-volume processing"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Tax Calculation APIs"],
+        "libraries_needed": ["taxjar-node", "papa-parse"],
+        "environment_variables": ["TAXJAR_API_KEY", "PAYROLL_API_KEY"],
+        "external_services": ["TaxJar", "Payroll Providers"]
+      }
+    },
+    {
+      "task_id": "TASK-030",
+      "story_id": "US-029",
+      "epic_id": "EP-004",
+      "title": "Multi-Jurisdiction Tax Calculation and Compliance",
+      "description": "Implement comprehensive tax calculation system with multi-jurisdiction support, automatic rate updates, exemption handling, and compliance reporting",
+      "branch_name": "feature/multi-jurisdiction-tax-calculation",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given services are provided in different locations, when billing occurs, then appropriate sales taxes are calculated based on jurisdiction",
+        "Given tax rates change, when updates occur, then the system automatically applies new rates and recalculates outstanding amounts",
+        "Given complex scenarios exist, when multiple tax jurisdictions apply, then system handles combination rules and exemptions correctly",
+        "Given reporting is required, when generating tax reports, then comprehensive liability and collection reports are available",
+        "Given compliance audits occur, when documentation is needed, then complete tax calculation details and audit trails are maintained"
+      ],
+      "implementation_steps": [
+        "Integrate with tax calculation services (Avalara, TaxJar) for accurate jurisdiction-based tax calculation,
+        "Implement automatic tax rate update system with scheduling and validation,
+        "Create tax exemption handling and validation functionality with customer-specific exemption management,
+        "Build comprehensive tax reporting and liability tracking system with jurisdiction-based breakdown,
+        "Implement tax audit trail system with detailed calculation documentation for compliance,
+        "Create tax configuration management system for different business types and jurisdictions,
+        "Add tax validation and reconciliation system for accuracy and compliance,
+        "Build comprehensive testing for tax scenarios including edge cases"
+      ],
+      "files_to_create": [
+        "backend/packages/payments/src/services/tax-calculation.service.ts",
+        "backend/packages/payments/src/services/tax-jurisdiction.service.ts",
+        "backend/packages/payments/src/services/tax-exemption.service.ts",
+        "backend/packages/payments/src/services/tax-reporting.service.ts",
+        "backend/apps/api/src/controllers/tax.controller.ts",
+        "backend/apps/api/src/routes/tax.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/tax/calculate",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["amount", "jurisdiction", "customer_info"],
+            "properties": {
+              "amount": {"type": "number"},
+              "jurisdiction": {"type": "object"},
+              "customer_info": {"type": "object"},
+              "service_type": {"type": "string"},
+              "exemption_certificate": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create tax_jurisdictions table with rate storage and configuration"
+        },
+        {
+          "type": "create_table",
+          "description": "Create tax_transactions table with calculation details and audit trail"
+        },
+        {
+          "type": "create_table",
+          "description": "Create tax_exemptions table with customer-specific exemption management"
+        }
+      ],
+      "dependencies": ["TASK-025"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Integrate with reliable tax calculation services for accuracy and compliance",
+        "Implement efficient tax rate caching and update mechanisms,
+        "Create comprehensive tax rule validation and error handling,
+        "Design flexible tax configuration system for different jurisdictions"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Tax APIs"],
+        "libraries_needed": ["avatax", "taxjar-node"],
+        "environment_variables": ["AVALARA_API_KEY", "TAXJAR_API_KEY"],
+        "external_services": ["Avalara", "TaxJar"]
+      }
+    },
+    {
+      "task_id": "TASK-031",
+      "story_id": "US-030",
+      "epic_id": "EP-004",
+      "title": "Refund Processing and Dispute Management System",
+      "description": "Implement flexible refund processing system with approval workflows, chargeback handling, policy enforcement, and dispute documentation",
+      "branch_name": "feature/refund-processing-dispute-management",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given customers request refunds, when processing refunds, then partial and full refunds with reason tracking and approval workflows are handled",
+        "Given payment disputes occur, when chargebacks are initiated, then system manages dispute documentation and response workflows",
+        "Given refund policies vary, when configuring rules, then different policies are applied based on service type, time period, and customer status",
+        "Given processing completes, when refunds are processed, then original payment methods are used and fees are handled appropriately",
+        "Given dispute management is needed, when tracking disputes, then complete documentation, communication logs, and resolution tracking are maintained"
+      ],
+      "implementation_steps": [
+        "Create flexible refund processing system with configurable approval workflows and policies,
+        "Implement payment dispute management system with documentation tracking and response coordination,
+        "Build configurable refund policy engine with business rules and time-based restrictions,
+        "Create multi-gateway refund processing with fee handling and reconciliation,
+        "Add dispute analytics and reporting system for business insights and risk management,
+        "Implement comprehensive refund and dispute audit logging with compliance tracking,
+        "Create notification system for refund status updates and dispute progress,
+        "Build refund and dispute API endpoints with proper authorization and validation"
+      ],
+      "files_to_create": [
+        "backend/packages/payments/src/services/refund-processing.service.ts",
+        "backend/packages/payments/src/services/dispute-management.service.ts",
+        "backend/packages/payments/src/services/refund-policy.service.ts",
+        "backend/apps/api/src/controllers/refund.controller.ts",
+        "backend/apps/api/src/routes/refund.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/refunds",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["payment_transaction_id", "amount", "reason"],
+            "properties": {
+              "payment_transaction_id": {"type": "string"},
+              "amount": {"type": "number"},
+              "reason": {"type": "string"},
+              "refund_type": {"type": "string", "enum": ["full", "partial"]},
+              "notes": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create refunds table with approval workflow tracking"
+        },
+        {
+          "type": "create_table",
+          "description": "Create payment_disputes table with documentation and response tracking"
+        },
+        {
+          "type": "create_table",
+          "description": "Create refund_policies table with configurable business rules"
+        }
+      ],
+      "dependencies": ["TASK-025"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Implement secure refund processing with gateway-specific logic and integration,
+        "Create comprehensive dispute documentation and tracking system for compliance,
+        "Add approval workflow engine with configurable rules and escalation,
+        "Design efficient schema for refund and dispute data with audit capabilities"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Payment Gateway APIs"],
+        "libraries_needed": ["stripe", "paypal-rest-sdk"],
+        "environment_variables": ["DISPUTE_WEBHOOK_SECRET"],
+        "external_services": ["Stripe", "PayPal"]
+      }
+    },
+    {
+      "task_id": "TASK-032",
+      "story_id": "US-031",
+      "epic_id": "EP-004",
+      "title": "Payment Retry Logic and Dunning Management",
+      "description": "Create intelligent payment retry system with exponential backoff, automated dunning communication, customer access management, and analytics",
+      "branch_name": "feature/payment-retry-dunning-management",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given recurring payments fail, when payment failures occur, then intelligent retry logic with escalating intervals and multiple attempts is applied",
+        "Given customer communication is needed, when retries are attempted, then automated notifications are sent with appropriate messaging",
+        "Given dunning strategies vary, when configuring policies, then different retry schedules and communication templates can be applied",
+        "Given payment recovery succeeds, when retries are successful, then service access is restored and normal billing resumes automatically",
+        "Given reporting is needed, when analyzing recovery, then comprehensive analytics on retry success rates and revenue recovery are available"
+      ],
+      "implementation_steps": [
+        "Implement sophisticated retry algorithm with exponential backoff and configurable escalation policies,
+        "Create automated dunning communication system with multi-channel delivery and template management,
+        "Build flexible dunning policy configuration system with customer segmentation and customization,
+        "Implement customer service access management during payment issues with grace periods and restrictions,
+        "Create comprehensive dunning analytics and recovery reporting system with business insights,
+        "Add real-time monitoring and alerting system for retry failures and payment recovery issues,
+        "Build machine learning optimization for retry schedule improvement and success rate prediction,
+        "Implement comprehensive testing for dunning workflows and edge cases"
+      ],
+      "files_to_create": [
+        "backend/packages/payments/src/services/payment-retry.service.ts",
+        "backend/packages/payments/src/services/dunning-management.service.ts",
+        "backend/packages/payments/src/services/dunning-communication.service.ts",
+        "backend/packages/payments/src/services/retry-optimization.service.ts",
+        "backend/apps/api/src/controllers/dunning.controller.ts",
+        "backend/apps/api/src/routes/dunning.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/dunning/policies",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["name", "retry_schedule", "communication_settings"],
+            "properties": {
+              "name": {"type": "string"},
+              "retry_schedule": {"type": "array"},
+              "communication_settings": {"type": "object"},
+              "customer_segments": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create dunning_policies table with configurable retry and communication settings"
+        },
+        {
+          "type": "create_table",
+          "description": "Create retry_attempts table with comprehensive tracking and analytics"
+        },
+        {
+          "type": "create_table",
+          "description": "Create dunning_communications table with delivery tracking and response management"
+        }
+      ],
+      "dependencies": ["TASK-027"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Implement sophisticated retry algorithm with machine learning optimization,
+        "Create comprehensive communication template management with multi-channel delivery,
+        "Add real-time monitoring and alerting for payment recovery performance,
+        "Design scalable background job processing for high-volume retry operations"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Bull Queue", "ML Libraries"],
+        "libraries_needed": ["bull", "redis", "tensorflow"],
+        "environment_variables": ["REDIS_URL", "ML_MODEL_PATH"],
+        "external_services": ["Redis", "SendGrid", "Twilio"]
+      }
+    }
+  ],
+  "metadata": {
+    "total_tasks": 8,
+    "generated_at": "2025-10-27T12:00:00Z",
+    "generated_by": "tech-lead-agent"
+  }
+}

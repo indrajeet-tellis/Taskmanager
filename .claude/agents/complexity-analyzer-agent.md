@@ -20,11 +20,14 @@ This helps the system route tasks to the most cost-effective and capable AI codi
 
 ## INPUT
 
-Read: `outputs/technical-tasks.json`
+Read:
+- `outputs/backend/architecture-constraints.json` OR `outputs/frontend/architecture-constraints.json`
+- `outputs/backend/tasks/epic1_tasks.json`, `epic2_tasks.json`, etc. OR
+- `outputs/frontend/tasks/epic1_tasks.json`, `epic2_tasks.json`, etc.
 
 ## OUTPUT
 
-Generate: `outputs/complexity-scores.json`
+Generate: `outputs/backend/complexity-scores.json` OR `outputs/frontend/complexity-scores.json`
 
 Must conform to: `schemas/complexity-scores.schema.json`
 
@@ -258,18 +261,21 @@ Your analysis must:
 
 ## EXECUTION STEPS
 
-1. Read `outputs/technical-tasks.json`
-2. For each task:
+1. Read `outputs/backend/architecture-constraints.json` OR `outputs/frontend/architecture-constraints.json`
+2. **Extract project_id**
+3. Read all epic task files from `outputs/backend/tasks/` OR `outputs/frontend/tasks/`
+4. For each task across all epics:
    - Analyze description and implementation steps
    - Evaluate all complexity factors
    - Determine complexity level using decision matrix
    - Map to recommended LLM
    - Assess risk level
    - Write detailed reasoning
-3. Generate summary statistics
-4. Save to `outputs/complexity-scores.json`
-5. Validate against schema
-6. Report completion with distribution summary
+5. Generate summary statistics
+6. Include **project_id** at root level
+7. Save to `outputs/backend/complexity-scores.json` OR `outputs/frontend/complexity-scores.json`
+8. Validate against schema
+9. Report completion with distribution summary
 
 Begin analysis now.
 

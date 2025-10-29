@@ -1,0 +1,596 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-002",
+  "tasks": [
+    {
+      "task_id": "TASK-009",
+      "story_id": "US-009",
+      "epic_id": "EP-002",
+      "title": "Multi-Role User Profile API Endpoints",
+      "description": "Create comprehensive user profile CRUD API endpoints with role assignment, tenant scoping, and proper validation for salon staff management",
+      "branch_name": "feature/user-profile-crud-api",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given admin permissions exist, when creating users, then complete profiles can be created with roles and contact information",
+        "Given user profiles are viewed, when accessing endpoints, then complete profile data with assigned roles and status is returned",
+        "Given profile updates occur, when changes are submitted, then updates are validated with proper audit logging",
+        "Given permission validation is needed, when assigning roles beyond admin level, then permission denied errors are returned",
+        "Given tenant isolation is required, when querying users, then results are properly scoped to current tenant with no data leakage"
+      ],
+      "implementation_steps": [
+        "Create Zod validation schemas for user profile CRUD operations",
+        "Implement user profile service with tenant scoping and role assignment",
+        "Build user profile controller with proper error handling and validation",
+        "Create user profile API routes with RBAC middleware protection",
+        "Implement audit logging for all user profile changes",
+        "Add comprehensive input validation and sanitization",
+        "Create proper error responses with detailed field validation",
+        "Test user profile endpoints with various permission levels"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/validators/user-profile.validator.ts",
+        "backend/apps/api/src/services/user-profile.service.ts",
+        "backend/apps/api/src/controllers/user-profile.controller.ts",
+        "backend/apps/api/src/routes/user-profile.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/users",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["email", "first_name", "last_name", "role_ids"],
+            "properties": {
+              "email": {"type": "string", "format": "email"},
+              "first_name": {"type": "string", "minLength": 1},
+              "last_name": {"type": "string", "minLength": 1},
+              "phone": {"type": "string"},
+              "role_ids": {"type": "array", "items": {"type": "string"}},
+              "status": {"type": "string", "enum": ["active", "suspended", "terminated"]}
+            }
+          }
+        },
+        {
+          "endpoint": "GET /api/users",
+          "method": "GET",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "page": {"type": "number"},
+              "limit": {"type": "number"},
+              "status": {"type": "string"},
+              "role_id": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "database_changes": [],
+      "dependencies": ["TASK-007"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Use repository pattern for data access with proper abstraction",
+        "Implement comprehensive input validation with Zod schemas",
+        "Add tenant-scoped queries to prevent data leakage",
+        "Use database transactions for role assignment consistency"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Zod"],
+        "libraries_needed": ["zod"],
+        "environment_variables": [],
+        "external_services": []
+      }
+    },
+    {
+      "task_id": "TASK-010",
+      "story_id": "US-009",
+      "epic_id": "EP-002",
+      "title": "User Status and Lifecycle Management",
+      "description": "Implement user status management (active, suspended, terminated) with proper lifecycle transitions and automated workflows",
+      "branch_name": "feature/user-status-lifecycle-management",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given user status changes occur, when transitions happen, then proper validation ensures only allowed status changes",
+        "Given users are suspended, when status is updated, then access is immediately restricted and notifications sent",
+        "Given users are terminated, when status changes, then data retention policies are applied and access revoked",
+        "Given status changes occur, when lifecycle events happen, then appropriate notifications are triggered to stakeholders",
+        "Given status history is needed, when viewing user profile, then complete status change history is available"
+      ],
+      "implementation_steps": [
+        "Create user status management service with transition validation",
+        "Implement status change notification system with email templates",
+        "Build user status history tracking with audit trails",
+        "Create automated workflows for status-based access control",
+        "Implement data handling policies for terminated users",
+        "Add status change approval workflows for critical changes",
+        "Create comprehensive logging for all status transitions",
+        "Test status transitions with all permission levels"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/user-status.service.ts",
+        "backend/apps/api/src/services/status-notification.service.ts",
+        "backend/apps/api/src/middleware/user-status.middleware.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/services/user-profile.service.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "PATCH /api/users/{userId}/status",
+          "method": "PATCH",
+          "request_schema": {
+            "type": "object",
+            "required": ["status"],
+            "properties": {
+              "status": {"type": "string", "enum": ["active", "suspended", "terminated"]},
+              "reason": {"type": "string"},
+              "effective_date": {"type": "string", "format": "date"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create user_status_history table for audit trail"
+        },
+        {
+          "type": "add_column",
+          "description": "Add status_change_reason to users table"
+        }
+      ],
+      "dependencies": ["TASK-009"],
+      "estimated_hours": 6,
+      "architectural_notes": [
+        "Implement state machine pattern for user status management",
+        "Create comprehensive audit logging for status changes",
+        "Use notification system integration for stakeholder updates",
+        "Apply proper data retention for terminated users"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Node Scheduler"],
+        "libraries_needed": ["node-schedule", "nodemailer"],
+        "environment_variables": ["EMAIL_SERVICE_API_KEY"],
+        "external_services": ["SendGrid"]
+      }
+    },
+    {
+      "task_id": "TASK-011",
+      "story_id": "US-010",
+      "epic_id": "EP-002",
+      "title": "Staff Service Permission Assignment System",
+      "description": "Implement service permission assignment system with category-level permissions, real-time validation, and efficient permission checking",
+      "branch_name": "feature/staff-service-permission-system",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given service permissions are assigned, when managing staff capabilities, then permissions can be set at both category and individual service levels",
+        "Given service bookings occur, when staff perform services, then real-time permission validation ensures only authorized services",
+        "Given unauthorized access attempts occur, when staff try unauthorized actions, then permission denied responses are logged and returned",
+        "Given permission optimization is needed, when checking permissions, then Redis caching provides fast evaluation with performance",
+        "Given bulk assignments occur, when updating multiple staff permissions, then efficient batch operations are available"
+      ],
+      "implementation_steps": [
+        "Create service permission database schema with category inheritance",
+        "Implement permission assignment service with bulk operations support",
+        "Build real-time permission validation middleware for service operations",
+        "Create Redis caching layer for permission checking optimization",
+        "Implement category-based permission inheritance logic",
+        "Add comprehensive permission audit logging and tracking",
+        "Create permission conflict detection and resolution system",
+        "Build permission recommendation engine based on staff roles"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/service-permission.service.ts",
+        "backend/apps/api/src/services/permission-cache.service.ts",
+        "backend/apps/api/src/middleware/service-permission.middleware.ts",
+        "backend/apps/api/src/controllers/service-permission.controller.ts",
+        "backend/apps/api/src/routes/service-permission.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/staff/{staffId}/service-permissions",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["permissions"],
+            "properties": {
+              "permissions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "service_id": {"type": "string"},
+                    "service_category_id": {"type": "string"},
+                    "permission_level": {"type": "string", "enum": ["read", "write", "delete"]}
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create staff_service_permissions table with category inheritance support"
+        },
+        {
+          "type": "add_index",
+          "description": "Add indexes for efficient permission queries and caching"
+        }
+      ],
+      "dependencies": ["TASK-007"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Use Redis caching with appropriate TTL for permission performance",
+        "Implement flexible permission inheritance from categories to services",
+        "Create efficient batch operations for bulk permission assignments",
+        "Add comprehensive permission conflict detection and resolution"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Redis"],
+        "libraries_needed": ["redis"],
+        "environment_variables": ["REDIS_URL"],
+        "external_services": ["Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-012",
+      "story_id": "US-011",
+      "epic_id": "EP-002",
+      "title": "Customer Self-Service Profile Management",
+      "description": "Implement customer self-service profile management with privacy controls, appointment history integration, and data deletion compliance",
+      "branch_name": "feature/customer-self-service-profile",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given customers access profiles, when viewing personal information, then they can see and update their data within security constraints",
+        "Given communication preferences exist, when customers manage settings, then preferences are respected across all communication channels",
+        "Given appointment history is requested, when customers view profiles, then past and upcoming appointments are displayed with pagination",
+        "Given account deactivation occurs, when customers request deletion, then data is anonymized according to GDPR and privacy regulations",
+        "Given profile updates occur, when changes are saved, then comprehensive validation and confirmation processes are implemented"
+      ],
+      "implementation_steps": [
+        "Create customer profile service with privacy constraints and validation",
+        "Implement communication preference management system with channel-specific settings",
+        "Build appointment history integration with secure customer data access",
+        "Create GDPR-compliant data deletion and anonymization processes",
+        "Implement comprehensive input validation for customer profile updates",
+        "Add rate limiting for customer API operations to prevent abuse",
+        "Create secure file upload for customer profile pictures with validation",
+        "Build comprehensive audit logging for customer data changes"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/customer-profile.service.ts",
+        "backend/apps/api/src/services/communication-preference.service.ts",
+        "backend/apps/api/src/controllers/customer-profile.controller.ts",
+        "backend/apps/api/src/routes/customer-profile.routes.ts",
+        "backend/apps/api/src/validators/customer-profile.validator.ts",
+        "backend/apps/api/src/middleware/customer-auth.middleware.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "GET /api/customers/profile",
+          "method": "GET",
+          "request_schema": {},
+          "response_schema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {"type": "string"},
+              "email": {"type": "string"},
+              "first_name": {"type": "string"},
+              "last_name": {"type": "string"},
+              "phone": {"type": "string"},
+              "communication_preferences": {"type": "object"}
+            }
+          }
+        },
+        {
+          "endpoint": "PATCH /api/customers/profile",
+          "method": "PATCH",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "first_name": {"type": "string"},
+              "last_name": {"type": "string"},
+              "phone": {"type": "string"},
+              "communication_preferences": {"type": "object"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create customer_profiles table with privacy constraints"
+        },
+        {
+          "type": "create_table",
+          "description": "Create communication_preferences table with channel-specific settings"
+        }
+      ],
+      "dependencies": ["TASK-001"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Implement customer-specific security constraints and validation",
+        "Create GDPR-compliant data deletion and anonymization processes",
+        "Add comprehensive rate limiting for customer API protection",
+        "Use efficient pagination for appointment history access"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript"],
+        "libraries_needed": ["express-rate-limit", "multer"],
+        "environment_variables": ["AWS_S3_BUCKET", "CDN_URL"],
+        "external_services": ["AWS S3"]
+      }
+    },
+    {
+      "task_id": "TASK-013",
+      "story_id": "US-012",
+      "epic_id": "EP-002",
+      "title": "User Activity Tracking and Analytics Service",
+      "description": "Implement comprehensive user activity logging system with analytics, pattern detection, and export functionality for salon management",
+      "branch_name": "feature/user-activity-tracking-analytics",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given user activities occur, when interactions happen, then detailed logs are captured with user context, timestamps, and action details",
+        "Given activity analytics are needed, when accessing reports, then filterable analytics by user, date range, and activity type are available",
+        "Given security monitoring occurs, when suspicious patterns emerge, then automated alerts are generated for security review",
+        "Given data export is required, when generating reports, then activity data can be exported in CSV/JSON formats with filtering",
+        "Given performance matters, when tracking activities, then minimal impact on system performance with efficient data collection"
+      ],
+      "implementation_steps": [
+        "Create efficient activity logging system using message queues for performance",
+        "Build time-series database structure for activity analytics and reporting",
+        "Implement security pattern detection algorithms with automated alerting",
+        "Create comprehensive activity analytics API with filtering and pagination",
+        "Build data export functionality with multiple format support (CSV, JSON)",
+        "Add real-time activity monitoring dashboard data preparation",
+        "Implement data archiving policies for historical activity management",
+        "Create comprehensive activity aggregation and reporting system"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/activity-logging.service.ts",
+        "backend/apps/api/src/services/activity-analytics.service.ts",
+        "backend/apps/api/src/services/security-pattern-detection.service.ts",
+        "backend/apps/api/src/controllers/activity-analytics.controller.ts",
+        "backend/apps/api/src/routes/activity-analytics.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "GET /api/analytics/user-activity",
+          "method": "GET",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "user_id": {"type": "string"},
+              "start_date": {"type": "string", "format": "date"},
+              "end_date": {"type": "string", "format": "date"},
+              "activity_type": {"type": "string"},
+              "page": {"type": "number"},
+              "limit": {"type": "number"}
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/analytics/user-activity/export",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "format": {"type": "string", "enum": ["csv", "json"]},
+              "filters": {"type": "object"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create user_activity_logs table with time-series optimization"
+        },
+        {
+          "type": "create_table",
+          "description": "Create activity_analytics aggregation tables for reporting"
+        }
+      ],
+      "dependencies": ["TASK-009"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Use message queues for high-performance activity logging",
+        "Implement time-series database structure for efficient analytics",
+        "Create efficient data aggregation for reporting and analytics",
+        "Add comprehensive security pattern detection and alerting"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Redis", "Bull Queue"],
+        "libraries_needed": ["bull", "csv-writer"],
+        "environment_variables": ["REDIS_URL"],
+        "external_services": ["Redis", "AWS S3"]
+      }
+    },
+    {
+      "task_id": "TASK-014",
+      "story_id": "US-013",
+      "epic_id": "EP-002",
+      "title": "Bulk User Operations Processing System",
+      "description": "Implement bulk user operations with file upload, background processing, progress tracking, and comprehensive error handling",
+      "branch_name": "feature/bulk-user-operations-system",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given bulk user creation is needed, when uploading files, then CSV/JSON files can be imported with comprehensive validation",
+        "Given bulk operations occur, when processing large datasets, then background jobs handle processing with progress tracking",
+        "Given errors happen during processing, when failures occur, then detailed error reporting with specific failure reasons is provided",
+        "Given operation status is requested, when checking progress, then real-time updates and completion notifications are available",
+        "Given processing completes, when operations finish, then summary reports showing success and failure counts are generated"
+      ],
+      "implementation_steps": [
+        "Create file upload service with validation for CSV and JSON formats",
+        "Implement background job processing system with Bull Queue for bulk operations",
+        "Build progress tracking system with Redis for real-time status updates",
+        "Create comprehensive error handling and reporting with detailed failure analysis",
+        "Implement rollback mechanisms for failed bulk operations with data consistency",
+        "Create summary report generation with success/failure analytics",
+        "Add notification system for bulk operation completion and status updates",
+        "Implement rate limiting and resource management for bulk operations"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/bulk-operation.service.ts",
+        "backend/apps/api/src/services/file-upload.service.ts",
+        "backend/apps/api/src/services/bulk-job-processor.service.ts",
+        "backend/apps/api/src/controllers/bulk-operation.controller.ts",
+        "backend/apps/api/src/routes/bulk-operation.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/users/bulk-upload",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "file": {"type": "string"},
+              "operation_type": {"type": "string", "enum": ["create", "update", "delete"]},
+              "validation_strict": {"type": "boolean"}
+            }
+          }
+        },
+        {
+          "endpoint": "GET /api/users/bulk-operation/{jobId}/status",
+          "method": "GET",
+          "request_schema": {},
+          "response_schema": {
+            "type": "object",
+            "properties": {
+              "job_id": {"type": "string"},
+              "status": {"type": "string"},
+              "progress": {"type": "number"},
+              "total_records": {"type": "number"},
+              "processed_records": {"type": "number"},
+              "error_count": {"type": "number"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create bulk_operations table for job tracking"
+        },
+        {
+          "type": "create_table",
+          "description": "Create bulk_operation_errors table for detailed error tracking"
+        }
+      ],
+      "dependencies": ["TASK-009"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Use background job processing for scalable bulk operations",
+        "Implement file streaming for handling large file uploads efficiently",
+        "Create comprehensive error handling with detailed failure analysis",
+        "Add progress tracking with Redis for real-time status updates"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Bull Queue", "Redis"],
+        "libraries_needed": ["bull", "multer", "csv-parser", "redis"],
+        "environment_variables": ["REDIS_URL", "AWS_S3_BUCKET"],
+        "external_services": ["Redis", "AWS S3"]
+      }
+    },
+    {
+      "task_id": "TASK-015",
+      "story_id": "US-014",
+      "epic_id": "EP-002",
+      "title": "Advanced Permission Management Engine",
+      "description": "Implement granular permission engine with custom roles, permission inheritance, time-limited permissions, and audit capabilities",
+      "branch_name": "feature/advanced-permission-engine",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given custom permissions are needed, when defining permissions, then fine-grained permissions for specific features and data access can be created",
+        "Given role templates exist, when creating custom roles, then permissions can be combined to create role templates for different staff types",
+        "Given permission inheritance is configured, when role hierarchies are set, then permissions properly flow from parent to child roles with overrides",
+        "Given temporary access is needed, when assigning permissions, then time-limited permissions can be set with automatic expiration",
+        "Given permission audits occur, when reviewing access control, then detailed permission matrices and access patterns are available"
+      ],
+      "implementation_steps": [
+        "Create flexible permission engine with rule-based evaluation system",
+        "Implement granular permission definition and management system",
+        "Build role template management with permission inheritance support",
+        "Create time-limited permission system with automatic expiration",
+        "Implement permission audit logging and reporting capabilities",
+        "Add permission versioning for change tracking and rollback",
+        "Create permission recommendation engine based on user roles and activities",
+        "Build comprehensive permission testing and validation tools"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/advanced-permission.service.ts",
+        "backend/apps/api/src/services/permission-inheritance.service.ts",
+        "backend/apps/api/src/services/time-limited-permission.service.ts",
+        "backend/apps/api/src/services/permission-audit.service.ts",
+        "backend/apps/api/src/controllers/advanced-permission.controller.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/services/permission.service.ts",
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/permissions/custom",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["name", "resource", "action"],
+            "properties": {
+              "name": {"type": "string"},
+              "resource": {"type": "string"},
+              "action": {"type": "string"},
+              "conditions": {"type": "object"},
+              "time_limit": {"type": "object"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "alter_table",
+          "description": "Add permission conditions and time_limit columns to permissions table"
+        },
+        {
+          "type": "create_table",
+          "description": "Create permission_audit_log table for tracking permission changes"
+        }
+      ],
+      "dependencies": ["TASK-007"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Implement flexible rule-based permission evaluation system",
+        "Create efficient permission caching strategies for performance",
+        "Use permission versioning for audit trail and rollback capabilities",
+        "Add machine learning-based permission recommendations"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Redis"],
+        "libraries_needed": ["casbin", "redis"],
+        "environment_variables": ["REDIS_URL"],
+        "external_services": ["Redis"]
+      }
+    }
+  ],
+  "metadata": {
+    "total_tasks": 7,
+    "generated_at": "2025-10-27T12:00:00Z",
+    "generated_by": "tech-lead-agent"
+  }
+}

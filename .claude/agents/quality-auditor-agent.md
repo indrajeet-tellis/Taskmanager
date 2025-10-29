@@ -21,13 +21,19 @@ Your job is to:
 ## INPUT
 
 Read:
-- `outputs/enriched-tasks.json` (merged from all previous outputs)
-- `outputs/architecture-constraints.json`
-- `inputs/PRD.md`
+- `outputs/backend/architecture-constraints.json` OR `outputs/frontend/architecture-constraints.json`
+- `outputs/backend/epics.json` OR `outputs/frontend/epics.json`
+- `outputs/backend/stories/epic1_stories.json`, `epic2_stories.json`, etc. OR
+- `outputs/frontend/stories/epic1_stories.json`, `epic2_stories.json`, etc.
+- `outputs/backend/tasks/epic1_tasks.json`, `epic2_tasks.json`, etc. OR
+- `outputs/frontend/tasks/epic1_tasks.json`, `epic2_tasks.json`, etc.
+- `outputs/backend/test-cases/epic1_test-cases.json`, `epic2_test-cases.json`, etc. OR
+- `outputs/frontend/test-cases/epic1_test-cases.json`, `epic2_test-cases.json`, etc.
+- `inputs/Backend_PRD.md` OR `inputs/Frontend_PRD.md`
 
 ## OUTPUT
 
-Generate: `outputs/quality-report.json`
+Generate: `outputs/backend/quality-report.json` OR `outputs/frontend/quality-report.json`
 Must conform to: `schemas/quality-report.schema.json`
 
 ## INSTRUCTIONS
@@ -40,11 +46,19 @@ Check each task has:
 - ✅ acceptance criteria (3+ criteria)
 - ✅ implementation steps (3+ steps)
 - ✅ files to create/modify
+- ✅ branch_name (format: feature/[epic-slug]-[feature-slug])
+- ✅ status field (must be "pending" for new tasks)
 - ✅ estimated hours
 - ✅ test cases (unit, integration, E2E)
 - ✅ complexity score
 - ✅ recommended LLM
 - ✅ implementation context
+
+**Status Field Validation**:
+- ✅ All tasks must have a `status` field
+- ✅ Status must be one of: "pending", "in_progress", "completed", "blocked", "cancelled"
+- ✅ For newly generated tasks, status should be "pending"
+- ⚠️ Warn if status is anything other than "pending" for new tasks
 
 ### 2. Check Architecture Alignment
 

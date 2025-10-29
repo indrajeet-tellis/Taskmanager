@@ -21,11 +21,14 @@ Your job is to:
 
 ## INPUT
 
-Read: `outputs/technical-tasks.json`
+Read:
+- `outputs/backend/architecture-constraints.json` OR `outputs/frontend/architecture-constraints.json`
+- `outputs/backend/tasks/epic1_tasks.json`, `epic2_tasks.json`, etc. OR
+- `outputs/frontend/tasks/epic1_tasks.json`, `epic2_tasks.json`, etc.
 
 ## OUTPUT
 
-Generate: `outputs/task-dependencies.json`
+Generate: `outputs/backend/task-dependencies.json` OR `outputs/frontend/task-dependencies.json`
 Must conform to: `schemas/dependencies.schema.json`
 
 ## INSTRUCTIONS

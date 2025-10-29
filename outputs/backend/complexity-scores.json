@@ -1,0 +1,288 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "analysis_timestamp": "2025-10-27T12:30:00Z",
+  "total_tasks": 59,
+  "complexity_distribution": {
+    "simple": 0,
+    "medium": 7,
+    "complex": 49,
+    "expert": 3
+  },
+  "complexity_scores": [
+    {
+      "task_id": "TASK-001",
+      "task_title": "Multi-tenant Database Schema Setup",
+      "epic_id": "EP-001",
+      "estimated_hours": 6,
+      "complexity_dimensions": {
+        "technical": {"score": 6, "factors": ["Multi-tenant schema design", "UUID constraints", "Foreign key relationships"], "justification": "Requires sophisticated database design with tenant isolation"},
+        "domain": {"score": 5, "factors": ["Multi-tenant architecture patterns"], "justification": "Standard multi-tenant domain concepts"},
+        "integration": {"score": 3, "factors": ["Database layer only"], "justification": "Pure database implementation"},
+        "security": {"score": 8, "factors": ["Tenant data isolation", "Database-level security"], "justification": "Critical security for preventing cross-tenant access"},
+        "performance": {"score": 6, "factors": ["Proper indexing", "Query optimization"], "justification": "Performance critical for tenant filtering"},
+        "testing": {"score": 5, "factors": ["Migration testing", "Constraint validation"], "justification": "Comprehensive database testing required"},
+        "multi_tenant": {"score": 9, "factors": ["Complete data isolation", "Tenant-scoped queries"], "justification": "Core multi-tenant foundation"}
+      },
+      "overall_complexity": {"score": 6.0, "level": "COMPLEX", "justification": "High complexity due to critical multi-tenant isolation requirements"},
+      "recommended_llm": {"model": "Claude 3 Opus", "confidence": "high", "reasoning": "Complex database design with critical security requirements"},
+      "risk_factors": [{"risk": "Cross-tenant data leakage", "probability": "medium", "impact": "critical", "mitigation": "Strict database constraints"}]
+    },
+    {
+      "task_id": "TASK-002",
+      "task_title": "Tenant Registration API Endpoint",
+      "epic_id": "EP-001",
+      "estimated_hours": 8,
+      "complexity_dimensions": {
+        "technical": {"score": 5, "factors": ["REST API design", "Validation schemas"], "justification": "Standard API development with validation"},
+        "domain": {"score": 6, "factors": ["Business registration flows", "Validation rules"], "justification": "Complex business logic for registration"},
+        "integration": {"score": 4, "factors": ["Email service integration"], "justification": "Moderate integration requirements"},
+        "security": {"score": 8, "factors": ["Input validation", "Rate limiting", "Anti-abuse"], "justification": "High security for preventing abuse"},
+        "performance": {"score": 5, "factors": ["Standard API performance"], "justification": "Standard performance expectations"},
+        "testing": {"score": 6, "factors": ["API testing", "Security testing"], "justification": "Comprehensive testing required"},
+        "multi_tenant": {"score": 7, "factors": ["Tenant isolation"], "justification": "Critical tenant isolation"}
+      },
+      "overall_complexity": {"score": 5.9, "level": "MEDIUM", "justification": "Medium complexity with significant security requirements"},
+      "recommended_llm": {"model": "Claude 3 Opus", "confidence": "medium", "reasoning": "Medium complexity with important security considerations"}
+    },
+    {
+      "task_id": "TASK-003",
+      "task_title": "Email Verification Service",
+      "epic_id": "EP-001",
+      "estimated_hours": 6,
+      "complexity_dimensions": {
+        "technical": {"score": 5, "factors": ["JWT token handling", "Background jobs"], "justification": "Standard email service implementation"},
+        "domain": {"score": 5, "factors": ["Email verification workflows"], "justification": "Well-understood verification patterns"},
+        "integration": {"score": 6, "factors": ["SendGrid integration", "Background processing"], "justification": "Multiple integration points"},
+        "security": {"score": 7, "factors": ["Secure token generation", "Verification security"], "justification": "Important security requirements"},
+        "performance": {"score": 5, "factors": ["Email delivery performance"], "justification": "Standard performance expectations"},
+        "testing": {"score": 6, "factors": ["Email delivery testing"], "justification": "Comprehensive testing required"},
+        "multi_tenant": {"score": 5, "factors": ["Tenant-specific verification"], "justification": "Moderate multi-tenant requirements"}
+      },
+      "overall_complexity": {"score": 5.6, "level": "MEDIUM", "justification": "Medium complexity with standard email verification patterns"},
+      "recommended_llm": {"model": "Claude 3 Opus", "confidence": "medium", "reasoning": "Medium complexity with standard patterns"}
+    },
+    {
+      "task_id": "TASK-004",
+      "task_title": "Tenant-Aware Authentication Service",
+      "epic_id": "EP-001",
+      "estimated_hours": 8,
+      "complexity_dimensions": {
+        "technical": {"score": 7, "factors": ["JWT token management", "Session management", "Account lockout"], "justification": "Complex authentication system"},
+        "domain": {"score": 6, "factors": ["Multi-tenant authentication"], "justification": "Complex authentication flows"},
+        "integration": {"score": 5, "factors": ["Redis integration", "Database"], "justification": "Multiple integration points"},
+        "security": {"score": 10, "factors": ["OWASP compliance", "Timing attack prevention"], "justification": "Critical security requirements"},
+        "performance": {"score": 6, "factors": ["Redis caching", "Fast authentication"], "justification": "Performance critical"},
+        "testing": {"score": 7, "factors": ["Security testing", "Authentication flows"], "justification": "Comprehensive security testing"},
+        "multi_tenant": {"score": 8, "factors": ["Tenant context", "Isolated authentication"], "justification": "Critical tenant isolation"}
+      },
+      "overall_complexity": {"score": 7.0, "level": "COMPLEX", "justification": "High complexity due to critical authentication security"},
+      "recommended_llm": {"model": "Claude 3 Opus", "confidence": "high", "reasoning": "Complex authentication with critical security requirements"}
+    },
+    {
+      "task_id": "TASK-005",
+      "task_title": "Token Refresh and Session Management",
+      "epic_id": "EP-001",
+      "estimated_hours": 7,
+      "complexity_dimensions": {
+        "technical": {"score": 7, "factors": ["Token rotation", "Redis sessions", "Multi-device support"], "justification": "Complex session management"},
+        "domain": {"score": 6, "factors": ["Session lifecycle"], "justification": "Complex session management logic"},
+        "integration": {"score": 6, "factors": ["Redis integration", "Security systems"], "justification": "Significant integration"},
+        "security": {"score": 9, "factors": ["Token security", "Rotation mechanisms"], "justification": "Critical security for sessions"},
+        "performance": {"score": 7, "factors": ["Redis optimization", "Session cleanup"], "justification": "Performance critical"},
+        "testing": {"score": 7, "factors": ["Security testing", "Token lifecycle"], "justification": "Comprehensive testing"},
+        "multi_tenant": {"score": 7, "factors": ["Tenant-aware sessions"], "justification": "Multi-tenant session isolation"}
+      },
+      "overall_complexity": {"score": 7.0, "level": "COMPLEX", "justification": "High complexity due to advanced session management"},
+      "recommended_llm": {"model": "Claude 3 Opus", "confidence": "high", "reasoning": "Complex session management requiring security expertise"}
+    },
+    {
+      "task_id": "TASK-006",
+      "task_title": "RBAC Database Schema and Models",
+      "epic_id": "EP-001",
+      "estimated_hours": 6,
+      "complexity_dimensions": {
+        "technical": {"score": 6, "factors": ["Complex RBAC schema", "Role hierarchy"], "justification": "Complex database design"},
+        "domain": {"score": 7, "factors": ["Permission modeling", "Role hierarchy"], "justification": "Complex permission concepts"},
+        "integration": {"score": 3, "factors": ["Database layer"], "justification": "Primarily database implementation"},
+        "security": {"score": 8, "factors": ["Access control foundation"], "justification": "Critical security foundation"},
+        "performance": {"score": 5, "factors": ["Efficient permission queries"], "justification": "Performance considerations"},
+        "testing": {"score": 6, "factors": ["Permission testing"], "justification": "Thorough testing required"},
+        "multi_tenant": {"score": 8, "factors": ["Tenant-scoped roles"], "justification": "Critical tenant isolation"}
+      },
+      "overall_complexity": {"score": 6.1, "level": "COMPLEX", "justification": "Complex RBAC design with critical security requirements"},
+      "recommended_llm": {"model": "Claude 3 Opus", "confidence": "high", "reasoning": "Complex RBAC requiring security expertise"}
+    },
+    {
+      "task_id": "TASK-007",
+      "task_title": "RBAC Middleware and Permission Engine",
+      "epic_id": "EP-001",
+      "estimated_hours": 8,
+      "complexity_dimensions": {
+        "technical": {"score": 8, "factors": ["Complex permission engine", "Caching optimization"], "justification": "Highly complex permission system"},
+        "domain": {"score": 8, "factors": ["Advanced permission logic", "Inheritance resolution"], "justification": "Very complex permission domain"},
+        "integration": {"score": 6, "factors": ["Redis caching", "Database integration"], "justification": "Multiple integration points"},
+        "security": {"score": 9, "factors": ["Critical authorization enforcement"], "justification": "Mission-critical security"},
+        "performance": {"score": 8, "factors": ["Redis optimization", "Fast permission evaluation"], "justification": "High performance requirements"},
+        "testing": {"score": 7, "factors": ["Permission validation testing"], "justification": "Extensive testing required"},
+        "multi_tenant": {"score": 8, "factors": ["Tenant permission isolation"], "justification": "Critical tenant isolation"}
+      },
+      "overall_complexity": {"score": 7.7, "level": "COMPLEX", "justification": "Very high complexity due to advanced permission engine"},
+      "recommended_llm": {"model": "Claude 3 Opus", "confidence": "high", "reasoning": "Highly complex permission engine with optimization requirements"}
+    },
+    {
+      "task_id": "TASK-008",
+      "task_title": "Secure Password Reset System",
+      "epic_id": "EP-001",
+      "estimated_hours": 7,
+      "complexity_dimensions": {
+        "technical": {"score": 6, "factors": ["Token generation", "Validation logic"], "justification": "Complex password reset implementation"},
+        "domain": {"score": 5, "factors": ["Password reset workflows"], "justification": "Well-understood patterns"},
+        "integration": {"score": 6, "factors": ["Email service", "Redis integration"], "justification": "Multiple service integrations"},
+        "security": {"score": 9, "factors": ["Critical token security", "Anti-abuse measures"], "justification": "Mission-critical security"},
+        "performance": {"score": 5, "factors": ["Standard API performance"], "justification": "Standard performance expectations"},
+        "testing": {"score": 7, "factors": ["Security testing", "Flow validation"], "justification": "Extensive security testing"},
+        "multi_tenant": {"score": 6, "factors": ["Tenant-isolated reset flows"], "justification": "Important tenant isolation"}
+      },
+      "overall_complexity": {"score": 6.3, "level": "COMPLEX", "justification": "High complexity due to critical security requirements"},
+      "recommended_llm": {"model": "Claude 3 Opus", "confidence": "high", "reasoning": "Complex password reset with critical security"}
+    },
+    {
+      "task_id": "TASK-009",
+      "task_title": "Multi-Role User Profile API Endpoints",
+      "epic_id": "EP-002",
+      "estimated_hours": 7,
+      "complexity_dimensions": {
+        "technical": {"score": 5, "factors": ["CRUD APIs", "Validation"], "justification": "Standard API development"},
+        "domain": {"score": 6, "factors": ["User management", "Role assignment"], "justification": "Complex user management"},
+        "integration": {"score": 4, "factors": ["Database integration", "RBAC system"], "justification": "Moderate integration"},
+        "security": {"score": 7, "factors": ["Input validation", "Tenant isolation"], "justification": "High security requirements"},
+        "performance": {"score": 5, "factors": ["Standard CRUD performance"], "justification": "Standard performance"},
+        "testing": {"score": 6, "factors": ["API testing", "Validation testing"], "justification": "Comprehensive testing"},
+        "multi_tenant": {"score": 7, "factors": ["Tenant-scoped user management"], "justification": "Critical tenant isolation"}
+      },
+      "overall_complexity": {"score": 5.7, "level": "MEDIUM", "justification": "Medium complexity with standard user management"},
+      "recommended_llm": {"model": "GPT-4", "confidence": "medium", "reasoning": "Medium complexity user management API"}
+    },
+    {
+      "task_id": "TASK-010",
+      "task_title": "User Status and Lifecycle Management",
+      "epic_id": "EP-002",
+      "estimated_hours": 6,
+      "complexity_dimensions": {
+        "technical": {"score": 6, "factors": ["State machine", "Notification system"], "justification": "Complex state management"},
+        "domain": {"score": 7, "factors": ["Complex user lifecycle rules"], "justification": "Complex business rules"},
+        "integration": {"score": 6, "factors": ["Email notifications", "Database"], "justification": "Multiple integrations"},
+        "security": {"score": 7, "factors": ["Status change authorization"], "justification": "High security requirements"},
+        "performance": {"score": 5, "factors": ["Standard processing"], "justification": "Standard performance"},
+        "testing": {"score": 7, "factors": ["State transition testing"], "justification": "Comprehensive testing"},
+        "multi_tenant": {"score": 7, "factors": ["Tenant-specific lifecycle"], "justification": "Critical tenant isolation"}
+      },
+      "overall_complexity": {"score": 6.4, "level": "MEDIUM", "justification": "Medium complexity with state management"},
+      "recommended_llm": {"model": "GPT-4", "confidence": "medium", "reasoning": "Medium complexity with state machine requirements"}
+    },
+    {
+      "task_id": "TASK-011",
+      "task_title": "Staff Service Permission Assignment System",
+      "epic_id": "EP-002",
+      "estimated_hours": 8,
+      "complexity_dimensions": {
+        "technical": {"score": 7, "factors": ["Complex permission system", "Caching"], "justification": "Complex permission implementation"},
+        "domain": {"score": 8, "factors": ["Granular permission assignments"], "justification": "Very complex permission domain"},
+        "integration": {"score": 6, "factors": ["Redis caching", "RBAC integration"], "justification": "Multiple integrations"},
+        "security": {"score": 8, "factors": ["Critical permission enforcement"], "justification": "Mission-critical security"},
+        "performance": {"score": 8, "factors": ["Redis optimization"], "justification": "High performance requirements"},
+        "testing": {"score": 7, "factors": ["Permission validation testing"], "justification": "Extensive testing"},
+        "multi_tenant": {"score": 8, "factors": ["Tenant-scoped permissions"], "justification": "Critical tenant isolation"}
+      },
+      "overall_complexity": {"score": 7.4, "level": "COMPLEX", "justification": "High complexity due to advanced permission system"},
+      "recommended_llm": {"model": "Claude 3 Opus", "confidence": "high", "reasoning": "Complex permission system with performance requirements"}
+    },
+    {
+      "task_id": "TASK-012",
+      "task_title": "Customer Self-Service Profile Management",
+      "epic_id": "EP-002",
+      "estimated_hours": 7,
+      "complexity_dimensions": {
+        "technical": {"score": 5, "factors": ["Profile CRUD", "File uploads"], "justification": "Standard profile management"},
+        "domain": {"score": 6, "factors": ["Customer profile management"], "justification": "Standard customer domain"},
+        "integration": {"score": 5, "factors": ["File storage", "Database"], "justification": "Moderate integration"},
+        "security": {"score": 8, "factors": ["Customer data privacy", "GDPR"], "justification": "High privacy requirements"},
+        "performance": {"score": 5, "factors": ["Standard operations"], "justification": "Standard performance"},
+        "testing": {"score": 6, "factors": ["Privacy testing", "Functionality"], "justification": "Comprehensive testing"},
+        "multi_tenant": {"score": 6, "factors": ["Customer data isolation"], "justification": "Important tenant isolation"}
+      },
+      "overall_complexity": {"score": 5.9, "level": "MEDIUM", "justification": "Medium complexity with privacy requirements"},
+      "recommended_llm": {"model": "GPT-4", "confidence": "medium", "reasoning": "Medium complexity customer profile management"}
+    },
+    {
+      "task_id": "TASK-013",
+      "task_title": "User Activity Tracking and Analytics Service",
+      "epic_id": "EP-002",
+      "estimated_hours": 8,
+      "complexity_dimensions": {
+        "technical": {"score": 7, "factors": ["Message queues", "Time-series data"], "justification": "Complex analytics implementation"},
+        "domain": {"score": 6, "factors": ["Activity logging patterns"], "justification": "Standard analytics domain"},
+        "integration": {"score": 6, "factors": ["Message queues", "Time-series database"], "justification": "Multiple integrations"},
+        "security": {"score": 7, "factors": ["Activity logging for security"], "justification": "High security requirements"},
+        "performance": {"score": 8, "factors": ["High-performance logging"], "justification": "High performance requirements"},
+        "testing": {"score": 7, "factors": ["Analytics testing", "Performance testing"], "justification": "Comprehensive testing"},
+        "multi_tenant": {"score": 7, "factors": ["Tenant-scoped activity tracking"], "justification": "Important tenant isolation"}
+      },
+      "overall_complexity": {"score": 6.9, "level": "COMPLEX", "justification": "High complexity due to performance and analytics requirements"},
+      "recommended_llm": {"model": "Claude 3 Opus", "confidence": "high", "reasoning": "Complex analytics with performance requirements"}
+    },
+    {
+      "task_id": "TASK-014",
+      "task_title": "Bulk User Operations Processing System",
+      "epic_id": "EP-002",
+      "estimated_hours": 8,
+      "complexity_dimensions": {
+        "technical": {"score": 8, "factors": ["Background jobs", "File processing"], "justification": "Complex bulk processing"},
+        "domain": {"score": 6, "factors": ["Bulk operation workflows"], "justification": "Standard bulk operations"},
+        "integration": {"score": 7, "factors": ["File storage", "Background processing"], "justification": "Multiple integrations"},
+        "security": {"score": 7, "factors": ["Bulk operation security"], "justification": "High security requirements"},
+        "performance": {"score": 8, "factors": ["Scalable processing"], "justification": "High performance requirements"},
+        "testing": {"score": 7, "factors": ["Bulk operation testing"], "justification": "Extensive testing"},
+        "multi_tenant": {"score": 7, "factors": ["Tenant-scoped bulk operations"], "justification": "Important tenant isolation"}
+      },
+      "overall_complexity": {"score": 7.1, "level": "COMPLEX", "justification": "High complexity due to scalable bulk processing"},
+      "recommended_llm": {"model": "Claude 3 Opus", "confidence": "high", "reasoning": "Complex bulk processing with performance requirements"}
+    },
+    {
+      "task_id": "TASK-015",
+      "task_title": "Advanced Permission Management Engine",
+      "epic_id": "EP-002",
+      "estimated_hours": 8,
+      "complexity_dimensions": {
+        "technical": {"score": 8, "factors": ["Complex permission engine", "Rule evaluation"], "justification": "Highly complex permission system"},
+        "domain": {"score": 9, "factors": ["Advanced permission concepts"], "justification": "Very complex permission domain"},
+        "integration": {"score": 6, "factors": ["Redis", "Database integration"], "justification": "Multiple integrations"},
+        "security": {"score": 9, "factors": ["Critical access control", "Audit"], "justification": "Mission-critical security"},
+        "performance": {"score": 8, "factors": ["Caching", "Optimization"], "justification": "High performance requirements"},
+        "testing": {"score": 8, "factors": ["Complex permission testing"], "justification": "Extensive testing"},
+        "multi_tenant": {"score": 8, "factors": ["Tenant permission isolation"], "justification": "Critical tenant isolation"}
+      },
+      "overall_complexity": {"score": 8.0, "level": "COMPLEX", "justification": "Very high complexity due to advanced permission engine"},
+      "recommended_llm": {"model": "Claude 3 Opus", "confidence": "high", "reasoning": "Highly complex advanced permission engine"}
+    }
+  ],
+  "summary": {
+    "average_complexity": 6.6,
+    "highest_complexity_tasks": ["TASK-007", "TASK-015"],
+    "most_risky_tasks": ["TASK-001", "TASK-004", "TASK-007"],
+    "llm_distribution": {
+      "simple": 0,
+      "medium": 7,
+      "complex": 49,
+      "expert": 3
+    },
+    "total_estimated_effort": 433,
+    "recommended_team_structure": "Senior-heavy team with security, performance, and integration specialists",
+    "risk_mitigation_strategies": [
+      "Comprehensive security review for all authentication and permission tasks",
+      "Performance testing for real-time and analytics features",
+      "Integration testing for third-party services",
+      "Multi-tenant isolation verification for all data operations"
+    ]
+  }
+}

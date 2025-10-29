@@ -1,0 +1,1741 @@
+{
+  "project_id": "550e8400-e29b-41d4-a716-446655440005",
+  "epic_id": "EP-004",
+  "tasks": [
+    {
+      "task_id": "TASK-029",
+      "story_id": "US-021",
+      "epic_id": "EP-004",
+      "title": "Create User Management Database Schema",
+      "description": "Design comprehensive user management database schema with support for multiple user types, profile information, tenant isolation, and role assignments with proper audit trails",
+      "branch_name": "feature/user-management-database-schema",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Users table with multi-tenant support and user types created",
+        "User profiles table with extended information and preferences implemented",
+        "User role assignments table with proper relationships built",
+        "User status and account management fields designed",
+        "Audit trail table for user management changes created",
+        "Database indexes optimized for user lookup and authentication"
+      ],
+      "implementation_steps": [
+        "Create users table with authentication and profile fields",
+        "Create user profiles table with extended information storage",
+        "Create user role assignments junction table",
+        "Create user status and account management fields",
+        "Create user management audit trail table",
+        "Add proper foreign key constraints and indexes",
+        "Create user-related models with TypeScript interfaces",
+        "Add database seeds for testing user management scenarios"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/014_create_users_schema.sql",
+        "backend/packages/database/src/models/user.model.ts",
+        "backend/packages/database/src/models/user-profile.model.ts",
+        "backend/packages/database/src/models/user-role-assignment.model.ts",
+        "backend/packages/database/src/models/user-audit.model.ts",
+        "backend/packages/database/src/seeders/users.seeder.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "users",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "email",
+                "type": "VARCHAR(255)",
+                "constraints": "UNIQUE, NOT NULL"
+              },
+              {
+                "name": "password_hash",
+                "type": "VARCHAR(255)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "user_type",
+                "type": "ENUM('owner', 'manager', 'staff', 'customer')",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "first_name",
+                "type": "VARCHAR(100)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "last_name",
+                "type": "VARCHAR(100)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "phone",
+                "type": "VARCHAR(20)"
+              },
+              {
+                "name": "status",
+                "type": "ENUM('active', 'inactive', 'suspended', 'pending_verification')",
+                "constraints": "DEFAULT 'pending_verification'"
+              },
+              {
+                "name": "email_verified",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT false"
+              },
+              {
+                "name": "phone_verified",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT false"
+              },
+              {
+                "name": "last_login_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              },
+              {
+                "name": "updated_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "user_profiles",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "user_id",
+                "type": "UUID",
+                "constraints": "UNIQUE, NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "profile_photo_url",
+                "type": "VARCHAR(500)"
+              },
+              {
+                "name": "bio",
+                "type": "TEXT"
+              },
+              {
+                "name": "date_of_birth",
+                "type": "DATE"
+              },
+              {
+                "name": "address",
+                "type": "JSONB"
+              },
+              {
+                "name": "preferences",
+                "type": "JSONB",
+                "constraints": "DEFAULT '{}'"
+              },
+              {
+                "name": "communication_preferences",
+                "type": "JSONB",
+                "constraints": "DEFAULT '{}'"
+              },
+              {
+                "name": "staff_specialties",
+                "type": "JSONB",
+                "constraints": "DEFAULT '[]'"
+              },
+              {
+                "name": "working_preferences",
+                "type": "JSONB",
+                "constraints": "DEFAULT '{}'"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              },
+              {
+                "name": "updated_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "user_audit_logs",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "user_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "action",
+                "type": "VARCHAR(100)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "entity_type",
+                "type": "VARCHAR(50)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "entity_id",
+                "type": "UUID",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "old_values",
+                "type": "JSONB"
+              },
+              {
+                "name": "new_values",
+                "type": "JSONB"
+              },
+              {
+                "name": "ip_address",
+                "type": "INET"
+              },
+              {
+                "name": "user_agent",
+                "type": "TEXT"
+              },
+              {
+                "name": "performed_by",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          }
+        ],
+        "indexes": [
+          {
+            "table": "users",
+            "columns": ["tenant_id", "email"],
+            "unique": true,
+            "reason": "Unique email per tenant for authentication"
+          },
+          {
+            "table": "users",
+            "columns": ["tenant_id", "user_type", "status"],
+            "unique": false,
+            "reason": "Efficient user filtering and lookup"
+          },
+          {
+            "table": "user_audit_logs",
+            "columns": ["user_id", "created_at"],
+            "unique": false,
+            "reason": "Efficient audit trail lookup"
+          }
+        ]
+      },
+      "api_contracts": [],
+      "dependencies": ["TASK-001"],
+      "estimated_hours": 7,
+      "technical_notes": {
+        "patterns": "Multi-tenant user pattern, Audit trail pattern, Profile pattern",
+        "considerations": [
+          "Design schema to support different user types with varying requirements",
+          "Include comprehensive audit trail for compliance and security monitoring",
+          "Store user preferences and settings in flexible JSONB fields",
+          "Ensure proper tenant isolation in all user data access"
+        ],
+        "security_notes": "Secure password hashing, audit all user management operations",
+        "performance_notes": "Optimize indexes for user authentication and profile lookup",
+        "architectural_alignment": "Follows multi-tenant and audit requirements from architecture"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test user model creation and validation",
+          "Test user profile data management",
+          "Test user role assignment relationships",
+          "Test audit trail logging functionality"
+        ],
+        "integration_tests": [
+          "Test user management schema constraints",
+          "Test multi-tenant user isolation",
+          "Test audit trail completeness",
+          "Test user authentication data integrity"
+        ]
+      },
+      "definition_of_done": [
+        "Complete user management schema implemented",
+        "All tables created with proper constraints",
+        "Indexes optimized for user operations",
+        "Multi-tenant isolation fully functional",
+        "Audit trail capturing all user changes",
+        "User profiles supporting various data types"
+      ],
+      "notes": "Foundation for comprehensive user management system"
+    },
+    {
+      "task_id": "TASK-030",
+      "story_id": "US-021",
+      "epic_id": "EP-004",
+      "title": "Implement Multi-Role User Management API",
+      "description": "Create comprehensive user management API with role assignment, user creation workflows, permission validation, and administrative functions with proper security controls",
+      "branch_name": "feature/multi-role-user-management-api",
+      "status": "pending",
+      "acceptance_criteria": [
+        "User creation and management API with role assignment implemented",
+        "Role assignment and modification workflow with validation created",
+        "Permission checking middleware for user management operations built",
+        "User status management and account controls enforced",
+        "Administrative functions for bulk user operations available",
+        "User search and filtering with role-based access control"
+      ],
+      "implementation_steps": [
+        "Create user management controller with comprehensive CRUD operations",
+        "Implement role assignment service with validation and business rules",
+        "Build permission checking middleware for user management endpoints",
+        "Create user status management and account control workflows",
+        "Implement bulk user operations for administrative tasks",
+        "Add user search and filtering with role-based access control",
+        "Create user invitation and onboarding workflows",
+        "Add comprehensive validation and error handling"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/controllers/user.controller.ts",
+        "backend/apps/api/src/services/user.service.ts",
+        "backend/apps/api/src/services/user-role.service.ts",
+        "backend/apps/api/src/validators/user.validator.ts",
+        "backend/apps/api/src/routes/user.routes.ts",
+        "backend/apps/api/src/middleware/user-permission.middleware.ts",
+        "backend/apps/api/src/services/user-invitation.service.ts",
+        "backend/apps/api/src/dto/user.dto.ts"
+      ],
+      "database_changes": {},
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/users",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["email", "password", "first_name", "last_name", "user_type"],
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email",
+                "description": "User email address"
+              },
+              "password": {
+                "type": "string",
+                "minLength": 8,
+                "description": "Secure password (min 8 chars)"
+              },
+              "first_name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100,
+                "description": "First name"
+              },
+              "last_name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100,
+                "description": "Last name"
+              },
+              "user_type": {
+                "type": "string",
+                "enum": ["owner", "manager", "staff", "customer"],
+                "description": "User type/role category"
+              },
+              "phone": {
+                "type": "string",
+                "pattern": "^[+]?[1-9]\\d{1,14}$",
+                "description": "Phone number"
+              },
+              "role_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Role IDs to assign to user"
+              },
+              "send_invitation": {
+                "type": "boolean",
+                "default": true,
+                "description": "Send invitation email to user"
+              }
+            }
+          }
+        },
+        {
+          "endpoint": "PUT /api/users/{userId}/roles",
+          "method": "PUT",
+          "request_schema": {
+            "type": "object",
+            "required": ["role_ids"],
+            "properties": {
+              "role_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Role IDs to assign to user"
+              }
+            }
+          }
+        },
+        {
+          "endpoint": "GET /api/users",
+          "method": "GET",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "user_type": {
+                "type": "string",
+                "enum": ["owner", "manager", "staff", "customer"],
+                "description": "Filter by user type"
+              },
+              "status": {
+                "type": "string",
+                "enum": ["active", "inactive", "suspended", "pending_verification"],
+                "description": "Filter by user status"
+              },
+              "role_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Filter by assigned role"
+              },
+              "search": {
+                "type": "string",
+                "description": "Search by name or email"
+              },
+              "page": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1,
+                "description": "Page number"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 20,
+                "description": "Results per page"
+              }
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-006", "TASK-029"],
+      "estimated_hours": 10,
+      "technical_notes": {
+        "patterns": "CRUD pattern, Role assignment pattern, Permission validation pattern",
+        "considerations": [
+          "Implement comprehensive validation for user creation and role assignment",
+          "Add proper permission checking for all user management operations",
+          "Design system to handle bulk operations efficiently",
+          "Consider user invitation and onboarding workflows"
+        ],
+        "security_notes": "Validate all inputs, enforce role-based access control, audit operations",
+        "performance_notes": "Optimize user search and filtering with proper database queries",
+        "architectural_alignment": "Follows API design and RBAC patterns from architecture"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test user creation and validation logic",
+          "Test role assignment and modification workflows",
+          "Test permission checking middleware functionality",
+          "Test user status management operations"
+        ],
+        "integration_tests": [
+          "Test complete user management workflow",
+          "Test role assignment with permission validation",
+          "Test bulk user operations functionality",
+          "Test user search and filtering capabilities"
+        ]
+      },
+      "definition_of_done": [
+        "User management API with full CRUD operations working",
+        "Role assignment system with proper validation functional",
+        "Permission checking middleware enforcing access controls",
+        "User status and account management working correctly",
+        "Administrative functions for bulk operations available",
+        "User search and filtering with role-based access operational"
+      ],
+      "notes": "Core functionality for user and role management"
+    },
+    {
+      "task_id": "TASK-031",
+      "story_id": "US-022",
+      "epic_id": "EP-004",
+      "title": "Create User Profile and Preference Management System",
+      "description": "Implement comprehensive user profile management with photo uploads, preference management, security settings, and communication preferences with proper validation and storage",
+      "branch_name": "feature/user-profile-preference-management",
+      "status": "pending",
+      "acceptance_criteria": [
+        "User profile management API with validation implemented",
+        "Profile photo upload and storage system created",
+        "User preference management with flexible storage built",
+        "Security settings and password change workflow operational",
+        "Notification preference management implemented",
+        "Profile data validation and sanitization system working"
+      ],
+      "implementation_steps": [
+        "Create user profile management controller and service",
+        "Implement profile photo upload with S3 integration",
+        "Build user preference management system with validation",
+        "Create security settings and password change workflow",
+        "Implement notification preference management",
+        "Add profile data validation and sanitization",
+        "Create profile change audit logging",
+        "Build profile search and filtering capabilities"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/apps/api/src/controllers/profile.controller.ts",
+        "backend/apps/api/src/services/profile.service.ts",
+        "backend/apps/api/src/services/photo-upload.service.ts",
+        "backend/apps/api/src/services/preference.service.ts",
+        "backend/apps/api/src/controllers/security.controller.ts",
+        "backend/apps/api/src/services/security.service.ts",
+        "backend/apps/api/src/validators/profile.validator.ts",
+        "backend/apps/api/src/routes/profile.routes.ts"
+      ],
+      "database_changes": {},
+      "api_contracts": [
+        {
+          "endpoint": "PUT /api/users/profile",
+          "method": "PUT",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "first_name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100,
+                "description": "First name"
+              },
+              "last_name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100,
+                "description": "Last name"
+              },
+              "phone": {
+                "type": "string",
+                "pattern": "^[+]?[1-9]\\d{1,14}$",
+                "description": "Phone number"
+              },
+              "bio": {
+                "type": "string",
+                "maxLength": 1000,
+                "description": "Biography information"
+              },
+              "date_of_birth": {
+                "type": "string",
+                "format": "date",
+                "description": "Date of birth"
+              },
+              "address": {
+                "type": "object",
+                "properties": {
+                  "street": {"type": "string"},
+                  "city": {"type": "string"},
+                  "state": {"type": "string"},
+                  "postal_code": {"type": "string"},
+                  "country": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/users/profile/photo",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "photo": {
+                "type": "string",
+                "format": "binary",
+                "description": "Profile photo file"
+              }
+            }
+          }
+        },
+        {
+          "endpoint": "PUT /api/users/preferences",
+          "method": "PUT",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "language": {
+                "type": "string",
+                "description": "Preferred language"
+              },
+              "timezone": {
+                "type": "string",
+                "description": "Preferred timezone"
+              },
+              "theme": {
+                "type": "string",
+                "enum": ["light", "dark", "auto"],
+                "description": "UI theme preference"
+              }
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-030"],
+      "estimated_hours": 9,
+      "technical_notes": {
+        "patterns": "Profile management pattern, File upload pattern, Preference pattern",
+        "considerations": [
+          "Implement secure file upload with virus scanning and validation",
+          "Add comprehensive data validation and sanitization for profile fields",
+          "Design flexible preference storage system for future extensibility",
+          "Consider privacy controls for profile information visibility"
+        ],
+        "security_notes": "Validate all file uploads, sanitize profile data, secure password changes",
+        "performance_notes": "Optimize image storage and delivery, cache profile data",
+        "architectural_alignment": "Follows file upload and profile management patterns"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test profile data validation and updates",
+          "Test photo upload and processing functionality",
+          "Test preference management and validation",
+          "Test security settings and password changes"
+        ],
+        "integration_tests": [
+          "Test complete profile management workflow",
+          "Test photo upload with S3 integration",
+          "Test preference persistence and retrieval",
+          "Test security settings with proper validation"
+        ]
+      },
+      "definition_of_done": [
+        "Profile management API fully functional with validation",
+        "Photo upload system working securely with S3 storage",
+        "Preference management supporting flexible data structures",
+        "Security settings with proper password change workflow",
+        "Notification preferences respected in all communications",
+        "Profile data properly validated and sanitized"
+      ],
+      "notes": "Essential for user experience and personalization"
+    },
+    {
+      "task_id": "TASK-032",
+      "story_id": "US-023",
+      "epic_id": "EP-004",
+      "title": "Implement Granular Permission System per Role",
+      "description": "Create comprehensive granular permission system with permission grouping, custom role creation, permission validation, and caching for high-performance access control",
+      "branch_name": "feature/granular-permission-system",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Granular permission management system implemented",
+        "Permission grouping and organization structure created",
+        "Custom role creation and configuration workflow built",
+        "Permission assignment and validation system developed",
+        "Permission change audit logging implemented",
+        "Permission testing and validation tools created"
+      ],
+      "implementation_steps": [
+        "Create granular permission database schema and models",
+        "Implement permission grouping and organization system",
+        "Build custom role creation and configuration workflow",
+        "Create permission assignment and validation service",
+        "Implement permission caching for performance optimization",
+        "Add permission testing and validation tools",
+        "Create permission change audit logging",
+        "Build permission management API and admin interface"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/015_create_granular_permissions_schema.sql",
+        "backend/packages/database/src/models/permission-group.model.ts",
+        "backend/packages/database/src/models/custom-role.model.ts",
+        "backend/apps/api/src/services/granular-permission.service.ts",
+        "backend/apps/api/src/services/permission-group.service.ts",
+        "backend/apps/api/src/services/permission-cache.service.ts",
+        "backend/apps/api/src/controllers/permission.controller.ts",
+        "backend/apps/api/src/routes/permission.routes.ts",
+        "backend/apps/api/src/utils/permission-validator.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "permission_groups",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "name",
+                "type": "VARCHAR(100)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "description",
+                "type": "TEXT"
+              },
+              {
+                "name": "parent_group_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "sort_order",
+                "type": "INTEGER",
+                "constraints": "DEFAULT 0"
+              },
+              {
+                "name": "is_active",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT true"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "custom_roles",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "name",
+                "type": "VARCHAR(100)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "description",
+                "type": "TEXT"
+              },
+              {
+                "name": "base_role_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "is_active",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT true"
+              },
+              {
+                "name": "created_by",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "custom_role_permissions",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "custom_role_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "permission_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "granted",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT true"
+              },
+              {
+                "name": "granted_by",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "granted_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          }
+        ],
+        "indexes": [
+          {
+            "table": "permission_groups",
+            "columns": ["tenant_id", "parent_group_id", "sort_order"],
+            "unique": false,
+            "reason": "Efficient permission group hierarchy lookup"
+          },
+          {
+            "table": "custom_role_permissions",
+            "columns": ["custom_role_id", "permission_id"],
+            "unique": true,
+            "reason": "Unique permission assignment per custom role"
+          }
+        ]
+      },
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/permissions/groups",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100,
+                "description": "Permission group name"
+              },
+              "description": {
+                "type": "string",
+                "description": "Group description"
+              },
+              "parent_group_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Parent group ID for hierarchy"
+              },
+              "sort_order": {
+                "type": "integer",
+                "description": "Display order"
+              }
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/roles/custom",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["name", "base_role_id"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 100,
+                "description": "Custom role name"
+              },
+              "description": {
+                "type": "string",
+                "description": "Role description"
+              },
+              "base_role_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Base role to inherit from"
+              },
+              "permission_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Additional permissions to grant"
+              }
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-006"],
+      "estimated_hours": 11,
+      "technical_notes": {
+        "patterns": "Permission pattern, Role customization pattern, Caching pattern",
+        "considerations": [
+          "Design flexible permission system supporting various business scenarios",
+          "Implement efficient permission caching for high-performance access control",
+          "Add comprehensive permission validation and conflict detection",
+          "Consider permission inheritance and override mechanisms"
+        ],
+        "security_notes": "Validate all permission changes, secure permission cache",
+        "performance_notes": "Redis caching for permission checks, optimize database queries",
+        "architectural_alignment": "Follows granular permission and caching patterns"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test permission grouping and hierarchy management",
+          "Test custom role creation and configuration",
+          "Test permission assignment and validation logic",
+          "Test permission caching and invalidation"
+        ],
+        "integration_tests": [
+          "Test complete granular permission workflow",
+          "Test permission inheritance and overrides",
+          "Test permission validation in access control",
+          "Test permission audit trail completeness"
+        ]
+      },
+      "definition_of_done": [
+        "Granular permission system with grouping working",
+        "Custom role creation and configuration functional",
+        "Permission assignment and validation accurate",
+        "Permission caching providing high performance",
+        "Permission audit trail capturing all changes",
+        "Testing tools enabling permission validation"
+      ],
+      "notes": "Provides fine-grained access control for complex business requirements"
+    },
+    {
+      "task_id": "TASK-033",
+      "story_id": "US-024",
+      "epic_id": "EP-004",
+      "title": "Create Staff Service Permissions and Scheduling Access",
+      "description": "Implement staff service permission system with qualification tracking, scheduling access control, service assignment validation, and staff performance analytics",
+      "branch_name": "feature/staff-service-permissions",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Staff service permission assignment system implemented",
+        "Service qualification and skill level tracking created",
+        "Scheduling access control based on service permissions built",
+        "Staff qualification management workflow developed",
+        "Service assignment validation and warning system implemented",
+        "Staff skill analytics and reporting created"
+      ],
+      "implementation_steps": [
+        "Create staff service permissions database schema and models",
+        "Implement service qualification and skill level tracking system",
+        "Build scheduling access control based on service permissions",
+        "Create staff qualification management workflow",
+        "Implement service assignment validation and warning system",
+        "Add staff skill analytics and performance tracking",
+        "Create service permission management API and interfaces",
+        "Build qualification tracking and certification system"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/016_create_staff_service_permissions_schema.sql",
+        "backend/packages/database/src/models/staff-service-permission.model.ts",
+        "backend/packages/database/src/models/staff-qualification.model.ts",
+        "backend/apps/api/src/services/staff-permission.service.ts",
+        "backend/apps/api/src/services/qualification.service.ts",
+        "backend/apps/api/src/services/scheduling-access.service.ts",
+        "backend/apps/api/src/controllers/staff-permission.controller.ts",
+        "backend/apps/api/src/routes/staff-permission.routes.ts",
+        "backend/apps/api/src/services/service-assignment-validator.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "staff_service_permissions",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "staff_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "service_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "permission_level",
+                "type": "ENUM('unassigned', 'trainee', 'junior', 'senior', 'master')",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "assigned_by",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "assigned_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              },
+              {
+                "name": "expires_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "notes",
+                "type": "TEXT"
+              }
+            ]
+          },
+          {
+            "name": "staff_qualifications",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "staff_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "qualification_type",
+                "type": "VARCHAR(100)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "qualification_name",
+                "type": "VARCHAR(255)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "issuing_organization",
+                "type": "VARCHAR(255)"
+              },
+              {
+                "name": "certificate_number",
+                "type": "VARCHAR(100)"
+              },
+              {
+                "name": "issued_date",
+                "type": "DATE"
+              },
+              {
+                "name": "expiry_date",
+                "type": "DATE"
+              },
+              {
+                "name": "status",
+                "type": "ENUM('active', 'expired', 'suspended', 'pending_renewal')",
+                "constraints": "DEFAULT 'active'"
+              },
+              {
+                "name": "document_url",
+                "type": "VARCHAR(500)"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          }
+        ],
+        "indexes": [
+          {
+            "table": "staff_service_permissions",
+            "columns": ["staff_id", "service_id", "permission_level"],
+            "unique": true,
+            "reason": "Unique staff service permission assignment"
+          },
+          {
+            "table": "staff_qualifications",
+            "columns": ["staff_id", "status", "expiry_date"],
+            "unique": false,
+            "reason": "Efficient qualification tracking and expiration monitoring"
+          }
+        ]
+      },
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/staff/{staffId}/service-permissions",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["service_id", "permission_level"],
+            "properties": {
+              "service_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Service ID to assign permission for"
+              },
+              "permission_level": {
+                "type": "string",
+                "enum": ["trainee", "junior", "senior", "master"],
+                "description": "Permission level for the service"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Permission expiration date"
+              },
+              "notes": {
+                "type": "string",
+                "description": "Additional notes about the permission assignment"
+              }
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/staff/{staffId}/qualifications",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["qualification_type", "qualification_name"],
+            "properties": {
+              "qualification_type": {
+                "type": "string",
+                "description": "Type of qualification (e.g., certification, license)"
+              },
+              "qualification_name": {
+                "type": "string",
+                "description": "Name of the qualification"
+              },
+              "issuing_organization": {
+                "type": "string",
+                "description": "Organization that issued the qualification"
+              },
+              "certificate_number": {
+                "type": "string",
+                "description": "Certificate or license number"
+              },
+              "issued_date": {
+                "type": "string",
+                "format": "date",
+                "description": "Date when qualification was issued"
+              },
+              "expiry_date": {
+                "type": "string",
+                "format": "date",
+                "description": "Expiration date of qualification"
+              }
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-032"],
+      "estimated_hours": 10,
+      "technical_notes": {
+        "patterns": "Permission pattern, Qualification tracking pattern, Validation pattern",
+        "considerations": [
+          "Design flexible permission level system for various service requirements",
+          "Implement qualification expiration monitoring and renewal workflows",
+          "Add comprehensive service assignment validation with warning system",
+          "Consider staff performance tracking and skill analytics"
+        ],
+        "security_notes": "Validate all service assignments, monitor qualification expirations",
+        "performance_notes": "Optimize permission checking for scheduling operations",
+        "architectural_alignment": "Follows permission validation and qualification tracking patterns"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test staff service permission assignment and validation",
+          "Test qualification tracking and expiration monitoring",
+          "Test scheduling access control based on permissions",
+          "Test service assignment validation and warnings"
+        ],
+        "integration_tests": [
+          "Test complete staff service permission workflow",
+          "Test qualification management and tracking",
+          "Test scheduling system with permission validation",
+          "Test staff performance analytics and reporting"
+        ]
+      },
+      "definition_of_done": [
+        "Staff service permission system working accurately",
+        "Qualification tracking with expiration monitoring functional",
+        "Scheduling access control enforcing service permissions",
+        "Service assignment validation preventing unqualified assignments",
+        "Staff analytics providing performance insights",
+        "Qualification management workflow supporting certifications"
+      ],
+      "notes": "Essential for service quality and staff management"
+    },
+    {
+      "task_id": "TASK-034",
+      "story_id": "US-025",
+      "epic_id": "EP-004",
+      "title": "Create Customer Self-Service Portal API",
+      "description": "Implement comprehensive customer self-service portal API with appointment management, profile access, booking functionality, payment history, and mobile-responsive design",
+      "branch_name": "feature/customer-self-service-portal",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Customer portal API with authentication and session management implemented",
+        "Appointment management (view, cancel, reschedule) system created",
+        "Customer profile and preference management built",
+        "Payment history and method management system developed",
+        "Customer communication preferences implemented",
+        "Mobile-responsive design patterns for API integration"
+      ],
+      "implementation_steps": [
+        "Create customer portal authentication with customer-specific roles",
+        "Implement appointment management API for customers",
+        "Build customer profile and preference management system",
+        "Create payment history and method management functionality",
+        "Implement customer communication preference management",
+        "Add mobile-responsive API design patterns",
+        "Create customer onboarding and help workflows",
+        "Build customer support and feedback systems"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/apps/api/src/controllers/customer-portal.controller.ts",
+        "backend/apps/api/src/services/customer-portal.service.ts",
+        "backend/apps/api/src/services/customer-appointment.service.ts",
+        "backend/apps/api/src/services/customer-profile.service.ts",
+        "backend/apps/api/src/services/customer-payment.service.ts",
+        "backend/apps/api/src/middleware/customer-auth.middleware.ts",
+        "backend/apps/api/src/routes/customer-portal.routes.ts",
+        "backend/apps/api/src/dto/customer-portal.dto.ts"
+      ],
+      "database_changes": {},
+      "api_contracts": [
+        {
+          "endpoint": "GET /api/customer/appointments",
+          "method": "GET",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["scheduled", "completed", "cancelled"],
+                "description": "Filter by appointment status"
+              },
+              "start_date": {
+                "type": "string",
+                "format": "date",
+                "description": "Start date for appointment history"
+              },
+              "end_date": {
+                "type": "string",
+                "format": "date",
+                "description": "End date for appointment history"
+              },
+              "page": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1,
+                "description": "Page number"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50,
+                "default": 10,
+                "description": "Results per page"
+              }
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/customer/appointments",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["service_id", "start_time"],
+            "properties": {
+              "service_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Service ID to book"
+              },
+              "staff_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Preferred staff member (optional)"
+              },
+              "start_time": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Preferred appointment start time"
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 500,
+                "description": "Additional notes for the appointment"
+              }
+            }
+          }
+        },
+        {
+          "endpoint": "PUT /api/customer/appointments/{appointmentId}",
+          "method": "PUT",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": ["cancel", "reschedule"],
+                "description": "Action to perform on appointment"
+              },
+              "new_start_time": {
+                "type": "string",
+                "format": "date-time",
+                "description": "New start time for rescheduling"
+              },
+              "cancellation_reason": {
+                "type": "string",
+                "description": "Reason for cancellation"
+              }
+            }
+          }
+        },
+        {
+          "endpoint": "GET /api/customer/payment-methods",
+          "method": "GET",
+          "description": "List customer's saved payment methods"
+        },
+        {
+          "endpoint": "GET /api/customer/payment-history",
+          "method": "GET",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "start_date": {
+                "type": "string",
+                "format": "date",
+                "description": "Start date for payment history"
+              },
+              "end_date": {
+                "type": "string",
+                "format": "date",
+                "description": "End date for payment history"
+              },
+              "page": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 50,
+                "default": 20
+              }
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-031"],
+      "estimated_hours": 11,
+      "technical_notes": {
+        "patterns": "Self-service pattern, Customer portal pattern, Mobile-responsive pattern",
+        "considerations": [
+          "Implement customer-specific authentication and authorization",
+          "Design intuitive API structure for customer self-service operations",
+          "Add comprehensive data validation and error handling for customer interactions",
+          "Consider mobile app integration and responsive design patterns"
+        ],
+        "security_notes": "Secure customer authentication, enforce data isolation and privacy",
+        "performance_notes": "Optimize API responses for mobile networks, implement caching",
+        "architectural_alignment": "Follows customer portal and self-service patterns"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test customer authentication and session management",
+          "Test appointment management operations",
+          "Test profile and preference management",
+          "Test payment history and method management"
+        ],
+        "integration_tests": [
+          "Test complete customer self-service workflow",
+          "Test mobile-responsive API integration",
+          "Test customer data privacy and isolation",
+          "Test error handling and user experience"
+        ]
+      },
+      "definition_of_done": [
+        "Customer portal API with full functionality operational",
+        "Appointment management providing complete control to customers",
+        "Profile and preference management working smoothly",
+        "Payment history and method management secure and accessible",
+        "Mobile-responsive design patterns implemented",
+        "Customer data privacy and isolation enforced"
+      ],
+      "notes": "Essential for customer satisfaction and self-service capabilities"
+    },
+    {
+      "task_id": "TASK-035",
+      "story_id": "US-026",
+      "epic_id": "EP-004",
+      "title": "Implement User Activity Tracking and Audit System",
+      "description": "Create comprehensive user activity tracking system with audit logs, search functionality, data retention policies, and compliance reporting for security and business intelligence",
+      "branch_name": "feature/user-activity-tracking-audit",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Comprehensive activity tracking system implemented",
+        "Audit log storage and retrieval system created",
+        "Log filtering and search functionality built",
+        "Audit report generation and export tools developed",
+        "Log retention and archiving policies implemented",
+        "Security incident detection and alerting system created"
+      ],
+      "implementation_steps": [
+        "Create comprehensive activity tracking database schema",
+        "Implement real-time activity capture and logging system",
+        "Build audit log storage with efficient retrieval mechanisms",
+        "Create log filtering and search functionality with advanced queries",
+        "Implement audit report generation and export tools",
+        "Add log retention policies and archival procedures",
+        "Create security incident detection and alerting system",
+        "Build activity analytics and business intelligence tools"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/017_create_activity_tracking_schema.sql",
+        "backend/packages/database/src/models/activity-log.model.ts",
+        "backend/apps/api/src/services/activity-tracking.service.ts",
+        "backend/apps/api/src/services/audit-log.service.ts",
+        "backend/apps/api/src/services/activity-search.service.ts",
+        "backend/apps/api/src/services/audit-report.service.ts",
+        "backend/apps/api/src/controllers/activity-audit.controller.ts",
+        "backend/apps/api/src/routes/activity-audit.routes.ts",
+        "backend/apps/api/src/middleware/activity-logging.middleware.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "activity_logs",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "user_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "session_id",
+                "type": "UUID"
+              },
+              {
+                "name": "action",
+                "type": "VARCHAR(100)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "resource_type",
+                "type": "VARCHAR(50)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "resource_id",
+                "type": "UUID"
+              },
+              {
+                "name": "details",
+                "type": "JSONB"
+              },
+              {
+                "name": "ip_address",
+                "type": "INET"
+              },
+              {
+                "name": "user_agent",
+                "type": "TEXT"
+              },
+              {
+                "name": "success",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT true"
+              },
+              {
+                "name": "error_message",
+                "type": "TEXT"
+              },
+              {
+                "name": "duration_ms",
+                "type": "INTEGER"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "security_events",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "event_type",
+                "type": "ENUM('login_failure', 'permission_denied', 'suspicious_activity', 'data_breach_attempt')",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "severity",
+                "type": "ENUM('low', 'medium', 'high', 'critical')",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "user_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "ip_address",
+                "type": "INET",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "description",
+                "type": "TEXT",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "details",
+                "type": "JSONB"
+              },
+              {
+                "name": "resolved",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT false"
+              },
+              {
+                "name": "resolved_by",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "resolved_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          }
+        ],
+        "indexes": [
+          {
+            "table": "activity_logs",
+            "columns": ["tenant_id", "user_id", "created_at"],
+            "unique": false,
+            "reason": "Efficient activity log lookup and filtering"
+          },
+          {
+            "table": "activity_logs",
+            "columns": ["action", "resource_type", "created_at"],
+            "unique": false,
+            "reason": "Fast filtering by action and resource type"
+          },
+          {
+            "table": "security_events",
+            "columns": ["tenant_id", "event_type", "severity", "resolved"],
+            "unique": false,
+            "reason": "Efficient security event monitoring and management"
+          }
+        ]
+      },
+      "api_contracts": [
+        {
+          "endpoint": "GET /api/activity-logs",
+          "method": "GET",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "user_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Filter by specific user"
+              },
+              "action": {
+                "type": "string",
+                "description": "Filter by action type"
+              },
+              "resource_type": {
+                "type": "string",
+                "description": "Filter by resource type"
+              },
+              "start_date": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Start date for log search"
+              },
+              "end_date": {
+                "type": "string",
+                "format": "date-time",
+                "description": "End date for log search"
+              },
+              "ip_address": {
+                "type": "string",
+                "description": "Filter by IP address"
+              },
+              "page": {
+                "type": "integer",
+                "minimum": 1,
+                "default": 1
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 20
+              }
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/audit-reports",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["report_type", "date_range"],
+            "properties": {
+              "report_type": {
+                "type": "string",
+                "enum": ["user_activity", "security_events", "compliance", "access_summary"],
+                "description": "Type of audit report to generate"
+              },
+              "date_range": {
+                "type": "object",
+                "properties": {
+                  "start_date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "end_date": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              },
+              "user_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "description": "Specific users to include in report"
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Specific actions to include in report"
+              },
+              "format": {
+                "type": "string",
+                "enum": ["json", "csv", "pdf"],
+                "default": "json",
+                "description": "Report output format"
+              }
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-030"],
+      "estimated_hours": 9,
+      "technical_notes": {
+        "patterns": "Activity tracking pattern, Audit logging pattern, Security monitoring pattern",
+        "considerations": [
+          "Implement efficient log storage and retrieval for high-volume activity tracking",
+          "Add comprehensive search and filtering capabilities for audit investigations",
+          "Design system to handle various retention policies and compliance requirements",
+          "Consider real-time security monitoring and alerting capabilities"
+        ],
+        "security_notes": "Secure log storage, prevent log tampering, monitor for security events",
+        "performance_notes": "Optimize log queries, implement log rotation and archiving",
+        "architectural_alignment": "Follows audit logging and security monitoring patterns"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test activity logging accuracy and completeness",
+          "Test audit log storage and retrieval functionality",
+          "Test log filtering and search capabilities",
+          "Test security event detection and alerting"
+        ],
+        "integration_tests": [
+          "Test complete activity tracking workflow",
+          "Test audit report generation and export",
+          "Test security event monitoring and response",
+          "Test log retention and archival procedures"
+        ]
+      },
+      "definition_of_done": [
+        "Activity tracking system capturing all user actions",
+        "Audit log storage with efficient retrieval operational",
+        "Log filtering and search providing fast access to data",
+        "Audit reports generating compliance-ready documentation",
+        "Security monitoring detecting and alerting on incidents",
+        "Log retention policies ensuring proper data management"
+      ],
+      "notes": "Critical for security, compliance, and business intelligence"
+    }
+  ],
+  "metadata": {
+    "total_tasks": 7,
+    "total_estimated_hours": 67,
+    "generated_at": "2025-10-27T12:25:00Z",
+    "generated_by": "tech-lead-agent"
+  }
+}

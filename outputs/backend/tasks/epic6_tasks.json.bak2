@@ -1,0 +1,539 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-006",
+  "tasks": [
+    {
+      "task_id": "TASK-039",
+      "story_id": "US-038",
+      "epic_id": "EP-006",
+      "title": "Multi-Tenant Product Catalog Management",
+      "description": "Create comprehensive product catalog system with hierarchical categories, custom attributes, image management, and multi-tenant isolation",
+      "branch_name": "feature/multi-tenant-product-catalog",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given product organization is needed, when creating categories, then hierarchical categories with custom attributes and product-specific fields can be defined",
+        "Given product information varies, when adding products, then detailed information including SKU, pricing, supplier details, and specifications can be included",
+        "Given images are important, when managing catalog, then multiple product images with storage optimization and CDN integration can be uploaded",
+        "Given tenant isolation is required, when managing products, then complete separation with no cross-tenant data access is maintained",
+        "Given relationships exist, when organizing catalog, then product variations, bundles, and related items can be defined"
+      ],
+      "implementation_steps": [
+        "Create efficient database schema with proper indexing for products and categories with tenant isolation",
+        "Implement flexible attribute system for different product types and categories,
+        "Add comprehensive image processing and CDN integration with optimization and security,
+        "Design search and filtering capabilities for product catalog with full-text search,
+        "Implement tenant-aware product catalog with complete data isolation and security,
+        "Create product relationship management system for variations, bundles, and related items,
+        "Add comprehensive audit logging for all catalog changes with tracking and version history,
+        "Build comprehensive testing for catalog operations including edge cases"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/product-catalog.service.ts",
+        "backend/apps/api/src/services/product-attribute.service.ts",
+        "backend/apps/api/src/services/image-processing.service.ts",
+        "backend/apps/api/src/services/product-relationship.service.ts",
+        "backend/apps/api/src/controllers/product-catalog.controller.ts",
+        "backend/apps/api/src/routes/product-catalog.routes.ts",
+        "backend/apps/api/src/validators/product-catalog.validator.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/products",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["name", "category_id", "price"],
+            "properties": {
+              "name": {"type": "string"},
+              "category_id": {"type": "string"},
+              "price": {"type": "number"},
+              "sku": {"type": "string"},
+              "description": {"type": "string"},
+              "attributes": {"type": "object"},
+              "images": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create product_categories table with hierarchical structure and tenant isolation"
+        },
+        {
+          "type": "create_table",
+          "description": "Create products table with comprehensive product information and custom attributes"
+        },
+        {
+          "type": "create_table",
+          "description": "Create product_images table with CDN integration and optimization"
+        },
+        {
+          "type": "create_table",
+          "description": "Create product_relationships table for variations, bundles, and related items"
+        }
+      ],
+      "dependencies": ["TASK-001"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Use tenant_id for complete data isolation across all catalog tables,
+        "Implement comprehensive indexing for efficient product search and filtering,
+        "Create flexible attribute system supporting different product types,
+        "Add CDN integration for optimized image delivery and security"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "PostgreSQL", "AWS S3"],
+        "libraries_needed": ["multer", "sharp", "pg", "redis"],
+        "environment_variables": ["DATABASE_URL", "AWS_S3_BUCKET", "CDN_URL", "REDIS_URL"],
+        "external_services": ["AWS S3", "Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-040",
+      "story_id": "US-039",
+      "epic_id": "EP-006",
+      "title": "Real-time Stock Tracking and Movement History",
+      "description": "Implement real-time inventory tracking system with movement history, multi-location support, audit trails, and low stock alerts",
+      "branch_name": "feature/real-time-stock-tracking-movement-history",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given stock changes occur, when movements happen, then real-time stock levels are updated with complete transaction history",
+        "Given accuracy is critical, when tracking movements, then every inventory change is logged with timestamps, reasons, and user attribution",
+        "Given monitoring is needed, when viewing inventory, then current stock levels, reorder points, and movement history are displayed in real-time",
+        "Given multiple locations exist, when tracking inventory, then stock levels are maintained separately for each salon location",
+        "Given audits are required, when conducting counts, then discrepancy tracking and adjustment workflows are supported"
+      ],
+      "implementation_steps": [
+        "Implement efficient inventory transaction processing with database transactions and consistency checks,
+        "Create real-time stock level synchronization across all connected systems and locations,
+        "Add comprehensive audit logging for all inventory movements with detailed tracking,
+        "Design scalable database schema for high-volume inventory tracking with proper indexing,
+        "Implement caching strategies for real-time stock level queries with performance optimization,
+        "Create background job processing for inventory calculations, reports, and analysis,
+        "Build inventory audit system with discrepancy tracking and adjustment workflows,
+        "Add comprehensive testing for inventory operations including edge cases"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/inventory-tracking.service.ts",
+        "backend/apps/api/src/services/inventory-transaction.service.ts",
+        "backend/apps/api/src/services/stock-level.service.ts",
+        "backend/apps/api/src/services/inventory-audit.service.ts",
+        "backend/apps/api/src/controllers/inventory.controller.ts",
+        "backend/apps/api/src/routes/inventory.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/inventory/adjustments",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["product_id", "location_id", "adjustment_type", "quantity"],
+            "properties": {
+              "product_id": {"type": "string"},
+              "location_id": {"type": "string"},
+              "adjustment_type": {"type": "string", "enum": ["sale", "purchase", "adjustment", "waste"]},
+              "quantity": {"type": "number"},
+              "reason": {"type": "string"},
+              "reference_id": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create inventory_levels table with real-time stock tracking and multi-location support"
+        },
+        {
+          "type": "create_table",
+          "description": "Create inventory_transactions table with complete movement history and audit trail"
+        },
+        {
+          "type": "create_table",
+          "description": "Create inventory_locations table for multi-location stock management"
+        }
+      ],
+      "dependencies": ["TASK-039"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Use database transactions for atomic inventory operations and consistency,
+        "Implement real-time synchronization with caching for performance,
+        "Create comprehensive audit logging for compliance and analysis,
+        "Design efficient schema for high-volume transaction processing"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "PostgreSQL", "Redis"],
+        "libraries_needed": ["pg", "redis", "uuid"],
+        "environment_variables": ["DATABASE_URL", "REDIS_URL"],
+        "external_services": ["Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-041",
+      "story_id": "US-040",
+      "epic_id": "EP-006",
+      "title": "Supplier Management and Purchase Order Processing",
+      "description": "Create comprehensive supplier management system with purchase order creation, tracking, performance analytics, and invoice reconciliation",
+      "branch_name": "feature/supplier-management-purchase-order-processing",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given supplier information varies, when managing suppliers, then comprehensive profiles with contact information, payment terms, and performance metrics can be maintained",
+        "Given orders are needed, when creating purchase orders, then detailed product lists, quantities, and delivery schedules can be generated",
+        "Given tracking is important, when purchase orders are sent, then order status, delivery dates, and supplier confirmations are tracked",
+        "Given performance matters, when evaluating suppliers, then delivery times, product quality, and pricing trends are tracked and analyzed",
+        "Given reconciliation is required, when receiving deliveries, then purchase orders can be matched to supplier invoices for payment processing"
+      ],
+      "implementation_steps": [
+        "Implement comprehensive supplier relationship management system with performance tracking and analytics,
+        "Create efficient purchase order workflow with approval processes and status tracking,
+        "Add comprehensive analytics for supplier performance metrics with trend analysis and reporting,
+        "Design efficient database schema for supplier data and purchase order management with relationships,
+        "Implement automated purchase order suggestions based on inventory levels, usage patterns, and forecasting,
+        "Create purchase order to invoice matching and reconciliation system with discrepancy detection,
+        "Add comprehensive logging for procurement processes and supplier interactions,
+        "Build comprehensive testing for supplier management and procurement workflows"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/supplier-management.service.ts",
+        "backend/apps/api/src/services/purchase-order.service.ts",
+        "backend/apps/api/src/services/supplier-performance.service.ts",
+        "backend/apps/api/src/services/po-reconciliation.service.ts",
+        "backend/apps/api/src/controllers/supplier.controller.ts",
+        "backend/apps/api/src/routes/supplier.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/suppliers",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["name", "contact_info"],
+            "properties": {
+              "name": {"type": "string"},
+              "contact_info": {"type": "object"},
+              "payment_terms": {"type": "string"},
+              "tax_id": {"type": "string"},
+              "notes": {"type": "string"}
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/purchase-orders",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["supplier_id", "items"],
+            "properties": {
+              "supplier_id": {"type": "string"},
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "product_id": {"type": "string"},
+                    "quantity": {"type": "number"},
+                    "unit_price": {"type": "number"}
+                  }
+                }
+              },
+              "delivery_date": {"type": "string", "format": "date"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create suppliers table with comprehensive supplier profiles and contact information"
+        },
+        {
+          "type": "create_table",
+          "description": "Create purchase_orders table with order tracking and status management"
+        },
+        {
+          "type": "create_table",
+          "description": "Create purchase_order_items table with detailed product and pricing information"
+        }
+      ],
+      "dependencies": ["TASK-039"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Create flexible supplier management with performance analytics and trend tracking,
+        "Implement efficient purchase order workflow with approval processes and automation,
+        "Add comprehensive reconciliation system for invoice matching and discrepancy detection,
+        "Design scalable architecture for handling supplier data and order volume"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "PostgreSQL"],
+        "libraries_needed": ["pg", "moment", "uuid"],
+        "environment_variables": ["DATABASE_URL"],
+        "external_services": []
+      }
+    },
+    {
+      "task_id": "TASK-042",
+      "story_id": "US-041",
+      "epic_id": "EP-006",
+      "title": "Automated Low Stock Alerts and Reordering",
+      "description": "Implement intelligent low stock alert system with reorder suggestions, seasonal forecasting, budget analysis, and automated purchase order generation",
+      "branch_name": "feature/automated-low-stock-alerts-reordering",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given stock drops, when products reach reorder points, then automated alerts with reorder suggestions are sent to appropriate staff",
+        "Given usage patterns vary, when analyzing consumption, then system suggests optimal reorder quantities based on historical usage and lead times",
+        "Given multiple suppliers exist, when reordering products, then preferred suppliers based on pricing, delivery times, and performance are suggested",
+        "Given seasonal fluctuations occur, when analyzing trends, then reorder suggestions are adjusted based on seasonal usage patterns and forecasts",
+        "Given budget constraints exist, when planning purchases, then cost analysis and budget impact for suggested orders are provided"
+      ],
+      "implementation_steps": [
+        "Implement real-time stock level monitoring with threshold checking and alert generation,
+        "Create machine learning models for demand forecasting and optimization with seasonal pattern analysis,
+        "Add comprehensive analytics for usage pattern analysis and trend identification,
+        "Design efficient alerting system with multiple notification channels and escalation policies,
+        "Implement intelligent supplier selection algorithms with cost and delivery optimization,
+        "Add background job processing for automated analysis, alerts, and suggestions,
+        "Create budget-aware purchasing recommendations with cost analysis and impact assessment,
+        "Build comprehensive testing for alert logic, forecasting accuracy, and automation"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/low-stock-alert.service.ts",
+        "backend/apps/api/src/services/demand-forecasting.service.ts",
+        "backend/apps/api/src/services/reorder-suggestion.service.ts",
+        "backend/apps/api/src/services/supplier-selection.service.ts",
+        "backend/apps/api/src/controllers/inventory-alert.controller.ts",
+        "backend/apps/api/src/routes/inventory-alert.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/inventory/reorder-points",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["product_id", "reorder_point", "max_stock"],
+            "properties": {
+              "product_id": {"type": "string"},
+              "reorder_point": {"type": "number"},
+              "max_stock": {"type": "number"},
+              "lead_time_days": {"type": "number"},
+              "safety_stock": {"type": "number"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create reorder_points table with configurable thresholds and parameters"
+        },
+        {
+          "type": "create_table",
+          "description": "Create usage_forecasts table with seasonal pattern analysis and predictions"
+        }
+      ],
+      "dependencies": ["TASK-040", "TASK-041"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Implement machine learning models for demand forecasting and seasonal pattern analysis,
+        "Create efficient real-time monitoring with scalable alerting infrastructure,
+        "Add comprehensive analytics for usage patterns and trend analysis,
+        "Design intelligent supplier selection algorithms with multi-criteria optimization"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "ML Libraries", "Redis"],
+        "libraries_needed": ["tensorflow", "ml-regression", "redis", "bull"],
+        "environment_variables": ["REDIS_URL", "ML_MODEL_PATH"],
+        "external_services": ["Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-043",
+      "story_id": "US-042",
+      "epic_id": "EP-006",
+      "title": "Service-Based Product Usage Tracking",
+      "description": "Implement automatic inventory deduction system with service-product relationships, cost calculation, waste tracking, and profitability analysis",
+      "branch_name": "feature/service-based-product-usage-tracking",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given services consume products, when completed, then system automatically deducts used products based on predefined usage formulas",
+        "Given variations exist, when tracking usage, then different service variations can have different consumption rates and requirements",
+        "Given cost calculation is needed, when analyzing services, then accurate material costs are calculated for each service based on actual usage",
+        "Given waste tracking is important, when products are used, then waste and spoilage are tracked separately from normal consumption",
+        "Given optimization is desired, when analyzing profitability, then service profit margins are calculated with accurate cost of goods sold"
+      ],
+      "implementation_steps": [
+        "Implement flexible service-product relationship configuration system with usage formulas and calculations,
+        "Create efficient inventory deduction processing with transaction safety and real-time updates,
+        "Add comprehensive cost calculation and profitability analytics with service margin analysis,
+        "Build waste and spoilage tracking system with separate reporting and analysis capabilities,
+        "Implement real-time cost calculation integration with appointment completion and service delivery,
+        "Create comprehensive reporting for service cost, profitability, and material usage analysis,
+        "Add service optimization recommendations based on cost analysis and usage patterns,
+        "Build comprehensive testing for usage tracking, cost calculation, and analytics"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/service-product-usage.service.ts",
+        "backend/apps/api/src/services/inventory-deduction.service.ts",
+        "backend/apps/api/src/services/service-cost-calculation.service.ts",
+        "backend/apps/api/src/services/waste-tracking.service.ts",
+        "backend/apps/api/src/controllers/service-usage.controller.ts",
+        "backend/apps/api/src/routes/service-usage.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/service-product-mappings",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["service_id", "product_usages"],
+            "properties": {
+              "service_id": {"type": "string"},
+              "product_usages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "product_id": {"type": "string"},
+                    "usage_quantity": {"type": "number"},
+                    "usage_unit": {"type": "string"},
+                    "waste_percentage": {"type": "number"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create service_product_mappings table with flexible usage formulas and relationships"
+        },
+        {
+          "type": "create_table",
+          "description": "Create service_usage_transactions table with cost tracking and material consumption"
+        }
+      ],
+      "dependencies": ["TASK-040", "TASK-017"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Implement flexible service-product relationship configuration with usage formulas,
+        "Create efficient inventory deduction processing with transaction safety and consistency,
+        "Add comprehensive cost calculation and profitability analytics with margin analysis,
+        "Design real-time integration with appointment completion for accurate tracking"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "PostgreSQL"],
+        "libraries_needed": ["pg", "moment", "uuid"],
+        "environment_variables": ["DATABASE_URL"],
+        "external_services": []
+      }
+    },
+    {
+      "task_id": "TASK-044",
+      "story_id": "US-043",
+      "epic_id": "EP-006",
+      "title": "Barcode Scanning and Product Identification",
+      "description": "Implement barcode scanning system with mobile device support, batch processing, QR code generation, and inventory transaction automation",
+      "branch_name": "feature/barcode-scanning-product-identification",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given products have barcodes, when scanning, then system automatically identifies products and initiates inventory transactions",
+        "Given adjustments are needed, when scanning products, then stock levels can be quickly updated with reduced manual entry",
+        "Given verification is important, when scanning during services, then product authenticity and usage tracking are automated",
+        "Given mobile access is needed, when using devices, then barcode scanning functionality is available through mobile apps or web interfaces",
+        "Given error reduction is desired, when processing transactions, then barcode scanning reduces manual entry errors and improves accuracy"
+      ],
+      "implementation_steps": [
+        "Integrate barcode scanning libraries for web and mobile platforms with camera access and processing,
+        "Implement efficient barcode database with product lookup capabilities and quick identification,
+        "Create optimized mobile interface for barcode scanning workflows with responsive design,
+        "Add batch processing capabilities for multiple product scanning operations with efficiency optimization,
+        "Implement barcode generation and printing for custom product labeling with QR code support,
+        "Add comprehensive error handling for unreadable or missing barcodes with fallback options,
+        "Create inventory transaction automation with barcode scanning integration,
+        "Build comprehensive testing for barcode accuracy, error handling, and mobile compatibility"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/barcode-scanning.service.ts",
+        "backend/apps/api/src/services/barcode-database.service.ts",
+        "backend/apps/api/src/services/barcode-generation.service.ts",
+        "backend/apps/api/src/services/batch-scanning.service.ts",
+        "backend/apps/api/src/controllers/barcode.controller.ts",
+        "backend/apps/api/src/routes/barcode.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/barcode/scan",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["barcode"],
+            "properties": {
+              "barcode": {"type": "string"},
+              "action": {"type": "string", "enum": ["lookup", "adjust", "count"]},
+              "quantity": {"type": "number"},
+              "location_id": {"type": "string"}
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/barcode/generate",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["product_id", "type"],
+            "properties": {
+              "product_id": {"type": "string"},
+              "type": {"type": "string", "enum": ["code128", "ean13", "qr"]},
+              "quantity": {"type": "number"},
+              "include_info": {"type": "boolean"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create barcodes table with product barcode relationships and generation history"
+        }
+      ],
+      "dependencies": ["TASK-039", "TASK-040"],
+      "estimated_hours": 6,
+      "architectural_notes": [
+        "Integrate efficient barcode scanning libraries with mobile device camera support,
+        "Create comprehensive barcode database with quick lookup and identification capabilities,
+        "Design mobile-optimized interface with responsive design and touch-friendly controls,
+        "Add batch processing for efficient multiple product scanning operations"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Barcode Libraries"],
+        "libraries_needed": ["quagga", "qrcode-generator", "pdfkit"],
+        "environment_variables": [],
+        "external_services": []
+      }
+    }
+  ],
+  "metadata": {
+    "total_tasks": 6,
+    "generated_at": "2025-10-27T12:00:00Z",
+    "generated_by": "tech-lead-agent"
+  }
+}

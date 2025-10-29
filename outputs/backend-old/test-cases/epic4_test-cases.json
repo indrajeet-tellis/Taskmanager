@@ -1,0 +1,593 @@
+{
+  "project_id": "550e8400-e29b-41d4-a716-446655440005",
+  "epic_id": "EP-004",
+  "test_cases": [
+    {
+      "test_case_id": "TC-068",
+      "task_id": "TASK-029",
+      "story_id": "US-021",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test user model creation and validation with multi-tenant support",
+      "test_steps": [
+        "Create user model with valid data (email, password, user_type, profile info)",
+        "Test user type validation and role assignment constraints",
+        "Test email uniqueness validation within tenant scope",
+        "Test password hashing and validation functionality",
+        "Test user status transitions and validation",
+        "Test tenant isolation in user data access patterns"
+      ],
+      "expected_result": "User model handles multi-tenant data correctly with proper validation and security",
+      "test_data": {
+        "valid_user": {
+          "email": "test@salon.com",
+          "password": "SecurePass123!",
+          "user_type": "staff",
+          "first_name": "John",
+          "last_name": "Doe",
+          "tenant_id": "550e8400-e29b-41d4-a716-446655440001"
+        },
+        "invalid_user": {
+          "email": "invalid-email",
+          "password": "123",
+          "user_type": "invalid_type"
+        }
+      },
+      "mocking_requirements": ["Database connection", "Password hashing service"],
+      "edge_cases": [
+        "Duplicate email within same tenant",
+        "Invalid user type values",
+        "Password complexity validation",
+        "Tenant isolation validation"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-069",
+      "task_id": "TASK-029",
+      "story_id": "US-021",
+      "epic_id": "EP-004",
+      "test_type": "integration",
+      "description": "Test user management database schema migration and audit functionality",
+      "test_steps": [
+        "Execute migration 014_create_users_schema.sql",
+        "Verify all user tables created with correct structure",
+        "Test foreign key relationships between users, profiles, and audit logs",
+        "Validate email uniqueness constraints within tenant scope",
+        "Test audit trail logging functionality for user changes",
+        "Check database indexes for user lookup optimization"
+      ],
+      "expected_result": "User database schema created successfully with comprehensive audit functionality",
+      "test_data": {
+        "migration_file": "014_create_users_schema.sql",
+        "expected_tables": ["users", "user_profiles", "user_audit_logs"],
+        "audit_actions": ["create", "update", "delete", "login", "password_change"]
+      },
+      "mocking_requirements": [],
+      "edge_cases": [
+        "Migration on existing user data",
+        "Foreign key constraint violations",
+        "Audit log performance under load",
+        "Large user dataset handling"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-070",
+      "task_id": "TASK-030",
+      "story_id": "US-021",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test user management API with role assignment and validation",
+      "test_steps": [
+        "Test user creation with role assignment validation",
+        "Test role modification workflow with permission checking",
+        "Test user status management and account controls",
+        "Test bulk user operations for administrative tasks",
+        "Test user search and filtering with role-based access",
+        "Test user invitation and onboarding workflows"
+      ],
+      "expected_result": "User management API handles all operations with proper validation and security",
+      "test_data": {
+        "user_creation": {
+          "email": "newuser@salon.com",
+          "password": "SecurePass123!",
+          "user_type": "staff",
+          "role_ids": ["role-123", "role-456"]
+        },
+        "role_modification": {
+          "user_id": "user-789",
+          "role_ids": ["role-123", "role-456", "role-789"]
+        }
+      },
+      "mocking_requirements": ["User service", "Role service", "Permission middleware", "Notification service"],
+      "edge_cases": [
+        "Role assignment conflicts",
+        "Invalid user type combinations",
+        "Bulk operation failures",
+        "Permission validation edge cases"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-071",
+      "task_id": "TASK-030",
+      "story_id": "US-021",
+      "epic_id": "EP-004",
+      "test_type": "integration",
+      "description": "Test complete user management workflow with permission enforcement",
+      "test_steps": [
+        "Create user via API with role assignment",
+        "Test role modification with proper permission validation",
+        "Test user search and filtering with role-based access control",
+        "Test bulk user operations with security validation",
+        "Test user invitation workflow with email delivery",
+        "Test audit trail logging for all user management operations"
+      ],
+      "expected_result": "Complete user management workflow works seamlessly with proper security controls",
+      "test_data": {
+        "workflow_scenarios": [
+          {"action": "create_user", "expected_audit": true},
+          {"action": "modify_roles", "expected_permissions_check": true},
+          {"action": "bulk_operations", "expected_validation": true}
+        ]
+      },
+      "mocking_requirements": ["User API", "Permission service", "Audit service", "Email service"],
+      "edge_cases": [
+        "Concurrent user modifications",
+        "Permission escalation attempts",
+        "Bulk operation partial failures",
+        "Audit trail integrity validation"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-072",
+      "task_id": "TASK-031",
+      "story_id": "US-022",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test user profile management with photo uploads and preference handling",
+      "test_steps": [
+        "Test profile data validation and update functionality",
+        "Test profile photo upload with file validation and processing",
+        "Test user preference management with flexible data structures",
+        "Test security settings and password change workflows",
+        "Test notification preference management and validation",
+        "Test profile change audit logging and security"
+      ],
+      "expected_result": "Profile management system handles all user data securely with proper validation",
+      "test_data": {
+        "profile_update": {
+          "first_name": "John",
+          "last_name": "Doe",
+          "phone": "+1234567890",
+          "bio": "Experienced hair stylist with 10+ years experience"
+        },
+        "preferences": {
+          "language": "en",
+          "timezone": "America/New_York",
+          "theme": "dark",
+          "notifications": {"email": true, "sms": false}
+        }
+      },
+      "mocking_requirements": ["Profile service", "File upload service", "Validation service", "Security service"],
+      "edge_cases": [
+        "Invalid file uploads",
+        "Profile data conflicts",
+        "Password security validation",
+        "Preference validation errors"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-073",
+      "task_id": "TASK-031",
+      "story_id": "US-022",
+      "epic_id": "EP-004",
+      "test_type": "integration",
+      "description": "Test complete profile management workflow with S3 integration and security",
+      "test_steps": [
+        "Update user profile with various data types and validation",
+        "Upload profile photo with S3 integration and processing",
+        "Manage user preferences with persistence and retrieval",
+        "Test security settings with proper password change workflow",
+        "Test notification preferences across different communication channels",
+        "Verify profile changes are logged in audit trail"
+      ],
+      "expected_result": "Complete profile management workflow works seamlessly with secure file handling",
+      "test_data": {
+        "photo_upload": {
+          "file_type": "image/jpeg",
+          "max_size": "5MB",
+          "expected_processing": "resize_and_compress"
+        }
+      },
+      "mocking_requirements": ["Profile API", "S3 service", "Image processing service", "Audit service"],
+      "edge_cases": [
+        "S3 upload failures",
+        "Image processing errors",
+        "Profile update conflicts",
+        "Security validation failures"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-074",
+      "task_id": "TASK-032",
+      "story_id": "US-023",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test granular permission system with custom role creation and caching",
+      "test_steps": [
+        "Test permission group creation and hierarchy management",
+        "Test custom role creation with base role inheritance",
+        "Test permission assignment and validation logic",
+        "Test permission caching with invalidation strategies",
+        "Test permission inheritance and override mechanisms",
+        "Test permission validation in access control scenarios"
+      ],
+      "expected_result": "Granular permission system provides flexible access control with high performance",
+      "test_data": {
+        "permission_groups": [
+          {"name": "Appointments", "parent": null, "permissions": ["create", "read", "update"]},
+          {"name": "Billing", "parent": null, "permissions": ["read", "create"]},
+          {"name": "Reports", "parent": "Billing", "permissions": ["read"]}
+        ],
+        "custom_role": {
+          "name": "Senior Stylist",
+          "base_role": "staff",
+          "additional_permissions": ["appointments:create", "billing:read"]
+        }
+      },
+      "mocking_requirements": ["Permission service", "Cache service", "Role service", "Validation service"],
+      "edge_cases": [
+        "Circular permission dependencies",
+        "Permission conflicts and overrides",
+        "Cache invalidation timing",
+        "Permission inheritance complexity"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-075",
+      "task_id": "TASK-032",
+      "story_id": "US-023",
+      "epic_id": "EP-004",
+      "test_type": "integration",
+      "description": "Test complete granular permission workflow with performance optimization",
+      "test_steps": [
+        "Create permission groups with hierarchical structure",
+        "Create custom roles with permission inheritance and overrides",
+        "Assign custom roles to users with proper validation",
+        "Test permission checking with Redis caching performance",
+        "Test permission changes and cache invalidation",
+        "Verify permission audit trail completeness"
+      ],
+      "expected_result": "Complete permission system works efficiently with proper caching and audit trails",
+      "test_data": {
+        "performance_targets": {
+          "permission_check_ms": 10,
+          "cache_hit_ratio": 0.95,
+          "role_assignment_ms": 100
+        }
+      },
+      "mocking_requirements": ["Permission API", "Redis cache", "Audit service", "Performance monitoring"],
+      "edge_cases": [
+        "Cache failures and fallbacks",
+        "Concurrent permission modifications",
+        "High-volume permission checks",
+        "Permission validation failures"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-076",
+      "task_id": "TASK-033",
+      "story_id": "US-024",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test staff service permissions with qualification tracking and scheduling access",
+      "test_steps": [
+        "Test staff service permission assignment with different permission levels",
+        "Test qualification tracking with expiration monitoring",
+        "Test scheduling access control based on service permissions",
+        "Test service assignment validation with qualification checks",
+        "Test permission expiration and renewal workflows",
+        "Test staff skill analytics and performance tracking"
+      ],
+      "expected_result": "Staff service permission system ensures qualified staff assignments with proper access control",
+      "test_data": {
+        "permission_levels": ["unassigned", "trainee", "junior", "senior", "master"],
+        "qualifications": [
+          {"type": "certification", "name": "Cosmetology License", "expiry": "2025-12-31"},
+          {"type": "training", "name": "Advanced Coloring", "expiry": null}
+        ],
+        "service_assignments": [
+          {"service": "Hair Coloring", "required_level": "senior", "staff_level": "senior"},
+          {"service": "Basic Cut", "required_level": "junior", "staff_level": "trainee"}
+        ]
+      },
+      "mocking_requirements": ["Staff permission service", "Qualification service", "Scheduling service", "Analytics service"],
+      "edge_cases": [
+        "Expired qualification handling",
+        "Permission level conflicts",
+        "Service assignment without qualification",
+        "Qualification expiration warnings"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-077",
+      "task_id": "TASK-033",
+      "story_id": "US-024",
+      "epic_id": "EP-004",
+      "test_type": "integration",
+      "description": "Test complete staff service permission workflow with qualification management",
+      "test_steps": [
+        "Assign service permissions to staff with different qualification levels",
+        "Track staff qualifications with expiration monitoring and alerts",
+        "Test scheduling access control based on service permissions",
+        "Validate service assignments with qualification requirements,
+        "Test staff performance analytics based on completed services,
+        "Verify qualification expiration notifications and renewal workflows"
+      ],
+      "expected_result": "Complete staff permission system ensures qualified service delivery with proper tracking",
+      "test_data": {
+        "workflow_scenarios": [
+          {"action": "assign_permission", "expected_validation": true},
+          {"action": "schedule_service", "expected_permission_check": true},
+          {"action": "qualification_expiry", "expected_alert": true}
+        ]
+      },
+      "mocking_requirements": ["Staff permission API", "Qualification tracking", "Scheduling system", "Alert service"],
+      "edge_cases": [
+        "Qualification expiration during service",
+        "Permission level changes affecting scheduled appointments",
+        "Service assignment without proper qualifications",
+        "Staff performance data accuracy"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-078",
+      "task_id": "TASK-034",
+      "story_id": "US-025",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test customer self-service portal API with authentication and data access",
+      "test_steps": [
+        "Test customer authentication with customer-specific session management",
+        "Test appointment management operations (view, cancel, reschedule)",
+        "Test customer profile and preference management with validation",
+        "Test payment history and method management with security,
+        "Test communication preference management and respect,
+        "Test mobile-responsive API design patterns"
+      ],
+      "expected_result": "Customer portal API provides secure self-service functionality with proper data isolation",
+      "test_data": {
+        "customer_operations": [
+          {"action": "view_appointments", "expected_data": "customer_only"},
+          {"action": "cancel_appointment", "expected_validation": "ownership_check"},
+          {"action": "update_profile", "expected_scope": "own_profile_only"},
+          {"action": "view_payment_history", "expected_filter": "own_payments_only"}
+        ]
+      },
+      "mocking_requirements": ["Customer portal service", "Authentication middleware", "Data isolation service"],
+      "edge_cases": [
+        "Data access boundary violations",
+        "Session management failures",
+        "Mobile API optimization",
+        "Customer data privacy"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-079",
+      "task_id": "TASK-034",
+      "story_id": "US-025",
+      "epic_id": "EP-004",
+      "test_type": "integration",
+      "description": "Test complete customer self-service workflow with mobile responsiveness"
+      "test_steps": [
+        "Authenticate customer through portal API with secure session",
+        "View and manage appointments with proper authorization checks",
+        "Update customer profile and preferences with validation",
+        "Access payment history and manage payment methods securely",
+        "Test communication preferences across different channels,
+        "Verify mobile-responsive API patterns and optimization"
+      ],
+      "expected_result": "Complete customer self-service portal provides intuitive experience with mobile optimization",
+      "test_data": {
+        "mobile_optimization": {
+          "response_size_kb": 50,
+          "api_response_time_ms": 200,
+          "offline_support": "limited"
+        }
+      },
+      "mocking_requirements": ["Customer portal API", "Mobile optimization middleware", "Session management"],
+      "edge_cases": [
+        "Mobile network connectivity issues",
+        "API response size optimization",
+        "Session timeout handling",
+        "Offline functionality limitations"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-080",
+      "task_id": "TASK-035",
+      "story_id": "US-026",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test user activity tracking and audit logging with security monitoring",
+      "test_steps": [
+        "Test activity logging accuracy and completeness for all user actions",
+        "Test audit log storage with efficient retrieval mechanisms",
+        "Test log filtering and search capabilities with advanced queries",
+        "Test security event detection and alerting system,
+        "Test log retention policies and archival procedures,
+        "Test activity analytics and business intelligence tools"
+      ],
+      "expected_result": "Activity tracking system captures all user actions with comprehensive audit capabilities",
+      "test_data": {
+        "activity_types": [
+          {"action": "login", "expected_logging": true, "security_level": "medium"},
+          {"action": "data_access", "expected_logging": true, "security_level": "low"},
+          {"action": "permission_change", "expected_logging": true, "security_level": "high"},
+          {"action": "failed_login", "expected_logging": true, "security_level": "high"}
+        ],
+        "retention_policies": {
+          "standard_logs": "365_days",
+          "security_events": "2555_days",
+          "audit_reports": "7_years"
+        }
+      },
+      "mocking_requirements": ["Activity tracking service", "Audit log service", "Security monitoring", "Analytics service"],
+      "edge_cases": [
+        "High-volume activity logging",
+        "Log storage capacity limits",
+        "Security event false positives",
+        "Analytics query performance"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-081",
+      "task_id": "TASK-035",
+      "story_id": "US-026",
+      "epic_id": "EP-004",
+      "test_type": "integration",
+      "description": "Test complete activity tracking and audit workflow with compliance reporting"
+      "test_steps": [
+        "Generate comprehensive activity logs from various user operations",
+        "Test audit log search and filtering with complex queries",
+        "Generate compliance reports with multiple export formats,
+        "Test security event monitoring and alerting workflows,
+        "Test log retention policies and archival procedures,
+        "Verify audit trail integrity and completeness"
+      ],
+      "expected_result": "Complete audit system provides compliance-ready reporting with comprehensive monitoring",
+      "test_data": {
+        "compliance_reports": [
+          {"type": "user_activity", "format": "csv", "retention": "7_years"},
+          {"type": "security_events", "format": "pdf", "retention": "10_years"},
+          {"type": "access_summary", "format": "json", "retention": "5_years"}
+        ]
+      },
+      "mocking_requirements": ["Audit API", "Report generation service", "Security monitoring", "Compliance service"],
+      "edge_cases": [
+        "Large report generation performance",
+        "Audit data integrity validation",
+        "Security event escalation,
+        "Regulatory compliance requirements"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-082",
+      "task_id": "TASK-030",
+      "story_id": "US-021",
+      "epic_id": "EP-004",
+      "test_type": "security",
+      "description": "Test user management security controls and data protection",
+      "test_steps": [
+        "Test user authentication security with password policies",
+        "Test role-based access control enforcement and bypass attempts",
+        "Test data isolation between tenants and users",
+        "Test audit trail integrity and tamper resistance",
+        "Test sensitive data protection and encryption",
+        "Test unauthorized access prevention and detection"
+      ],
+      "expected_result": "User management system maintains strong security controls and data protection",
+      "test_data": {
+        "security_tests": [
+          {"test": "password_policy", "expected_enforcement": true},
+          {"test": "rbac_bypass", "expected_prevention": true},
+          {"test": "data_isolation", "expected_enforcement": true},
+          {"test": "audit_integrity", "expected_protection": true}
+        ]
+      },
+      "mocking_requirements": ["Security validators", "Authentication service", "Authorization service", "Audit service"],
+      "edge_cases": [
+        "Privilege escalation attempts",
+        "Cross-tenant data access,
+        "Audit log manipulation attempts",
+        "Authentication bypass scenarios"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-083",
+      "task_id": "TASK-032",
+      "story_id": "US-023",
+      "epic_id": "EP-004",
+      "test_type": "performance",
+      "description": "Test permission system performance under high load with caching optimization"
+      "test_steps": [
+        "Test permission checking performance with 1000 concurrent requests",
+        "Test Redis caching effectiveness and hit ratio optimization",
+        "Test permission validation under high user load scenarios",
+        "Test role assignment performance with bulk operations",
+        "Test audit logging performance under high activity volume",
+        "Verify system maintains performance during peak usage"
+      ],
+      "expected_result": "Permission system maintains high performance under load with effective caching",
+      "test_data": {
+        "performance_targets": {
+          "permission_check_ms": 10,
+          "cache_hit_ratio": 0.95,
+          "role_assignment_ms": 100,
+          "concurrent_users": 1000
+        }
+      },
+      "mocking_requirements": ["Load testing tools", "Performance monitoring", "Redis cache monitoring"],
+      "edge_cases": [
+        "Cache failure scenarios",
+        "Database connection pool exhaustion",
+        "High concurrency race conditions,
+        "Memory usage optimization"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-084",
+      "task_id": "TASK-034",
+      "story_id": "US-025",
+      "epic_id": "EP-004",
+      "test_type": "e2e",
+      "description": "Test complete customer self-service journey from registration to appointment management",
+      "test_steps": [
+        "Register new customer account through customer portal",
+        "Complete profile setup with preferences and notification settings",
+        "Browse available services and staff availability",
+        "Book appointment with preferred staff and time slot",
+        "Manage appointment (view details, reschedule, cancel)",
+        "View payment history and manage payment methods",
+        "Update communication preferences and verify respect"
+      ],
+      "expected_result": "Complete customer self-service journey works seamlessly with intuitive user experience",
+      "test_data": {
+        "customer_journey": {
+          "registration": "mobile_optimized",
+          "profile_completion": "guided_workflow",
+          "appointment_booking": "real_time_availability",
+          "payment_management": "secure_methods"
+        }
+      },
+      "mocking_requirements": ["Browser automation", "Mobile emulation", "Customer portal APIs"],
+      "edge_cases": [
+        "Mobile device compatibility",
+        "Network connectivity issues",
+        "Session timeout handling",
+        "Data privacy and security"
+      ],
+      "priority": "high"
+    }
+  ],
+  "metadata": {
+    "total_test_cases": 17,
+    "generated_at": "2025-10-27T13:15:00Z",
+    "generated_by": "test-strategist-agent"
+  }
+}

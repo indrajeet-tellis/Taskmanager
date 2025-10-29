@@ -1,0 +1,336 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-005",
+  "test_cases": [
+    {
+      "test_case_id": "TC-005-001",
+      "task_id": "TASK-033",
+      "story_id": "US-032",
+      "epic_id": "EP-005",
+      "test_type": "unit",
+      "description": "Test email service integration with SendGrid and template management",
+      "test_steps": [
+        "Test SendGrid API integration with authentication",
+        "Test multi-tenant email template creation and management",
+        "Test dynamic content insertion and personalization",
+        "Test email deliverability monitoring and bounce handling",
+        "Test CAN-SPAM compliance and unsubscribe management",
+        "Test WYSIWYG template editor integration"
+      ],
+      "expected_result": "Email service provides reliable delivery with comprehensive template management",
+      "test_data": {
+        "email_template": {
+          "name": "Appointment Reminder",
+          "subject": "Appointment Reminder - {{customer_name}}",
+          "content": "Dear {{customer_name}}, your appointment is scheduled for {{appointment_time}}",
+          "variables": ["customer_name", "appointment_time", "salon_name"]
+        }
+      },
+      "mocking_requirements": ["SendGrid API", "Template engine", "Database"],
+      "edge_cases": [
+        "SendGrid API service unavailability",
+        "Template rendering with missing variables",
+        "Large email list sending performance",
+        "Email bounce and complaint handling",
+        "Template security vulnerabilities (XSS prevention)"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-005-002",
+      "task_id": "TASK-034",
+      "story_id": "US-033",
+      "epic_id": "EP-005",
+      "test_type": "unit",
+      "description": "Test SMS delivery via Twilio with appointment reminders and two-way communication",
+      "test_steps": [
+        "Test Twilio SMS API integration with authentication",
+        "Test automated appointment reminder scheduling",
+        "Test two-way SMS communication processing with keyword detection",
+        "Test TCPA compliance and opt-out management",
+        "Test SMS delivery tracking and failure handling",
+        "Test SMS template management and personalization"
+      ],
+      "expected_result": "SMS service provides reliable appointment reminders with interactive communication",
+      "test_data": {
+        "sms_template": {
+          "reminder_type": "appointment_reminder",
+          "message": "Reminder: Your appointment at {{salon_name}} is scheduled for {{appointment_time}}. Reply CANCEL to reschedule.",
+          "personalization_vars": ["salon_name", "appointment_time", "customer_name"]
+        }
+      },
+      "mocking_requirements": ["Twilio API", "Webhook processor", "TCPA compliance service"],
+      "edge_cases": [
+        "Twilio API rate limiting and quota management",
+        "SMS delivery failures and retry logic",
+        "Two-way communication keyword conflicts",
+        "TCPA compliance edge cases",
+        "International SMS delivery challenges"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-005-003",
+      "task_id": "TASK-035",
+      "story_id": "US-034",
+      "epic_id": "EP-005",
+      "test_type": "unit",
+      "description": "Test WhatsApp Business API integration with conversational appointment management",
+      "test_steps": [
+        "Test WhatsApp Business Cloud API integration with webhooks",
+        "Test conversational AI logic for appointment management",
+        "Test rich media support with file processing and CDN integration",
+        "Test WhatsApp template compliance and pre-approval system",
+        "Test agent handoff system with conversation context transfer",
+        "Test message encryption and security for sensitive data"
+      ],
+      "expected_result": "WhatsApp integration provides rich conversational appointment management experience",
+      "test_data": {
+        "conversation_scenario": {
+          "customer_message": "book haircut for tomorrow",
+          "ai_response": "I can help you book a haircut. What time works best for you tomorrow?",
+          "appointment_flow": ["date_confirmation", "time_selection", "staff_preference", "confirmation"]
+        }
+      },
+      "mocking_requirements": ["WhatsApp Business API", "AI conversation service", "Media processor"],
+      "edge_cases": [
+        "WhatsApp Business API rate limiting",
+        "Template approval delays and rejections",
+        "Rich media file size and format limitations",
+        "AI conversation context management",
+        "Message encryption key management"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-005-004",
+      "task_id": "TASK-036",
+      "story_id": "US-035",
+      "epic_id": "EP-005",
+      "test_type": "unit",
+      "description": "Test cross-platform push notifications with FCM and APNs integration",
+      "test_steps": [
+        "Test Firebase Cloud Messaging integration for Android",
+        "Test Apple Push Notification Service integration for iOS",
+        "Test device token management with automatic cleanup",
+        "Test customer segmentation and behavioral targeting",
+        "Test granular notification preference management",
+        "Test delivery tracking and open rate analytics"
+      ],
+      "expected_result": "Push notification system provides reliable cross-platform delivery with targeting",
+      "test_data": {
+        "push_notification": {
+          "title": "Appointment Reminder",
+          "body": "Your appointment is in 1 hour",
+          "deep_link": "/appointments/123",
+          "segment": "customers_with_upcoming_appointments",
+          "platforms": ["ios", "android"]
+        }
+      },
+      "mocking_requirements": ["FCM service", "APNs service", "Segmentation engine"],
+      "edge_cases": [
+        "Device token invalidation and cleanup",
+        "APNs certificate management and renewal",
+        "FCM quota management and rate limiting",
+        "Push notification delivery failures",
+        "Cross-platform message format compatibility"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-005-005",
+      "task_id": "TASK-037",
+      "story_id": "US-036",
+      "epic_id": "EP-005",
+      "test_type": "unit",
+      "description": "Test communication preference management system with consent tracking",
+      "test_steps": [
+        "Test channel-specific consent tracking and history",
+        "Test quiet hours configuration with timezone awareness",
+        "Test communication frequency limits and controls",
+        "Test emergency override mechanism for critical messages",
+        "Test GDPR-compliant consent management with audit trails",
+        "Test real-time preference synchronization across services"
+      ],
+      "expected_result": "Preference management system provides granular control with compliance tracking",
+      "test_data": {
+        "customer_preferences": {
+          "email_preferences": {
+            "enabled": true,
+            "marketing": false,
+            "appointments": true,
+            "frequency": "daily"
+          },
+          "sms_preferences": {
+            "enabled": true,
+            "reminders_only": true,
+            "quiet_hours": {
+              "start": "22:00",
+              "end": "08:00",
+              "timezone": "America/New_York"
+            }
+          }
+        }
+      },
+      "mocking_requirements": ["Consent tracking service", "GDPR compliance service"],
+      "edge_cases": [
+        "Preference conflicts between channels",
+        "Timezone transition handling for quiet hours",
+        "Consent withdrawal and data deletion requirements",
+        "Emergency override abuse prevention",
+        "Consent history integrity maintenance"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-005-006",
+      "task_id": "TASK-038",
+      "story_id": "US-037",
+      "epic_id": "EP-005",
+      "test_type": "unit",
+      "description": "Test delivery tracking and analytics dashboard with A/B testing",
+      "test_steps": [
+        "Test comprehensive metrics collection from all communication channels",
+        "Test real-time analytics processing and aggregation",
+        "Test A/B testing framework with statistical significance",
+        "Test customer behavior analytics and segmentation insights",
+        "Test ROI calculation and revenue attribution modeling",
+        "Test automated report generation with customizable dashboards"
+      ],
+      "expected_result": "Analytics dashboard provides comprehensive communication insights and optimization",
+      "test_data": {
+        "analytics_metrics": {
+          "delivery_rates": {
+            "email": 0.95,
+            "sms": 0.98,
+            "push": 0.92
+          },
+          "engagement_metrics": {
+            "open_rates": [0.65, 0.75, 0.55],
+            "click_through_rates": [0.15, 0.25, 0.10]
+          }
+        }
+      },
+      "mocking_requirements": ["Analytics engine", "A/B testing framework", "Data warehouse"],
+      "edge_cases": [
+        "Large-scale analytics processing performance",
+        "A/B test statistical significance calculation",
+        "Cross-channel attribution complexity",
+        "Real-time dashboard update delays",
+        "Historical data accuracy and consistency"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-005-007",
+      "task_id": "TASK-033",
+      "story_id": "US-032",
+      "epic_id": "EP-005",
+      "test_type": "integration",
+      "description": "Test email delivery API endpoints with comprehensive validation",
+      "test_steps": [
+        "POST /api/emails/send with template and personalization",
+        "POST /api/email-templates with WYSIWYG editor content",
+        "Test email delivery tracking and status updates",
+        "Test unsubscribe management and compliance",
+        "Test bulk email sending with rate limiting",
+        "Test tenant-scoped template isolation"
+      ],
+      "expected_result": "Email delivery APIs provide comprehensive email management with tracking",
+      "test_data": {
+        "email_send_request": {
+          "template_id": "appointment-reminder-123",
+          "recipient": {
+            "email": "customer@example.com",
+            "name": "John Doe"
+          },
+          "data": {
+            "customer_name": "John Doe",
+            "appointment_time": "2025-10-27T15:00:00Z"
+          }
+        }
+      },
+      "mocking_requirements": ["Email service", "Template service", "Rate limiter"],
+      "edge_cases": [
+        "Large attachment handling",
+        "Email bounce processing workflows",
+        "Template rendering error handling",
+        "Rate limiting and quota management",
+        "Cross-tenant template access prevention"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-005-008",
+      "task_id": "TASK-034",
+      "story_id": "US-033",
+      "epic_id": "EP-005",
+      "test_type": "integration",
+      "description": "Test SMS delivery API endpoints with webhook integration",
+      "test_steps": [
+        "POST /api/sms/send with appointment reminders",
+        "Test Twilio webhook processing for inbound messages",
+        "Test SMS delivery status tracking and updates",
+        "Test TCPA compliance enforcement and opt-out processing",
+        "Test international SMS delivery and formatting",
+        "Test consent verification and tracking"
+      ],
+      "expected_result": "SMS delivery APIs provide reliable messaging with compliance enforcement",
+      "test_data": {
+        "sms_send_request": {
+          "to": "+1234567890",
+          "message": "Your appointment is confirmed for tomorrow at 3:00 PM",
+          "appointment_id": "appointment-123",
+          "reminder_type": "confirmation"
+        }
+      },
+      "mocking_requirements": ["SMS service", "Webhook processor", "TCPA compliance service"],
+      "edge_cases": [
+        "Invalid phone number handling",
+        "International number formatting",
+        "Webhook signature validation",
+        "Message delivery timeout handling",
+        "SMS gateway rate limiting"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-005-009",
+      "task_id": "TASK-033",
+      "story_id": "US-032",
+      "epic_id": "EP-005",
+      "test_type": "security",
+      "description": "Test communication system security and privacy compliance",
+      "test_steps": [
+        "Test email template security against XSS and injection attacks",
+        "Test customer data privacy and PII protection",
+        "Test CAN-SPAM compliance and unsubscribe enforcement",
+        "Test API rate limiting and DDoS protection",
+        "Test communication data encryption at rest and in transit",
+        "Test audit logging for all communication activities"
+      ],
+      "expected_result": "Communication system maintains security standards and privacy compliance",
+      "test_data": {
+        "security_tests": {
+          "template_xss": "malicious_script_injection_attempts",
+          "pii_protection": "customer_sensitive_data_handling",
+          "compliance": "can_spam_gdpr_requirement_validation"
+        }
+      },
+      "mocking_requirements": ["Security scanner", "Compliance validator", "Audit service"],
+      "edge_cases": [
+        "Template injection attack variations",
+        "Data breach simulation and detection",
+        "Compliance audit preparation scenarios",
+        "Advanced persistent threat detection in communications",
+        "Privacy regulation change adaptation"
+      ],
+      "priority": "critical"
+    }
+  ],
+  "metadata": {
+    "total_test_cases": 9,
+    "generated_at": "2025-10-27T15:20:00Z",
+    "generated_by": "test-strategist-agent"
+  }
+}

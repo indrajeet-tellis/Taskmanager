@@ -1,0 +1,504 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-005",
+  "tasks": [
+    {
+      "task_id": "TASK-033",
+      "story_id": "US-032",
+      "epic_id": "EP-005",
+      "title": "Email Service Integration and Template Management",
+      "description": "Implement SendGrid integration with multi-tenant template management, WYSIWYG editor, dynamic content insertion, and deliverability optimization",
+      "branch_name": "feature/email-service-template-management",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given branded emails are needed, when creating campaigns, then customizable templates with salon branding and logos are available",
+        "Given automated communications occur, when events trigger emails, then transactional emails are sent with dynamic content insertion",
+        "Given deliverability is critical, when emails are sent, then bounce management, spam complaints, and delivery optimization are handled",
+        "Given personalization is important, when sending emails, then customer-specific information is inserted automatically",
+        "Given compliance is required, when sending marketing emails, then unsubscribe management and CAN-SPAM compliance are automatic"
+      ],
+      "implementation_steps": [
+        "Integrate SendGrid API with secure API key management and authentication,
+        "Create multi-tenant email template management system with WYSIWYG editor support,
+        "Implement dynamic content insertion engine with customer data personalization,
+        "Build email deliverability monitoring system with bounce and spam complaint handling,
+        "Create unsubscribe management system with CAN-SPAM compliance and preference tracking,
+        "Add comprehensive email analytics and tracking system for engagement metrics,
+        "Implement email queue processing with rate limiting and delivery optimization,
+        "Create comprehensive testing for email templates and delivery scenarios"
+      ],
+      "files_to_create": [
+        "backend/packages/notifications/src/services/email-service.service.ts",
+        "backend/packages/notifications/src/services/template-management.service.ts",
+        "backend/packages/notifications/src/services/email-personalization.service.ts",
+        "backend/packages/notifications/src/services/deliverability-monitoring.service.ts",
+        "backend/apps/api/src/controllers/email-template.controller.ts",
+        "backend/apps/api/src/routes/email-template.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/emails/send",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["template_id", "recipient", "data"],
+            "properties": {
+              "template_id": {"type": "string"},
+              "recipient": {"type": "object"},
+              "data": {"type": "object"},
+              "schedule_time": {"type": "string", "format": "date-time"}
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/email-templates",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["name", "subject", "content"],
+            "properties": {
+              "name": {"type": "string"},
+              "subject": {"type": "string"},
+              "content": {"type": "string"},
+              "category": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create email_templates table with multi-tenant template storage"
+        },
+        {
+          "type": "create_table",
+          "description": "Create email_delivery_logs table with tracking and analytics data"
+        },
+        {
+          "type": "create_table",
+          "description": "Create unsubscribe_preferences table with compliance management"
+        }
+      ],
+      "dependencies": ["TASK-001"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Implement secure API key management with encryption at rest,
+        "Use template caching for efficient email rendering and delivery,
+        "Create comprehensive deliverability monitoring and bounce handling,
+        "Add personalization engine with customer data integration"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "SendGrid"],
+        "libraries_needed": ["@sendgrid/mail", "handlebars", "redis"],
+        "environment_variables": ["SENDGRID_API_KEY", "REDIS_URL"],
+        "external_services": ["SendGrid", "Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-034",
+      "story_id": "US-033",
+      "epic_id": "EP-005",
+      "title": "SMS Delivery via Twilio with Appointment Reminders",
+      "description": "Implement Twilio SMS integration with automated appointment reminders, two-way communication processing, and TCPA compliance management",
+      "branch_name": "feature/twilio-sms-appointment-reminders",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given appointment reminders are needed, when triggers occur, then automated SMS messages are sent at configurable intervals",
+        "Given customer preferences exist, when setting reminders, then message timing and content can be customized per customer",
+        "Given delivery fails, when messages are undeliverable, then system logs failures and provides alternative notification methods",
+        "Given two-way communication is needed, when customers reply, then responses are processed and can trigger appropriate actions",
+        "Given compliance is required, when sending SMS, then TCPA compliance and opt-out management are handled automatically"
+      ],
+      "implementation_steps": [
+        "Integrate Twilio SMS API with secure authentication and credential management,
+        "Create automated appointment reminder scheduling system with configurable intervals and timing,
+        "Implement two-way SMS communication processing with keyword detection and response handling,
+        "Build SMS delivery tracking and failure management system with alternative notification methods,
+        "Add TCPA compliance management with opt-in/opt-out functionality and consent tracking,
+        "Create SMS template management with dynamic content insertion and personalization,
+        "Implement SMS rate limiting and cost optimization for bulk messaging,
+        "Add comprehensive SMS analytics and reporting for engagement metrics"
+      ],
+      "files_to_create": [
+        "backend/packages/notifications/src/services/sms-service.service.ts",
+        "backend/packages/notifications/src/services/appointment-reminder.service.ts",
+        "backend/packages/notifications/src/services/sms-reply-processor.service.ts",
+        "backend/packages/notifications/src/services/tcpa-compliance.service.ts",
+        "backend/apps/api/src/controllers/sms.controller.ts",
+        "backend/apps/api/src/routes/sms.routes.ts",
+        "backend/apps/api/src/webhooks/twilio-webhook.controller.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/sms/send",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["to", "message"],
+            "properties": {
+              "to": {"type": "string"},
+              "message": {"type": "string"},
+              "appointment_id": {"type": "string"},
+              "reminder_type": {"type": "string", "enum": ["confirmation", "reminder", "cancellation"]}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create sms_messages table with delivery tracking and compliance data"
+        },
+        {
+          "type": "create_table",
+          "description": "Create sms_templates table with dynamic content and personalization"
+        },
+        {
+          "type": "create_table",
+          "description": "Create sms_consent table with TCPA compliance and opt-out management"
+        }
+      ],
+      "dependencies": ["TASK-017"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Implement secure Twilio credential management with authentication,
+        "Use background job processing for scalable SMS scheduling and delivery,
+        "Create comprehensive compliance management with consent tracking,
+        "Add efficient SMS template rendering with personalization"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Twilio", "Bull Queue"],
+        "libraries_needed": ["twilio", "bull", "redis"],
+        "environment_variables": ["TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_PHONE_NUMBER", "REDIS_URL"],
+        "external_services": ["Twilio", "Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-035",
+      "story_id": "US-034",
+      "epic_id": "EP-005",
+      "title": "WhatsApp Business API Integration",
+      "description": "Implement WhatsApp Business Cloud API with conversational appointment management, rich media support, template compliance, and automated responses",
+      "branch_name": "feature/whatsapp-business-api-integration",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given customers prefer WhatsApp, when initiating communication, then system can send and receive WhatsApp messages through Business API",
+        "Given appointment management is needed, when customers interact via WhatsApp, then they can book, reschedule, or cancel appointments",
+        "Given rich media is important, when sending messages, then images, documents, and other media types are supported",
+        "Given templates are required, when sending proactive messages, then pre-approved WhatsApp templates are used for compliance",
+        "Given customer support is needed, when customers have questions, then automated responses and human agent handoff are supported"
+      ],
+      "implementation_steps": [
+        "Integrate WhatsApp Business Cloud API with webhooks for two-way messaging,
+        "Create conversational AI logic for appointment management through WhatsApp interactions,
+        "Implement rich media support with file upload, processing, and CDN integration,
+        "Build WhatsApp template management system with pre-approved template compliance checking,
+        "Add automated response workflows with keyword detection and intelligent routing,
+        "Create agent handoff system with conversation history and context transfer,
+        "Implement message encryption and security for sensitive customer data protection,
+        "Add comprehensive WhatsApp analytics and engagement tracking system"
+      ],
+      "files_to_create": [
+        "backend/packages/notifications/src/services/whatsapp-service.service.ts",
+        "backend/packages/notifications/src/services/conversation-ai.service.ts",
+        "backend/packages/notifications/src/services/whatsapp-template.service.ts",
+        "backend/packages/notifications/src/services/media-processing.service.ts",
+        "backend/apps/api/src/controllers/whatsapp.controller.ts",
+        "backend/apps/api/src/routes/whatsapp.routes.ts",
+        "backend/apps/api/src/webhooks/whatsapp-webhook.controller.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/whatsapp/send",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["to", "message_type"],
+            "properties": {
+              "to": {"type": "string"},
+              "message_type": {"type": "string", "enum": ["text", "template", "media"]},
+              "content": {"type": "object"},
+              "template_name": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create whatsapp_messages table with conversation and media tracking"
+        },
+        {
+          "type": "create_table",
+          "description": "Create whatsapp_templates table with compliance and approval tracking"
+        },
+        {
+          "type": "create_table",
+          "description": "Create conversation_sessions table for agent handoff and context management"
+        }
+      ],
+      "dependencies": ["TASK-034"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Implement secure WhatsApp Business API integration with webhook authentication,
+        "Create comprehensive media processing and storage system with CDN integration,
+        "Build conversation AI with appointment management capabilities and intent recognition,
+        "Add template compliance checking and automated template submission"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "WhatsApp Business API", "AI Libraries"],
+        "libraries_needed": ["axios", "multer", "natural", "redis"],
+        "environment_variables": ["WHATSAPP_ACCESS_TOKEN", "WHATSAPP_WEBHOOK_SECRET", "AWS_S3_BUCKET"],
+        "external_services": ["WhatsApp Business API", "AWS S3", "Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-036",
+      "story_id": "US-035",
+      "epic_id": "EP-005",
+      "title": "Push Notifications for Mobile Applications",
+      "description": "Implement cross-platform push notification system with FCM/APNs integration, device token management, segmentation, and engagement tracking",
+      "branch_name": "feature/cross-platform-push-notifications",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given appointment reminders are needed, when reminder times arrive, then push notifications are sent to customer mobile devices",
+        "Given promotions are available, when new offers are created, then targeted push notifications are sent to relevant customer segments",
+        "Given app engagement is needed, when updates occur, then push notifications drive customers back to app with deep links",
+        "Given preferences vary, when customers manage settings, then granular control over notification types and timing is provided",
+        "Given delivery tracking is important, when notifications are sent, then delivery status, open rates, and engagement metrics are tracked"
+      ],
+      "implementation_steps": [
+        "Integrate Firebase Cloud Messaging (FCM) for Android push notification delivery,
+        "Integrate Apple Push Notification Service (APNs) for iOS push notification delivery,
+        "Create device token management system with automatic cleanup and update handling,
+        "Implement customer segmentation engine with behavior-based targeting and personalization,
+        "Build comprehensive preference management system with granular notification controls,
+        "Create push notification template system with dynamic content and deep linking,
+        "Add real-time delivery tracking with open rate and engagement analytics,
+        "Implement comprehensive testing for push notification delivery across platforms"
+      ],
+      "files_to_create": [
+        "backend/packages/notifications/src/services/push-notification.service.ts",
+        "backend/packages/notifications/src/services/device-token.service.ts",
+        "backend/packages/notifications/src/services/customer-segmentation.service.ts",
+        "backend/packages/notifications/src/services/notification-preference.service.ts",
+        "backend/apps/api/src/controllers/push-notification.controller.ts",
+        "backend/apps/api/src/routes/push-notification.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/push-notifications/register-device",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["device_token", "platform"],
+            "properties": {
+              "device_token": {"type": "string"},
+              "platform": {"type": "string", "enum": ["ios", "android"]},
+              "customer_id": {"type": "string"},
+              "app_version": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create device_tokens table with platform-specific token management"
+        },
+        {
+          "type": "create_table",
+          "description": "Create push_notification_campaigns table with targeting and analytics"
+        },
+        {
+          "type": "create_table",
+          "description": "Create notification_preferences table with granular customer controls"
+        }
+      ],
+      "dependencies": ["TASK-001"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Use efficient device token management with automatic cleanup and validation,
+        "Implement comprehensive segmentation engine for targeted notification delivery,
+        "Create cross-platform delivery with fallback mechanisms for reliability,
+        "Add comprehensive analytics for engagement and performance tracking"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "FCM", "APNs"],
+        "libraries_needed": ["firebase-admin", "apn", "redis"],
+        "environment_variables": ["FIREBASE_SERVICE_ACCOUNT_KEY", "APN_KEY_ID", "APN_TEAM_ID", "REDIS_URL"],
+        "external_services": ["Firebase FCM", "Apple APNs", "Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-037",
+      "story_id": "US-036",
+      "epic_id": "EP-005",
+      "title": "Communication Preference Management System",
+      "description": "Implement comprehensive preference management system with channel-specific consent, quiet hours, emergency overrides, and GDPR compliance",
+      "branch_name": "feature/communication-preference-management",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given customization is needed, when accessing preferences, then customers can enable/disable specific channels for different communication types",
+        "Given timing preferences matter, when setting schedules, then quiet hours and preferred communication times can be defined",
+        "Given frequency is important, when managing preferences, then control over how often certain communications are received is provided",
+        "Given emergencies exist, when critical messages need delivery, then they bypass user preferences to ensure important information reaches customers",
+        "Given compliance is required, when preferences change, then explicit consent tracking and GDPR compliance are maintained"
+      ],
+      "implementation_steps": [
+        "Create comprehensive preference enforcement engine across all communication channels,
+        "Implement channel-specific consent tracking with detailed history and version management,
+        "Build quiet hours and scheduling system with timezone-aware timing controls,
+        "Create emergency override mechanism with critical message classification and delivery,
+        "Implement GDPR-compliant consent management with audit trails and documentation,
+        "Add real-time preference synchronization across all communication services,
+        "Create comprehensive preference validation and conflict resolution system,
+        "Build preference analytics and reporting for engagement and compliance monitoring"
+      ],
+      "files_to_create": [
+        "backend/packages/notifications/src/services/preference-enforcement.service.ts",
+        "backend/packages/notifications/src/services/consent-tracking.service.ts",
+        "backend/packages/notifications/src/services/quiet-hours.service.ts",
+        "backend/packages/notifications/src/services/emergency-override.service.ts",
+        "backend/apps/api/src/controllers/communication-preference.controller.ts",
+        "backend/apps/api/src/routes/communication-preference.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "PATCH /api/customers/preferences",
+          "method": "PATCH",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "email_preferences": {"type": "object"},
+              "sms_preferences": {"type": "object"},
+              "whatsapp_preferences": {"type": "object"},
+              "push_preferences": {"type": "object"},
+              "quiet_hours": {"type": "object"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create communication_preferences table with detailed channel and type controls"
+        },
+        {
+          "type": "create_table",
+          "description": "Create consent_history table with GDPR compliance tracking and audit trail"
+        }
+      ],
+      "dependencies": ["TASK-033", "TASK-034", "TASK-035", "TASK-036"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Implement flexible preference enforcement engine with real-time synchronization,
+        "Create comprehensive consent tracking with version history and audit trails,
+        "Add timezone-aware quiet hours and scheduling system,
+        "Build emergency override classification with proper escalation procedures"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Redis"],
+        "libraries_needed": ["redis", "moment-timezone"],
+        "environment_variables": ["REDIS_URL", "GDPR_COMPLIANCE_MODE"],
+        "external_services": ["Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-038",
+      "story_id": "US-037",
+      "epic_id": "EP-005",
+      "title": "Delivery Tracking and Analytics Dashboard",
+      "description": "Implement comprehensive communication analytics with delivery tracking, engagement metrics, A/B testing, and automated report generation",
+      "branch_name": "feature/communication-delivery-analytics-dashboard",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given campaign performance is needed, when analyzing communications, then detailed metrics on delivery rates, open rates, and engagement are available",
+        "Given customer behavior tracking is important, when interactions occur, then click-through rates, response rates, and conversion metrics are tracked",
+        "Given optimization is needed, when reviewing analytics, then A/B testing results and campaign comparison tools are available",
+        "Given ROI measurement is required, when analyzing effectiveness, then communication costs and revenue generation attribution are provided",
+        "Given reporting needs vary, when generating reports, then customizable dashboards and scheduled report generation are available"
+      ],
+      "implementation_steps": [
+        "Create data pipeline for collecting metrics from all communication channels with real-time processing,
+        "Implement real-time analytics processing with efficient aggregation algorithms and time-series calculations,
+        "Add comprehensive data visualization and dashboard creation tools with customizable widgets and filters,
+        "Build A/B testing framework for communication optimization with statistical significance testing,
+        "Create customer behavior analytics and segmentation insights with engagement pattern analysis,
+        "Implement automated report generation with scheduling, distribution, and export capabilities,
+        "Add communication cost analysis and ROI calculation with revenue attribution modeling,
+        "Create comprehensive testing and validation for analytics accuracy and performance"
+      ],
+      "files_to_create": [
+        "backend/packages/notifications/src/services/analytics-data-pipeline.service.ts",
+        "backend/packages/notifications/src/services/real-time-analytics.service.ts",
+        "backend/packages/notifications/src/services/ab-testing.service.ts",
+        "backend/packages/notifications/src/services/dashboard-data.service.ts",
+        "backend/apps/api/src/controllers/communication-analytics.controller.ts",
+        "backend/apps/api/src/routes/communication-analytics.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "GET /api/analytics/communication/metrics",
+          "method": "GET",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "date_range": {"type": "object"},
+              "channel": {"type": "string"},
+              "campaign_id": {"type": "string"},
+              "metrics": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create communication_analytics table with aggregated metrics and time-series data"
+        },
+        {
+          "type": "create_table",
+          "description": "Create ab_test_results table with statistical analysis and significance testing"
+        }
+      ],
+      "dependencies": ["TASK-033", "TASK-034", "TASK-035", "TASK-036"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Implement efficient data pipeline for real-time analytics processing,
+        "Create comprehensive caching strategies for fast dashboard performance,
+        "Add statistical analysis for A/B testing and campaign optimization,
+        "Build scalable architecture for handling high-volume analytics data"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Analytics Libraries"],
+        "libraries_needed": ["redis", "pg", "moment", "uuid"],
+        "environment_variables": ["REDIS_URL", "ANALYTICS_DB_URL"],
+        "external_services": ["Redis", "Analytics Database"]
+      }
+    }
+  ],
+  "metadata": {
+    "total_tasks": 6,
+    "generated_at": "2025-10-27T12:00:00Z",
+    "generated_by": "tech-lead-agent"
+  }
+}

@@ -3,7 +3,13 @@
   "title": "Epics Schema",
   "description": "Schema for epics generated from PRD analysis",
   "type": "object",
+  "required": ["project_id", "epics", "metadata"],
   "properties": {
+    "project_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Unique project identifier (UUID v4)"
+    },
     "epics": {
       "type": "array",
       "items": {

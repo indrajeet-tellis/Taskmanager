@@ -1,0 +1,523 @@
+{
+  "project_id": "550e8400-e29b-41d4-a716-446655440005",
+  "epic_id": "EP-005",
+  "test_cases": [
+    {
+      "test_case_id": "TC-085",
+      "task_id": "TASK-036",
+      "story_id": "US-027",
+      "epic_id": "EP-005",
+      "test_type": "unit",
+      "description": "Test service catalog management with categorization and pricing history",
+      "test_steps": [
+        "Test service creation with category assignment and validation",
+        "Test service categorization with hierarchical structure",
+        "Test pricing history tracking with temporal queries",
+        "Test promotional pricing rules and discount calculations",
+        "Test service availability integration with scheduling",
+        "Test service analytics and usage tracking"
+      ],
+      "expected_result": "Service catalog system manages services with comprehensive pricing and categorization",
+      "test_data": {
+        "service_creation": {
+          "name": "Premium Hair Coloring",
+          "category_id": "cat-123",
+          "duration_minutes": 120,
+          "price": 150.00,
+          "currency": "USD"
+        },
+        "promotion": {
+          "discount_type": "percentage",
+          "discount_value": 20,
+          "start_date": "2024-12-01",
+          "end_date": "2024-12-31"
+        }
+      },
+      "mocking_requirements": ["Service catalog service", "Pricing history service", "Category service"],
+      "edge_cases": [
+        "Invalid service categories",
+        "Conflicting promotional pricing",
+        "Historical pricing accuracy",
+        "Service deletion with existing appointments"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-086",
+      "task_id": "TASK-036",
+      "story_id": "US-027",
+      "epic_id": "EP-005",
+      "test_type": "integration",
+      "description": "Test complete service catalog workflow with pricing history and promotions",
+      "test_steps": [
+        "Create service category hierarchy and assign services",
+        "Update service pricing and verify history tracking",
+        "Create promotional pricing with time-based rules",
+        "Test service availability integration with booking system",
+        "Generate service analytics reports and usage statistics",
+        "Test catalog search and filtering functionality"
+      ],
+      "expected_result": "Complete service catalog workflow works seamlessly with pricing and availability integration",
+      "test_data": {
+        "category_hierarchy": [
+          {"name": "Hair Services", "parent": null},
+          {"name": "Coloring", "parent": "Hair Services"},
+          {"name": "Styling", "parent": "Hair Services"}
+        ]
+      },
+      "mocking_requirements": ["Service catalog API", "Availability service", "Analytics service"],
+      "edge_cases": [
+        "Category deletion with child categories",
+        "Pricing conflicts and overlapping promotions",
+        "High-volume service catalog operations",
+        "Service availability conflicts"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-087",
+      "task_id": "TASK-037",
+      "story_id": "US-028",
+      "epic_id": "EP-005",
+      "test_type": "unit",
+      "description": "Test staff scheduling with recurring patterns and break time management",
+      "test_steps": [
+        "Test recurring schedule creation with RRULE patterns",
+        "Test break time calculation integration with service durations",
+        "Test time-off request creation and approval workflow",
+        "Test hours tracking and overtime calculation,
+        "Test labor law compliance checking and validation",
+        "Test schedule conflict detection and resolution"
+      ],
+      "expected_result": "Staff scheduling system manages work hours and time-off with compliance checking",
+      "test_data": {
+        "recurring_schedule": {
+          "rrule": "FREQ=WEEKLY;BYDAY=MO,WE,FR",
+          "weekly_hours": {
+            "monday": {"start": "09:00", "end": "17:00"},
+            "wednesday": {"start": "09:00", "end": "17:00"},
+            "friday": {"start": "09:00", "end": "17:00"}
+          }
+        },
+        "time_off": {
+          "request_type": "vacation",
+          "start_date": "2024-12-15",
+          "end_date": "2024-12-22"
+        }
+      },
+      "mocking_requirements": ["Schedule service", "RRULE parser", "Time-off service", "Compliance service"],
+      "edge_cases": [
+        "Invalid RRULE patterns",
+        "Break time calculation conflicts",
+        "Overlapping time-off requests",
+        "Labor law compliance violations"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-088",
+      "task_id": "TASK-037",
+      "story_id": "US-028",
+      "epic_id": "EP-005",
+      "test_type": "integration",
+      "test_description": "Test complete staff scheduling workflow with time-off management",
+      "test_steps": [
+        "Create recurring staff schedule with proper validation",
+        "Test break time integration with service booking system",
+        "Submit time-off request and go through approval workflow",
+        "Test availability synchronization with time-off requests",
+        "Test hours tracking and overtime calculation accuracy",
+        "Verify labor law compliance for all scheduling scenarios"
+      ],
+      "expected_result": "Complete staff scheduling workflow works with proper time-off and compliance checking",
+      "test_data": {
+        "integration_scenarios": [
+          {"scenario": "schedule_with_breaks", "expected_integration": true},
+          {"scenario": "time_off_approval", "expected_workflow": true},
+          {"scenario": "overtime_calculation", "expected_accuracy": true}
+        ]
+      },
+      "mocking_requirements": ["Staff scheduling API", "Time-off approval service", "Availability service", "Compliance checker"],
+      "edge_cases": [
+        "Schedule conflicts with approved time-off",
+        "Break time calculation with varying service durations",
+        "Overtime calculation with complex scheduling patterns",
+        "Labor law updates affecting existing schedules"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-089",
+      "task_id": "TASK-038",
+      "story_id": "US-029",
+      "epic_id": "EP-005",
+      "test_type": "unit",
+      "description": "Test resource allocation system with assignment algorithms and optimization",
+      "test_steps": [
+        "Test resource creation and management for rooms and equipment",
+        "Test resource assignment with conflict detection algorithms",
+        "Test resource availability tracking and status management",
+        "Test resource optimization algorithms for maximum utilization",
+        "Test maintenance scheduling with conflict prevention",
+        "Test resource capacity and constraint management"
+      ],
+      "expected_result": "Resource allocation system optimizes usage while preventing conflicts",
+      "test_data": {
+        "resources": [
+          {"type": "room", "capacity": 4, "cost_per_hour": 25.00},
+          {"type": "equipment", "category": "styling_tools", "cost_per_hour": 15.00}
+        ],
+        "assignment": {
+          "resource_id": "res-123",
+          "start_time": "2024-12-01T14:00:00Z",
+          "end_time": "2024-12-01T16:00:00Z"
+        }
+      },
+      "mocking_requirements": ["Resource service", "Allocation engine", "Optimization service"],
+      "edge_cases": [
+        "Resource capacity overbooking",
+        "Maintenance conflicts with assignments",
+        "Resource optimization under constraints",
+        "Concurrent assignment conflicts"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-090",
+      "task_id": "TASK-038",
+      "story_id": "US-029",
+      "epic_id": "EP-005",
+      "test_type": "integration",
+      "description": "Test complete resource allocation workflow with optimization and maintenance",
+      "test_steps": [
+        "Create resources and configure capacity constraints",
+        "Assign resources to appointments with conflict detection",
+        "Test resource optimization algorithms for better utilization",
+        "Schedule maintenance without disrupting appointments",
+        "Monitor resource utilization and generate analytics reports",
+        "Test resource availability synchronization with booking system"
+      ],
+      "expected_result": "Complete resource allocation workflow optimizes utilization while maintaining operational efficiency",
+      "test_data": {
+        "optimization_targets": {
+          "utilization_rate": 0.85,
+          "conflict_rate": 0.02,
+          "maintenance_downtime": 0.05
+        }
+      },
+      "mocking_requirements": ["Resource allocation API", "Optimization service", "Maintenance service", "Analytics service"],
+      "edge_cases": [
+        "Resource failures during appointments",
+        "Optimization conflicts with business requirements",
+        "Maintenance scheduling affecting availability",
+        "High-demand resource allocation scenarios"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-091",
+      "task_id": "TASK-039",
+      "story_id": "US-030",
+      "epic_id": "EP-005",
+      "test_type": "unit",
+      "description": "Test business rules engine with condition evaluation and action execution",
+      "test_steps": [
+        "Test rule condition evaluation with various operators and data types",
+        "Test rule action execution with different action types",
+        "Test rule conflict detection and resolution algorithms",
+        "Test rule priority management and execution order",
+        "Test rule performance with caching optimization"
+      ],
+      "expected_result": "Business rules engine evaluates conditions and executes actions reliably",
+      "test_data": {
+        "rule_conditions": [
+          {"field": "appointment.price", "operator": "greater_than", "value": 100},
+          {"field": "customer.loyalty_tier", "operator": "equals", "value": "gold"}
+        ],
+        "rule_actions": [
+          {"action_type": "send_notification", "parameters": {"template": "high_value_appointment"}},
+          {"action_type": "update_field", "parameters": {"field": "priority", "value": "high"}}
+        ]
+      },
+      "mocking_requirements": ["Rules engine", "Condition evaluator", "Action executor", "Cache service"],
+      "edge_cases": [
+        "Circular rule dependencies",
+        "Infinite loop prevention",
+        "Complex condition evaluation",
+        "Action execution failures"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-092",
+      "task_id": "TASK-039",
+      "story_id": "US-030",
+      "epic_id": "EP-005",
+      "test_type": "integration",
+      "description": "Test complete business rules workflow with testing framework",
+      "test_steps": [
+        "Create business rules with complex conditions and actions",
+        "Test rule conflict detection and resolution functionality",
+        "Test rule execution in real business scenarios",
+        "Test rule testing framework with sandbox execution",
+        "Test rule performance monitoring and optimization",
+        "Verify rule execution analytics and reporting"
+      ],
+      "expected_result": "Complete business rules system enables flexible business logic customization",
+      "test_data": {
+        "business_scenarios": [
+          {"trigger": "high_value_appointment", "expected_actions": 2},
+          {"trigger": "customer_no_show", "expected_actions": 1},
+          {"trigger": "staff_overschedule", "expected_actions": 3}
+        ]
+      },
+      "mocking_requirements": ["Business rules API", "Testing framework", "Monitoring service"],
+      "edge_cases": [
+        "Rule execution failures",
+        "Complex rule dependencies",
+        "Performance under high rule volume",
+        "Testing framework sandbox security"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-093",
+      "task_id": "TASK-040",
+      "story_id": "US-031",
+      "epic_id": "EP-005",
+      "test_type": "unit",
+      "description": "Test workflow automation system with triggers and actions",
+      "test_steps": [
+        "Test workflow trigger detection for various event types",
+        "Test workflow action execution with dependency management",
+        "Test workflow template creation and usage,
+        "Test workflow execution monitoring with error handling",
+        "Test workflow retry logic and failure recovery"
+      ],
+      "expected_result": "Workflow automation system executes complex business processes reliably",
+      "test_data": {
+        "workflow_triggers": [
+          {"type": "event_based", "event": "appointment_created"},
+          {"type": "schedule_based", "schedule": "0 9 * * *"},
+          {"type": "condition_based", "conditions": {"field": "customer.type", "value": "vip"}}
+        ],
+        "workflow_actions": [
+          {"type": "send_email", "parameters": {"template": "welcome"}},
+          {"type": "create_task", "parameters": {"type": "follow_up", "priority": "high"}}
+        ]
+      },
+      "mocking_requirements": ["Workflow engine", "Trigger service", "Action executor", "Monitoring service"],
+      "edge_cases": [
+        "Workflow execution failures",
+        "Circular action dependencies",
+        "Trigger detection failures",
+        "Action timeout scenarios"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-094",
+      "task_id": "TASK-040",
+      "story_id": "US-031",
+      "epic_id": "EP-005",
+      "test_type": "integration",
+      "description": "Test complete workflow automation with templates and monitoring",
+      "test_steps": [
+        "Create custom workflows with trigger-action configurations",
+        "Test pre-built template functionality for common operations,
+        "Execute workflows and monitor real-time status updates,
+        "Test workflow error handling and retry mechanisms,
+        "Generate workflow execution reports and analytics,
+        "Test integration with notification and communication systems"
+      ],
+      "expected_result": "Complete workflow automation system enables efficient business process automation",
+      "test_data": {
+        "template_types": [
+          "appointment_confirmation",
+          "customer_onboarding",
+          "staff_performance_review"
+        ],
+        "execution_scenarios": [
+          {"workflow": "appointment_confirmation", "expected_triggers": 1, "expected_actions": 2}
+        ]
+      },
+      "mocking_requirements": ["Workflow API", "Template service", "Monitoring service", "Notification service"],
+      "edge_cases": [
+        "Template customization limitations",
+        "Workflow execution bottlenecks",
+        "Integration failures with external systems",
+        "High-volume workflow execution"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-095",
+      "task_id": "TASK-041",
+      "story_id": "US-032",
+      "epic_id": "EP-005",
+      "test_type": "unit",
+      "description": "Test cancellation policy enforcement with fee calculation and behavior analysis",
+      "test_steps": [
+        "Test cancellation policy configuration and validation",
+        "Test fee calculation for various time windows and scenarios",
+        "Test no-show tracking and penalty enforcement,
+        "Test customer behavior analysis algorithms,
+        "Test policy override and exception handling"
+      ],
+      "expected_result": "Policy enforcement system applies cancellation rules fairly and consistently",
+      "test_data": {
+        "cancellation_policies": [
+          {"hours_before": 24, "fee_type": "fixed", "fee_amount": 25.00},
+          {"hours_before": 2, "fee_type": "percentage", "fee_percentage": 0.50}
+        ],
+        "no_show_policy": {
+          "fee_type": "fixed",
+          "fee_amount": 50.00,
+          "max_penalty_count": 3
+        }
+      },
+      "mocking_requirements": ["Policy service", "Fee calculator", "Behavior analysis service"],
+      "edge_cases": [
+        "Policy conflicts and precedence",
+        "Fee calculation edge cases",
+        "Customer behavior pattern recognition",
+        "Policy override abuse prevention"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-096",
+      "task_id": "TASK-041",
+      "story_id": "US-032",
+      "epic_id": "EP-005",
+      "test_type": "integration",
+      "description": "Test complete policy enforcement workflow with analytics and reporting",
+      "test_steps": [
+        "Configure cancellation policies with various fee structures",
+        "Test automated fee application on appointment cancellations,
+        "Track no-show incidents and apply penalties appropriately,
+        "Analyze customer behavior patterns and adjust policies,
+        "Test policy override workflows with approval processes",
+        "Generate compliance reports and policy effectiveness analytics"
+      ],
+      "expected_result": "Complete policy enforcement system protects revenue while maintaining customer relationships",
+      "test_data": {
+        "effectiveness_metrics": {
+          "revenue_protection_rate": 0.85,
+          "customer_satisfaction_impact": "low",
+          "policy_adjustment_frequency": "monthly"
+        }
+      },
+      "mocking_requirements": ["Policy enforcement API", "Analytics service", "Compliance reporting service"],
+      "edge_cases": [
+        "Policy effectiveness measurement",
+        "Customer behavior pattern changes",
+        "Policy adjustment timing and impact",
+        "Compliance reporting accuracy"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-097",
+      "task_id": "TASK-036",
+      "story_id": "US-027",
+      "epic_id": "EP-005",
+      "test_type": "performance",
+      "description": "Test service catalog performance under high load with caching optimization",
+      "test_steps": [
+        "Test service catalog queries with 1000 concurrent requests",
+        "Test pricing history temporal queries under high volume",
+        "Test promotional pricing calculation performance,
+        "Test service search and filtering optimization,
+        "Test service analytics report generation performance,
+        "Verify catalog caching effectiveness and hit ratios"
+      ],
+      "expected_result": "Service catalog maintains performance under high load with effective caching",
+      "test_data": {
+        "performance_targets": {
+          "catalog_query_ms": 50,
+          "pricing_history_ms": 100,
+          "promotion_calculation_ms": 25,
+          "cache_hit_ratio": 0.90
+        }
+      },
+      "mocking_requirements": ["Load testing tools", "Performance monitoring", "Cache monitoring"],
+      "edge_cases": [
+        "Cache invalidation storms",
+        "High-volume catalog updates",
+        "Concurrent pricing modifications",
+        "Search query optimization limits"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-098",
+      "task_id": "TASK-037",
+      "story_id": "US-028",
+      "epic_id": "EP-005",
+      "test_type": "performance",
+      "description": "Test staff scheduling performance with RRULE pattern generation and optimization",
+      "test_steps": [
+        "Test recurring schedule generation for 1000 staff members",
+        "Test break time calculation with complex service combinations",
+        "Test time-off request processing under high volume,
+        "Test availability synchronization performance,
+        "Test schedule conflict detection algorithms,
+        "Verify labor law checking performance under load"
+      ],
+      "expected_result": "Staff scheduling system maintains performance with efficient RRULE processing",
+      "test_data": {
+        "performance_targets": {
+          "schedule_generation_ms": 100,
+          "conflict_detection_ms": 50,
+          "availability_sync_ms": 25
+        }
+      },
+      "mocking_requirements": ["Load testing tools", "RRULE parser", "Conflict detection algorithms"],
+      "edge_cases": [
+        "Complex RRULE patterns",
+        "High-volume schedule updates",
+        "Concurrent scheduling requests",
+        "Labor law complexity scaling"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-099",
+      "task_id": "TASK-040",
+      "story_id": "US-030",
+      "epid_id": "EP-005",
+      "test_type": "security",
+      "description": "Test business rules engine security and sandboxing",
+      "test_steps": [
+        "Test rule definition validation and sanitization",
+        "Test rule execution sandboxing and isolation",
+        "Test malicious rule prevention and detection,
+        "Test rule permission escalation prevention,
+        "Test audit trail completeness for rule changes",
+        "Test action execution security controls"
+      ],
+      "expected_result": "Business rules engine maintains security and prevents malicious execution",
+      "test_data": {
+        "security_tests": [
+          {"test": "malicious_code_injection", "expected_prevention": true},
+          {"test": "privilege_escalation", "expected_prevention": true},
+          {"test": "unauthorized_action_execution", "expected_blocking": true}
+        ]
+      },
+      "mocking_requirements": ["Security validators", "Sandbox environment", "Audit service"],
+      "edge_cases": [
+        "Code injection attempts",
+        "Privilege escalation scenarios",
+        "Infinite loop prevention",
+        "Resource exhaustion attacks"
+      ],
+      "priority": "critical"
+    }
+  ],
+  "metadata": {
+    "total_test_cases": 15,
+    "generated_at": "2025-10-27T13:30:00Z",
+    "generated_by": "test-strategist-agent"
+  }
+}

@@ -1,0 +1,474 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-002",
+  "test_cases": [
+    {
+      "test_case_id": "TC-002-001",
+      "task_id": "TASK-009",
+      "story_id": "US-009",
+      "epic_id": "EP-002",
+      "test_type": "unit",
+      "description": "Test user profile service with CRUD operations and tenant scoping",
+      "test_steps": [
+        "Test user creation with valid data and role assignment",
+        "Test user profile retrieval with tenant filtering",
+        "Test user profile update with validation",
+        "Test user deletion with data cleanup",
+        "Verify tenant isolation prevents cross-tenant access",
+        "Test role assignment and validation"
+      ],
+      "expected_result": "User profile service manages users with proper validation and tenant isolation",
+      "test_data": {
+        "valid_user": {
+          "email": "stylist@example.com",
+          "first_name": "John",
+          "last_name": "Doe",
+          "phone": "+1234567890",
+          "role_ids": ["role-123", "role-456"]
+        }
+      },
+      "mocking_requirements": ["Database", "Role service"],
+      "edge_cases": [
+        "Duplicate email within tenant",
+        "Invalid role assignments",
+        "Missing required fields",
+        "Invalid email formats",
+        "Phone number validation"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-002-002",
+      "task_id": "TASK-009",
+      "story_id": "US-009",
+      "epic_id": "EP-002",
+      "test_type": "integration",
+      "description": "Test user profile API endpoints with comprehensive validation and RBAC",
+      "test_steps": [
+        "POST /api/users with valid data and proper permissions",
+        "GET /api/users with pagination and filtering",
+        "GET /api/users/{id} with existing user ID",
+        "PATCH /api/users/{id} with partial updates",
+        "DELETE /api/users/{id} with cascade handling",
+        "Test unauthorized access returns 403 forbidden"
+      ],
+      "expected_result": "User profile APIs work with proper validation, pagination, and access control",
+      "test_data": {
+        "endpoints": {
+          "create": "POST /api/users",
+          "list": "GET /api/users?page=1&limit=10",
+          "get": "GET /api/users/{userId}",
+          "update": "PATCH /api/users/{userId}",
+          "delete": "DELETE /api/users/{userId}"
+        }
+      },
+      "mocking_requirements": ["User service", "RBAC middleware", "Database"],
+      "edge_cases": [
+        "SQL injection in query parameters",
+        "Large pagination offsets",
+        "Invalid user ID formats",
+        "Partial updates with invalid data",
+        "Concurrent user modifications"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-002-003",
+      "task_id": "TASK-010",
+      "story_id": "US-009",
+      "epic_id": "EP-002",
+      "test_type": "unit",
+      "description": "Test user status management service with lifecycle transitions",
+      "test_steps": [
+        "Test status change from active to suspended",
+        "Test status change from suspended to terminated",
+        "Test invalid status transitions are rejected",
+        "Test status change with future effective date",
+        "Test status history tracking and audit logging",
+        "Test automatic access restriction on status change"
+      ],
+      "expected_result": "User status management enforces valid transitions and tracks history",
+      "test_data": {
+        "status_transitions": {
+          "active_to_suspended": {
+            "from": "active",
+            "to": "suspended",
+            "reason": "Policy violation"
+          },
+          "suspended_to_terminated": {
+            "from": "suspended",
+            "to": "terminated",
+            "reason": "Contract ended"
+          }
+        }
+      },
+      "mocking_requirements": ["Database", "Notification service", "Audit service"],
+      "edge_cases": [
+        "Invalid status combinations",
+        "Status change without proper permissions",
+        "Concurrent status modifications",
+        "Historical status record integrity",
+        "Status rollback scenarios"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-002-004",
+      "task_id": "TASK-011",
+      "story_id": "US-010",
+      "epic_id": "EP-002",
+      "test_type": "unit",
+      "description": "Test staff service permission assignment system with category inheritance",
+      "test_steps": [
+        "Test service permission assignment at category level",
+        "Test permission inheritance from category to individual services",
+        "Test bulk permission assignment for multiple services",
+        "Test permission validation and conflict detection",
+        "Test real-time permission caching and invalidation",
+        "Verify tenant isolation for service permissions"
+      ],
+      "expected_result": "Service permission system supports flexible assignment with inheritance",
+      "test_data": {
+        "permission_assignment": {
+          "staff_id": "staff-123",
+          "service_category_id": "hair-services",
+          "permissions": ["read", "write", "delete"],
+          "inherit_to_services": true
+        }
+      },
+      "mocking_requirements": ["Database", "Cache service", "Validation service"],
+      "edge_cases": [
+        "Permission inheritance conflicts",
+        "Circular category references",
+        "Service without category permissions",
+        "Permission override scenarios",
+        "Cache synchronization issues"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-002-005",
+      "task_id": "TASK-011",
+      "story_id": "US-010",
+      "epic_id": "EP-002",
+      "test_type": "integration",
+      "description": "Test service permission API endpoints with validation and caching",
+      "test_steps": [
+        "POST /api/staff/{staffId}/service-permissions with batch assignment",
+        "GET /api/staff/{staffId}/service-permissions with filtering",
+        "Test permission validation during assignment",
+        "Test permission caching behavior and performance",
+        "Test unauthorized permission assignment attempts",
+        "Verify real-time permission updates"
+      ],
+      "expected_result": "Service permission APIs provide efficient permission management with caching",
+      "test_data": {
+        "batch_assignment": {
+          "staff_id": "staff-456",
+          "permissions": [
+            {
+              "service_id": "haircut-123",
+              "permission_level": "write"
+            },
+            {
+              "service_category_id": "coloring",
+              "permission_level": "read"
+            }
+          ]
+        }
+      },
+      "mocking_requirements": ["Permission service", "Cache service", "RBAC middleware"],
+      "edge_cases": [
+        "Invalid service or category IDs",
+        "Permission level validation",
+        "Large batch assignment performance",
+        "Concurrent permission modifications",
+        "Cache invalidation delays"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-002-006",
+      "task_id": "TASK-012",
+      "story_id": "US-011",
+      "epic_id": "EP-002",
+      "test_type": "unit",
+      "description": "Test customer self-service profile management with privacy controls",
+      "test_steps": [
+        "Test customer profile retrieval with privacy constraints",
+        "Test customer profile updates with validation",
+        "Test communication preference management",
+        "Test appointment history access with pagination",
+        "Test data deletion and anonymization (GDPR)",
+        "Verify customers can only access their own data"
+      ],
+      "expected_result": "Customer self-service provides secure profile management with privacy controls",
+      "test_data": {
+        "customer_profile": {
+          "customer_id": "customer-789",
+          "email": "customer@example.com",
+          "communication_preferences": {
+            "email": true,
+            "sms": false,
+            "push": true
+          }
+        }
+      },
+      "mocking_requirements": ["Database", "Privacy service", "Audit service"],
+      "edge_cases": [
+        "Cross-customer data access attempts",
+        "Privacy preference conflicts",
+        "Data deletion with active appointments",
+        "Appointment history pagination limits",
+        "Anonymization completeness validation"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-002-007",
+      "task_id": "TASK-013",
+      "story_id": "US-012",
+      "epic_id": "EP-002",
+      "test_type": "unit",
+      "description": "Test user activity logging and analytics service with performance optimization",
+      "test_steps": [
+        "Test activity logging for different user actions",
+        "Test activity data structure and validation",
+        "Test activity filtering and search capabilities",
+        "Test activity aggregation and analytics calculation",
+        "Test data export functionality with multiple formats",
+        "Verify security pattern detection and alerting"
+      ],
+      "expected_result": "Activity logging service captures comprehensive user data with efficient analytics",
+      "test_data": {
+        "activity_log": {
+          "user_id": "user-123",
+          "action": "appointment_created",
+          "resource": "appointment-456",
+          "ip_address": "192.168.1.100",
+          "user_agent": "Mozilla/5.0...",
+          "timestamp": "2025-10-27T15:00:00Z"
+        }
+      },
+      "mocking_requirements": ["Database", "Message queue", "Analytics engine"],
+      "edge_cases": [
+        "High-volume activity logging performance",
+        "Corrupted activity data handling",
+        "Large dataset export performance",
+        "Analytics calculation accuracy",
+        "Security pattern detection sensitivity"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-002-008",
+      "task_id": "TASK-013",
+      "story_id": "US-012",
+      "epic_id": "EP-002",
+      "test_type": "integration",
+      "description": "Test activity analytics API endpoints with filtering and export capabilities",
+      "test_steps": [
+        "GET /api/analytics/user-activity with date range filtering",
+        "GET /api/analytics/user-activity with user and activity type filters",
+        "POST /api/analytics/user-activity/export with CSV format",
+        "POST /api/analytics/user-activity/export with JSON format",
+        "Test analytics response performance under load",
+        "Verify export file format and accuracy"
+      ],
+      "expected_result": "Activity analytics APIs provide flexible data access and export functionality",
+      "test_data": {
+        "analytics_filters": {
+          "start_date": "2025-10-01",
+          "end_date": "2025-10-27",
+          "user_id": "user-123",
+          "activity_type": "login"
+        }
+      },
+      "mocking_requirements": ["Analytics service", "Export service", "Database"],
+      "edge_cases": [
+        "Large date range queries",
+        "Complex filter combinations",
+        "Export file size limits",
+        "Concurrent export requests",
+        "Invalid filter parameters"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-002-009",
+      "task_id": "TASK-014",
+      "story_id": "US-013",
+      "epic_id": "EP-002",
+      "test_type": "unit",
+      "description": "Test bulk user operations with file processing and background jobs",
+      "test_steps": [
+        "Test CSV file parsing and validation",
+        "Test JSON file processing and validation",
+        "Test bulk user creation with transaction safety",
+        "Test bulk user updates with change tracking",
+        "Test bulk operations progress tracking",
+        "Test error handling and rollback for failed operations"
+      ],
+      "expected_result": "Bulk operations provide efficient processing with proper error handling",
+      "test_data": {
+        "csv_data": "email,first_name,last_name,role_ids\nuser1@example.com,John,Doe,\"role1,role2\"",
+        "json_data": "[{\"email\":\"user2@example.com\",\"first_name\":\"Jane\",\"last_name\":\"Smith\"}]"
+      },
+      "mocking_requirements": ["File parser", "Background job processor", "Database"],
+      "edge_cases": [
+        "Malformed file formats",
+        "Large file processing performance",
+        "Memory usage optimization",
+        "Partial operation failures",
+        "Concurrent bulk operations"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-002-010",
+      "task_id": "TASK-014",
+      "story_id": "US-013",
+      "epic_id": "EP-002",
+      "test_type": "integration",
+      "description": "Test bulk operation API endpoints with file upload and progress tracking",
+      "test_steps": [
+        "POST /api/users/bulk-upload with CSV file",
+        "POST /api/users/bulk-upload with JSON file",
+        "GET /api/users/bulk-operation/{jobId}/status for progress",
+        "Test file size validation and limits",
+        "Test background job processing and notifications",
+        "Verify operation summary and error reporting"
+      ],
+      "expected_result": "Bulk operation APIs provide file upload with progress tracking and comprehensive reporting",
+      "test_data": {
+        "file_upload": {
+          "file": "users_bulk_import.csv",
+          "operation_type": "create",
+          "validation_strict": true
+        }
+      },
+      "mocking_requirements": ["File upload service", "Bulk processor", "Job tracker"],
+      "edge_cases": [
+        "Large file upload timeouts",
+        "Malformed file handling",
+        "Invalid operation types",
+        "Progress tracking accuracy",
+        "Concurrent operation limits"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-002-011",
+      "task_id": "TASK-015",
+      "story_id": "US-014",
+      "epic_id": "EP-002",
+      "test_type": "unit",
+      "description": "Test advanced permission engine with custom roles and time-limited permissions",
+      "test_steps": [
+        "Test custom permission definition and creation",
+        "Test role template creation and inheritance",
+        "Test time-limited permission assignment and expiration",
+        "Test permission audit logging and versioning",
+        "Test permission recommendation engine",
+        "Verify permission validation and conflict resolution"
+      ],
+      "expected_result": "Advanced permission engine supports flexible permission management with time constraints",
+      "test_data": {
+        "custom_permission": {
+          "name": "custom_appointment_override",
+          "resource": "appointments",
+          "action": "override_restrictions",
+          "conditions": {"department": "management"},
+          "time_limit": {
+            "start": "2025-10-27T09:00:00Z",
+            "end": "2025-10-27T18:00:00Z"
+          }
+        }
+      },
+      "mocking_requirements": ["Permission engine", "Audit service", "Notification service"],
+      "edge_cases": [
+        "Time zone handling for time-limited permissions",
+        "Permission conflict resolution strategies",
+        "Complex permission condition evaluation",
+        "Permission versioning and rollback",
+        "Recommendation algorithm accuracy"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-002-012",
+      "task_id": "TASK-015",
+      "story_id": "US-014",
+      "epic_id": "EP-002",
+      "test_type": "integration",
+      "description": "Test custom permission API endpoints with validation and audit trails",
+      "test_steps": [
+        "POST /api/permissions/custom with flexible permission definition",
+        "Test permission validation and constraint enforcement",
+        "Test permission audit logging and history retrieval",
+        "Test time-limited permission expiration handling",
+        "Verify permission recommendation endpoints",
+        "Test unauthorized permission creation attempts"
+      ],
+      "expected_result": "Custom permission APIs provide flexible permission management with audit capabilities",
+      "test_data": {
+        "permission_creation": {
+          "name": "advanced_booking_management",
+          "resource": "appointments",
+          "action": "advanced_manage",
+          "conditions": {
+            "time_restriction": "business_hours_only",
+            "resource_limit": 50
+          }
+        }
+      },
+      "mocking_requirements": ["Permission service", "Audit service", "Validation service"],
+      "edge_cases": [
+        "Complex permission condition validation",
+        "Permission dependency conflicts",
+        "Audit log integrity and performance",
+        "Recommendation endpoint performance",
+        "Time-limited permission edge cases"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-002-013",
+      "task_id": "TASK-009",
+      "story_id": "US-009",
+      "epic_id": "EP-002",
+      "test_type": "security",
+      "description": "Test user profile security against data leakage and unauthorized access",
+      "test_steps": [
+        "Test user profile access restrictions across tenants",
+        "Test role assignment privilege escalation prevention",
+        "Test sensitive data protection in API responses",
+        "Test audit logging for all profile modifications",
+        "Test rate limiting on profile modification endpoints",
+        "Verify input sanitization against XSS and injection attacks"
+      ],
+      "expected_result": "User profile system prevents data leakage and unauthorized access",
+      "test_data": {
+        "security_tests": {
+          "cross_tenant_access": "tenant_a_user_accessing_tenant_b_data",
+          "privilege_escalation": "staff_user_assigning_admin_roles",
+          "data_exposure": "api_response_sensitive_data_filtering"
+        }
+      },
+      "mocking_requirements": ["Security middleware", "Audit service", "Rate limiter"],
+      "edge_cases": [
+        "IDOR (Insecure Direct Object Reference) attacks",
+        "Mass assignment vulnerabilities",
+        "Information disclosure in error messages",
+        "Weak authentication bypass attempts",
+        "Concurrent access race conditions"
+      ],
+      "priority": "critical"
+    }
+  ],
+  "metadata": {
+    "total_test_cases": 13,
+    "generated_at": "2025-10-27T15:05:00Z",
+    "generated_by": "test-strategist-agent"
+  }
+}

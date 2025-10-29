@@ -1,0 +1,830 @@
+{
+  "project_id": "550e8400-e29b-41d4-a716-446655440005",
+  "epic_id": "EP-001",
+  "test_cases": [
+    {
+      "test_case_id": "TC-001",
+      "task_id": "TASK-001",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test tenant model creation and validation with all required fields",
+      "test_steps": [
+        "Create tenant model instance with valid data (UUID, name, email, domain, status)",
+        "Verify all fields are properly set and accessible",
+        "Test validation constraints on required fields",
+        "Test JSONB config field handling with various data structures"
+      ],
+      "expected_result": "Tenant model created successfully with all validations working",
+      "test_data": {
+        "valid_tenant": {
+          "id": "550e8400-e29b-41d4-a716-446655440001",
+          "name": "Test Salon",
+          "email": "test@salon.com",
+          "domain": "test-salon",
+          "status": "active",
+          "config": {"theme": "dark", "timezone": "UTC"}
+        },
+        "invalid_tenant": {
+          "name": "",
+          "email": "invalid-email"
+        }
+      },
+      "mocking_requirements": ["Database connection"],
+      "edge_cases": [
+        "Empty tenant name",
+        "Invalid email format",
+        "Null domain value",
+        "Invalid status value",
+        "Malformed JSONB config"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-002",
+      "task_id": "TASK-001",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test complete tenant database schema migration and table creation",
+      "test_steps": [
+        "Execute migration script 001_create_tenants_table.sql",
+        "Verify tenants table exists with correct structure",
+        "Validate all column types and constraints",
+        "Check indexes are created correctly",
+        "Test foreign key constraints if applicable"
+      ],
+      "expected_result": "Database schema created successfully with all tables, columns, indexes, and constraints",
+      "test_data": {
+        "migration_file": "001_create_tenants_table.sql",
+        "expected_columns": ["id", "name", "email", "domain", "status", "config", "created_at", "updated_at"]
+      },
+      "mocking_requirements": [],
+      "edge_cases": [
+        "Migration rollback scenarios",
+        "Migration on existing database",
+        "Partial migration failure recovery"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-003",
+      "task_id": "TASK-002",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test tenant registration service business logic and validation",
+      "test_steps": [
+        "Test tenant registration with valid input data",
+        "Test duplicate email detection logic",
+        "Test duplicate domain detection logic",
+        "Test input validation for all required fields",
+        "Test password hashing functionality with bcrypt",
+        "Test email verification token generation"
+      ],
+      "expected_result": "Tenant registration service properly validates input, prevents duplicates, and generates secure tokens",
+      "test_data": {
+        "valid_registration": {
+          "business_name": "Test Salon LLC",
+          "email": "register@test.com",
+          "password": "SecurePass123!",
+          "phone": "+1234567890"
+        },
+        "duplicate_email": {
+          "email": "existing@test.com"
+        }
+      },
+      "mocking_requirements": ["Database queries", "Email service", "Password hashing"],
+      "edge_cases": [
+        "Email with different case sensitivity",
+        "Password with special characters",
+        "Very long business name",
+        "Invalid phone number format"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-004",
+      "task_id": "TASK-002",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test complete tenant registration API endpoint workflow",
+      "test_steps": [
+        "Send POST request to /api/tenants/register with valid data",
+        "Verify response status is 201 and contains tenant_id",
+        "Check that verification email is sent to correct address",
+        "Verify tenant is created in database with hashed password",
+        "Test rate limiting with multiple rapid requests",
+        "Test error responses for invalid input"
+      ],
+      "expected_result": "API successfully processes valid registrations, prevents spam, and integrates with email service",
+      "test_data": {
+        "api_endpoint": "/api/tenants/register",
+        "request_body": {
+          "business_name": "Integration Test Salon",
+          "email": "integration@test.com",
+          "password": "TestPass123!",
+          "phone": "+1987654321"
+        }
+      },
+      "mocking_requirements": ["Email service", "Rate limiting middleware", "Database"],
+      "edge_cases": [
+        "Concurrent registration attempts",
+        "Rate limiting threshold exceeded",
+        "Email service failure scenarios",
+        "Database connection issues"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-005",
+      "task_id": "TASK-002",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "test_type": "e2e",
+      "description": "Test complete tenant registration flow from user perspective",
+      "test_steps": [
+        "Navigate to registration page",
+        "Fill in all required fields with valid data",
+        "Submit registration form",
+        "Verify success message and email confirmation requirement",
+        "Check email inbox for verification link",
+        "Click verification link and confirm account activation",
+        "Attempt login with newly created credentials"
+      ],
+      "expected_result": "User can complete entire registration process and successfully log in",
+      "test_data": {
+        "registration_form_data": {
+          "business_name": "E2E Test Salon",
+          "email": "e2e@test.com",
+          "password": "E2ETestPass123!",
+          "phone": "+1122334455"
+        }
+      },
+      "mocking_requirements": ["Email service", "Browser automation"],
+      "edge_cases": [
+        "Browser refresh during registration",
+        "Navigation away and back to form",
+        "Email verification link expiration",
+        "Multiple registration attempts"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-006",
+      "task_id": "TASK-003",
+      "story_id": "US-002",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test JWT token service generation and validation with RS256",
+      "test_steps": [
+        "Generate RSA key pair for JWT operations",
+        "Test access token generation with tenant context",
+        "Test refresh token generation with proper expiration",
+        "Test token validation and payload extraction",
+        "Test token expiration handling",
+        "Test malformed token rejection"
+      ],
+      "expected_result": "JWT service securely generates and validates tokens with RS256 encryption",
+      "test_data": {
+        "token_payload": {
+          "user_id": "550e8400-e29b-41d4-a716-446655440002",
+          "tenant_id": "550e8400-e29b-41d4-a716-446655440001",
+          "role": "owner",
+          "permissions": ["read", "write", "admin"]
+        }
+      },
+      "mocking_requirements": ["Key generation utilities", "Crypto functions"],
+      "edge_cases": [
+        "Token tampering attempts",
+        "Expired token validation",
+        "Invalid signature detection",
+        "Malformed payload handling"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-007",
+      "task_id": "TASK-003",
+      "story_id": "US-002",
+      "epic_id": "EP-001",
+      "test_type": "security",
+      "description": "Test JWT token security vulnerabilities and attack scenarios",
+      "test_steps": [
+        "Test token brute force resistance",
+        "Test algorithm confusion attacks",
+        "Test key substitution attacks",
+        "Test token replay attack prevention",
+        "Test token payload manipulation detection",
+        "Test key rotation without service interruption"
+      ],
+      "expected_result": "JWT implementation resists common security attacks and maintains integrity",
+      "test_data": {
+        "malicious_tokens": [
+          "none_algorithm_token",
+          "tampered_signature_token",
+          "expired_replayed_token"
+        ]
+      },
+      "mocking_requirements": ["Security testing tools", "Attack simulation"],
+      "edge_cases": [
+        "Zero-day cryptographic vulnerabilities",
+        "Key compromise scenarios",
+        "Clock skew in expiration validation"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-008",
+      "task_id": "TASK-004",
+      "story_id": "US-002",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test refresh token management service with rotation and security",
+      "test_steps": [
+        "Test refresh token generation with device tracking",
+        "Test token rotation on each refresh request",
+        "Test token hash storage and validation",
+        "Test token revocation and blacklisting",
+        "Test concurrent session management",
+        "Test expired token cleanup"
+      ],
+      "expected_result": "Refresh token service securely manages tokens with rotation and proper lifecycle",
+      "test_data": {
+        "refresh_token_data": {
+          "user_id": "550e8400-e29b-41d4-a716-446655440002",
+          "device_id": "device-12345",
+          "expires_in": 604800
+        }
+      },
+      "mocking_requirements": ["Redis for blacklisting", "Database operations", "Crypto functions"],
+      "edge_cases": [
+        "Multiple concurrent refresh requests",
+        "Token reuse after rotation",
+        "Device fingerprint changes",
+        "Redis connectivity issues"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-009",
+      "task_id": "TASK-004",
+      "story_id": "US-002",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test refresh token API endpoint with automatic token refresh",
+      "test_steps": [
+        "Send POST request to /api/auth/refresh with valid refresh token",
+        "Verify new access and refresh tokens are returned",
+        "Test token rotation (old refresh token becomes invalid)",
+        "Test HTTP-only cookie handling",
+        "Test error handling for invalid/expired refresh tokens",
+        "Test device tracking across multiple sessions"
+      ],
+      "expected_result": "API automatically refreshes tokens securely with proper rotation and device tracking",
+      "test_data": {
+        "api_endpoint": "/api/auth/refresh",
+        "valid_refresh_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..."
+      },
+      "mocking_requirements": ["HTTP cookie handling", "Redis blacklist", "Database operations"],
+      "edge_cases": [
+        "Refresh token expiration during request",
+        "Concurrent refresh attempts",
+        "Invalid device fingerprint",
+        "Network latency during refresh"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-010",
+      "task_id": "TASK-005",
+      "story_id": "US-003",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test RBAC role hierarchy and permission inheritance logic",
+      "test_steps": [
+        "Create role hierarchy with parent-child relationships",
+        "Test permission inheritance from parent roles",
+        "Test role assignment and validation",
+        "Test permission checking with cached results",
+        "Test tenant isolation in RBAC operations",
+        "Test system role protection mechanisms"
+      ],
+      "expected_result": "RBAC system properly handles role hierarchy, inheritance, and tenant isolation",
+      "test_data": {
+        "role_hierarchy": {
+          "owner": {
+            "inherits": null,
+            "permissions": ["*"]
+          },
+          "manager": {
+            "inherits": "owner",
+            "permissions": ["read", "write"]
+          },
+          "staff": {
+            "inherits": "manager",
+            "permissions": ["read"]
+          }
+        }
+      },
+      "mocking_requirements": ["Database queries", "Redis caching", "Permission validation"],
+      "edge_cases": [
+        "Circular inheritance prevention",
+        "Self-role assignment blocking",
+        "System role modification attempts",
+        "Cross-tenant role access"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-011",
+      "task_id": "TASK-005",
+      "story_id": "US-003",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test RBAC database schema and seed data creation",
+      "test_steps": [
+        "Execute RBAC migration 003_create_rbac_tables.sql",
+        "Verify all RBAC tables created with correct structure",
+        "Run RBAC seeder to create default roles and permissions",
+        "Validate default salon roles (Owner, Manager, Staff, Customer)",
+        "Test foreign key constraints between tables",
+        "Verify unique constraints and indexes"
+      ],
+      "expected_result": "RBAC database schema created successfully with proper seed data",
+      "test_data": {
+        "migration_file": "003_create_rbac_tables.sql",
+        "seeder_file": "rbac.seeder.ts",
+        "expected_tables": ["roles", "permissions", "role_permissions", "user_roles"]
+      },
+      "mocking_requirements": [],
+      "edge_cases": [
+        "Migration on existing data",
+        "Seeder execution failure recovery",
+        "Constraint violation handling"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-012",
+      "task_id": "TASK-006",
+      "story_id": "US-003",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test RBAC middleware for route protection and permission validation",
+      "test_steps": [
+        "Create mock request with user context and permissions",
+        "Test middleware allows access with valid permissions",
+        "Test middleware denies access with insufficient permissions",
+        "Test resource-level permission validation",
+        "Test caching behavior for permission checks",
+        "Test audit logging for permission decisions"
+      ],
+      "expected_result": "RBAC middleware correctly protects routes and logs all access attempts",
+      "test_data": {
+        "mock_request": {
+          "user": {
+            "id": "550e8400-e29b-41d4-a716-446655440002",
+            "tenant_id": "550e8400-e29b-41d4-a716-446655440001",
+            "roles": ["manager"]
+          }
+        },
+        "required_permission": "appointments:write"
+      },
+      "mocking_requirements": ["Express request/response objects", "Redis cache", "Audit service"],
+      "edge_cases": [
+        "Missing user context in request",
+        "Malformed permission strings",
+        "Cache miss scenarios",
+        "Database connectivity issues"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-013",
+      "task_id": "TASK-006",
+      "story_id": "US-003",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test complete RBAC workflow with role management APIs",
+      "test_steps": [
+        "Create new role via POST /api/roles with valid data",
+        "Assign permissions to the role",
+        "Assign role to user via POST /api/users/{userId}/roles",
+        "Test access to protected endpoints with new role",
+        "Test role revocation and permission removal",
+        "Verify audit trail for all RBAC operations"
+      ],
+      "expected_result": "RBAC APIs work end-to-end with proper permission enforcement and audit logging",
+      "test_data": {
+        "new_role": {
+          "name": "Senior Stylist",
+          "description": "Senior stylist with advanced permissions",
+          "parent_role_id": "staff-role-id"
+        }
+      },
+      "mocking_requirements": ["API endpoints", "Database operations", "Audit logging"],
+      "edge_cases": [
+        "Concurrent role modifications",
+        "Role assignment to non-existent user",
+        "Permission assignment conflicts"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-014",
+      "task_id": "TASK-007",
+      "story_id": "US-004",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test OAuth 2.0 strategy implementations for Google and Facebook",
+      "test_steps": [
+        "Test Google OAuth strategy with valid authorization code",
+        "Test Facebook OAuth strategy with valid authorization code",
+        "Test profile data validation and sanitization",
+        "Test account linking logic for existing users",
+        "Test CSRF protection with state parameter",
+        "Test error handling for failed OAuth attempts"
+      ],
+      "expected_result": "OAuth strategies correctly authenticate users and handle edge cases",
+      "test_data": {
+        "google_profile": {
+          "id": "123456789",
+          "email": "user@gmail.com",
+          "name": "Test User",
+          "picture": "https://example.com/photo.jpg"
+        },
+        "facebook_profile": {
+          "id": "987654321",
+          "email": "user@facebook.com",
+          "name": "Test User",
+          "picture": "https://example.com/photo.jpg"
+        }
+      },
+      "mocking_requirements": ["Passport.js strategies", "OAuth provider APIs", "Social account models"],
+      "edge_cases": [
+        "Invalid authorization codes",
+        "Expired OAuth tokens",
+        "Missing profile fields",
+        "Duplicate social accounts"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-015",
+      "task_id": "TASK-007",
+      "story_id": "US-004",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test complete OAuth flow for social authentication",
+      "test_steps": [
+        "Initiate OAuth flow via GET /api/auth/google",
+        "Complete OAuth callback with valid authorization code",
+        "Verify user account creation or linking",
+        "Test JWT token generation for social login",
+        "Test social account data storage in database",
+        "Repeat process for Facebook OAuth"
+      ],
+      "expected_result": "Complete OAuth flow works for both providers with proper account management",
+      "test_data": {
+        "oauth_endpoints": [
+          "/api/auth/google",
+          "/api/auth/google/callback",
+          "/api/auth/facebook",
+          "/api/auth/facebook/callback"
+        ]
+      },
+      "mocking_requirements": ["OAuth provider simulators", "Database operations", "JWT service"],
+      "edge_cases": [
+        "OAuth provider rate limiting",
+        "Network timeouts during OAuth flow",
+        "User denies authorization",
+        "Account linking conflicts"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-016",
+      "task_id": "TASK-008",
+      "story_id": "US-005",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test TOTP token generation and validation using speakeasy",
+      "test_steps": [
+        "Generate TOTP secret for user",
+        "Test TOTP token generation with current time",
+        "Test TOTP token validation with correct codes",
+        "Test TOTP token rejection with incorrect codes",
+        "Test time window tolerance (±1 step)",
+        "Test backup code generation and validation"
+      ],
+      "expected_result": "TOTP service correctly generates and validates tokens with proper security",
+      "test_data": {
+        "totp_secret": "JBSWY3DPEHPK3PXP",
+        "valid_codes": ["123456", "234567", "345678"],
+        "backup_codes": ["ABCD1234", "EFGH5678", "IJKL9012"]
+      },
+      "mocking_requirements": ["Speakeasy library", "Time utilities", "Encryption services"],
+      "edge_cases": [
+        "Clock synchronization issues",
+        "Time window edge cases",
+        "Invalid secret format",
+        "Backup code reuse prevention"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-017",
+      "task_id": "TASK-008",
+      "story_id": "US-005",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test MFA setup and verification workflows with TOTP and SMS",
+      "test_steps": [
+        "Setup TOTP via POST /api/mfa/setup-totp",
+        "Verify TOTP setup with valid 6-digit code",
+        "Setup SMS MFA with phone number verification",
+        "Test SMS OTP sending via Twilio integration",
+        "Verify MFA during login process",
+        "Test backup code recovery process"
+      ],
+      "expected_result": "Complete MFA workflows work for both TOTP and SMS with proper verification",
+      "test_data": {
+        "totp_setup": {
+          "verification_code": "123456"
+        },
+        "sms_verification": {
+          "phone_number": "+1234567890",
+          "verification_code": "654321"
+        }
+      },
+      "mocking_requirements": ["Twilio API", "TOTP service", "SMS service", "Database operations"],
+      "edge_cases": [
+        "Twilio API failures",
+        "Invalid phone number formats",
+        "Rate limiting on MFA attempts",
+        "Backup code exhaustion"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-018",
+      "task_id": "TASK-008",
+      "story_id": "US-005",
+      "epic_id": "EP-001",
+      "test_type": "security",
+      "description": "Test MFA security features and attack resistance",
+      "test_steps": [
+        "Test brute force resistance with repeated failed attempts",
+        "Test rate limiting on MFA verification endpoints",
+        "Test backup code guessing resistance",
+        "Test MFA bypass attempt prevention",
+        "Test secure storage of MFA secrets",
+        "Test MFA enforcement for admin accounts"
+      ],
+      "expected_result": "MFA implementation resists common attacks and enforces security policies",
+      "test_data": {
+        "attack_scenarios": [
+          "brute_force_6_digit_codes",
+          "backup_code_exhaustion",
+          "mfa_bypass_attempts"
+        ]
+      },
+      "mocking_requirements": ["Security testing tools", "Rate limiting middleware", "Attack simulation"],
+      "edge_cases": [
+        "Coordinated brute force attacks",
+        "MFA secret compromise scenarios",
+          "Rate limiting bypass attempts"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-019",
+      "task_id": "TASK-009",
+      "story_id": "US-006",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test session management service with device fingerprinting",
+      "test_steps": [
+        "Create session with device fingerprint and IP tracking",
+        "Test sliding session expiration with activity updates",
+        "Test concurrent session limit enforcement",
+        "Test session validation and lookup",
+        "Test device fingerprinting algorithms",
+        "Test session cleanup and maintenance"
+      ],
+      "expected_result": "Session service properly manages sessions with security features",
+      "test_data": {
+        "session_data": {
+          "user_id": "550e8400-e29b-41d4-a716-446655440002",
+          "device_fingerprint": "fp_abc123",
+          "ip_address": "192.168.1.100",
+          "user_agent": "Mozilla/5.0..."
+        }
+      },
+      "mocking_requirements": ["Redis session storage", "Device fingerprinting", "Database operations"],
+      "edge_cases": [
+        "Device fingerprint changes",
+        "IP address changes during session",
+        "Concurrent session limit reached",
+        "Session storage failures"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-020",
+      "task_id": "TASK-009",
+      "story_id": "US-006",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test session management APIs and concurrent session handling",
+      "test_steps": [
+        "Create multiple sessions for same user via different devices",
+        "Test session listing via GET /api/sessions",
+        "Test session revocation via DELETE /api/sessions/{sessionId}",
+        "Test all session revocation via DELETE /api/sessions/all",
+        "Test concurrent session limit enforcement",
+        "Test session timeout and automatic cleanup"
+      ],
+      "expected_result": "Session management APIs work correctly with proper security controls",
+      "test_data": {
+        "multiple_sessions": [
+          {"device_id": "device1", "ip": "192.168.1.100"},
+          {"device_id": "device2", "ip": "192.168.1.101"},
+          {"device_id": "device3", "ip": "192.168.1.102"}
+        ]
+      },
+      "mocking_requirements": ["API endpoints", "Session middleware", "Redis operations"],
+      "edge_cases": [
+        "Session revocation during active use",
+        "Maximum concurrent sessions exceeded",
+        "Session database corruption recovery"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-021",
+      "task_id": "TASK-010",
+      "story_id": "US-006",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test session anomaly detection algorithms and security monitoring",
+      "test_steps": [
+        "Test geographic location tracking for IP addresses",
+        "Test anomaly detection for unusual login patterns",
+        "Test suspicious activity identification algorithms",
+        "Test automated session blocking triggers",
+        "Test security alert generation and delivery",
+        "Test audit logging for security events"
+      ],
+      "expected_result": "Security monitoring correctly identifies anomalies and triggers appropriate responses",
+      "test_data": {
+        "anomaly_scenarios": [
+          "login_from_different_country",
+          "multiple_failed_login_attempts",
+          "unusual_access_patterns",
+          "concurrent_sessions_from_different_ips"
+        ]
+      },
+      "mocking_requirements": ["Geo-location services", "Anomaly detection algorithms", "Alert systems"],
+      "edge_cases": [
+        "VPN and proxy detection",
+        "False positive minimization",
+        "High-volume alert throttling"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-022",
+      "task_id": "TASK-010",
+      "story_id": "US-006",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test security monitoring dashboard and alert system integration",
+      "test_steps": [
+        "Generate suspicious session activities for testing",
+        "Test security dashboard data via GET /api/security/sessions/anomalies",
+        "Test automated session blocking via POST /api/security/sessions/block",
+        "Verify real-time alerts are sent for security events",
+        "Test audit trail completeness and accuracy",
+        "Test security event escalation procedures"
+      ],
+      "expected_result": "Security monitoring provides comprehensive visibility and automated responses",
+      "test_data": {
+        "security_events": [
+          {"type": "unusual_location", "severity": "medium"},
+          {"type": "brute_force_attempt", "severity": "high"},
+          {"type": "concurrent_sessions", "severity": "low"}
+        ]
+      },
+      "mocking_requirements": ["Security APIs", "Alert delivery systems", "Audit logging"],
+      "edge_cases": [
+        "Alert system failures",
+        "High volume security events",
+        "False positive handling"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-023",
+      "task_id": "TASK-001",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "test_type": "performance",
+      "description": "Test tenant database operations performance under load",
+      "test_steps": [
+        "Create 1000 tenants concurrently",
+        "Measure tenant lookup by email performance",
+        "Test tenant search with various filters",
+        "Monitor database query execution times",
+        "Verify index effectiveness for tenant queries",
+        "Test concurrent tenant registration performance"
+      ],
+      "expected_result": "Tenant operations maintain <200ms response time under 1000 concurrent requests",
+      "test_data": {
+        "load_test": {
+          "concurrent_users": 1000,
+          "operations_per_user": 10,
+          "expected_response_time_ms": 200
+        }
+      },
+      "mocking_requirements": ["Load testing tools", "Performance monitoring"],
+      "edge_cases": [
+        "Database connection pool exhaustion",
+        "High memory usage scenarios",
+        "Network latency under load"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-024",
+      "task_id": "TASK-004",
+      "story_id": "US-002",
+      "epic_id": "EP-001",
+      "test_type": "performance",
+      "description": "Test JWT token generation and validation performance at scale",
+      "test_steps": [
+        "Generate 10,000 JWT tokens consecutively",
+        "Validate 10,000 JWT tokens consecutively",
+        "Measure token refresh operation performance",
+        "Test concurrent token operations (1000 simultaneous)",
+        "Monitor memory usage during token operations",
+        "Verify Redis caching effectiveness for token blacklist"
+      ],
+      "expected_result": "Token operations maintain <50ms response time under high concurrency",
+      "test_data": {
+        "performance_targets": {
+          "token_generation_ms": 20,
+          "token_validation_ms": 10,
+          "token_refresh_ms": 30,
+          "concurrent_operations": 1000
+        }
+      },
+      "mocking_requirements": ["Performance profiling tools", "Load testing framework"],
+      "edge_cases": [
+        "Memory leaks in token operations",
+        "Redis performance degradation",
+        "High CPU usage during crypto operations"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-025",
+      "task_id": "TASK-006",
+      "story_id": "US-003",
+      "epic_id": "EP-001",
+      "test_type": "performance",
+      "description": "Test RBAC permission checking performance with caching",
+      "test_steps": [
+        "Test permission checking with cached results",
+        "Test permission checking with cache misses",
+        "Measure cache hit ratio optimization",
+        "Test concurrent permission validation (1000 requests)",
+        "Monitor Redis performance under load",
+        "Verify permission cache TTL effectiveness"
+      ],
+      "expected_result": "Permission checks maintain <10ms response time with 95%+ cache hit ratio",
+      "test_data": {
+        "performance_metrics": {
+          "cached_check_ms": 5,
+          "uncached_check_ms": 50,
+          "cache_hit_ratio_target": 0.95,
+          "concurrent_checks": 1000
+        }
+      },
+      "mocking_requirements": ["Redis monitoring", "Performance profiling", "Load testing"],
+      "edge_cases": [
+        "Cache invalidation storms",
+        "Redis memory exhaustion",
+        "Permission lookup complexity spikes"
+      ],
+      "priority": "medium"
+    }
+  ],
+  "metadata": {
+    "total_test_cases": 25,
+    "generated_at": "2025-10-27T12:30:00Z",
+    "generated_by": "test-strategist-agent"
+  }
+}

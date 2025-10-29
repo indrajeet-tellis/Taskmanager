@@ -21,11 +21,12 @@ Your job is to:
 ## INPUT
 
 Read:
-- `Backend_outputs/technical-tasks.json`
+- `outputs/backend/architecture-constraints.json`
+- `outputs/backend/tasks/epic1_tasks.json`, `epic2_tasks.json`, etc.
 
 ## OUTPUT
 
-Generate: `Backend_outputs/backend-api-summary.json`
+Generate: `outputs/backend/backend-api-summary.json`
 Must conform to: `schemas/backend-api-summary.schema.json`
 
 ## INSTRUCTIONS

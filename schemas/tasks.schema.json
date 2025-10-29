@@ -3,7 +3,18 @@
   "title": "Technical Tasks Schema",
   "description": "Schema for technical tasks generated from user stories",
   "type": "object",
+  "required": ["project_id", "epic_id", "tasks", "metadata"],
   "properties": {
+    "project_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Unique project identifier (UUID v4)"
+    },
+    "epic_id": {
+      "type": "string",
+      "pattern": "^EP-[0-9]{3,}$",
+      "description": "Epic ID this file belongs to"
+    },
     "tasks": {
       "type": "array",
       "items": {
@@ -16,7 +27,8 @@
           "description",
           "acceptance_criteria",
           "implementation_steps",
-          "branch_name"
+          "branch_name",
+          "status"
         ],
         "properties": {
           "task_id": {
@@ -44,6 +56,12 @@
             "type": "string",
             "pattern": "^feature/[a-z0-9-]+$",
             "description": "Git branch name for this task (e.g., feature/user-auth-registration)"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "in_progress", "completed", "blocked", "cancelled"],
+            "default": "pending",
+            "description": "Current status of the task (default: pending)"
           },
           "description": {
             "type": "string",

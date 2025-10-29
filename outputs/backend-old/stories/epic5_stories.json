@@ -1,0 +1,251 @@
+{
+  "project_id": "550e8400-e29b-41d4-a716-446655440005",
+  "epic_id": "EP-005",
+  "user_stories": [
+    {
+      "story_id": "US-027",
+      "epic_id": "EP-005",
+      "title": "Service Catalog Management with Pricing and Duration",
+      "user_story": "As a salon owner, I want to create and manage a comprehensive service catalog with pricing, duration, and descriptions, so that I can accurately represent my offerings and streamline bookings",
+      "acceptance_criteria": [
+        "Given I am setting up my salon, when I create services, then I should be able to define service name, description, duration, and pricing",
+        "Given I offer variations of services, when I configure services, then I should be able to add multiple options with different prices and durations",
+        "Given I need to update pricing, when I change service prices, then future bookings should use new prices while existing bookings maintain original pricing",
+        "Given I have seasonal promotions, when I create temporary pricing, then I should be able to set start and end dates for promotional pricing",
+        "Given I am managing services, when I view the catalog, then I should see service categories, availability, and booking statistics"
+      ],
+      "definition_of_done": [
+        "Service catalog management API with full CRUD operations",
+        "Service categorization and organization system implemented",
+        "Pricing history and versioning system created",
+        "Promotional pricing and discount management built",
+        "Service availability and scheduling integration",
+        "Service analytics and usage reporting developed",
+        "Comprehensive testing for service catalog operations"
+      ],
+      "dependencies": ["US-021"],
+      "priority": "critical",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement service catalog database schema with hierarchical categories",
+        "Add service pricing history tracking with temporal queries",
+        "Design flexible service attribute system for custom properties",
+        "Implement service availability calculation integration",
+        "Add service dependency management (prerequisites, combinations)",
+        "Consider performance for service catalog queries with filtering"
+      ]
+    },
+    {
+      "story_id": "US-028",
+      "epic_id": "EP-005",
+      "title": "Staff Work Hours, Breaks, and Time-Off Management",
+      "user_story": "As a salon manager, I want to manage staff schedules including work hours, breaks, and time-off requests, so that I can ensure proper coverage and compliance with labor regulations",
+      "acceptance_criteria": [
+        "Given I am creating staff schedules, when I set work hours, then I should be able to define regular weekly schedules with recurring patterns",
+        "Given I need to manage breaks, when I configure schedules, then I should be able to add mandatory break times between appointments",
+        "Given a staff member requests time off, when they submit a request, then I should be able to approve or deny it with reason",
+        "Given I am managing availability, when staff take time off, then their availability should automatically be updated in the booking system",
+        "Given I need to track hours, when I view reports, then I should see scheduled hours, actual hours worked, and overtime calculations"
+      ],
+      "definition_of_done": [
+        "Staff schedule management system with recurring patterns",
+        "Break time management and integration with booking system",
+        "Time-off request workflow with approval process implemented",
+        "Availability synchronization across all scheduling systems",
+        "Hours tracking and overtime calculation system built",
+        "Labor law compliance checking and validation created",
+        "Testing for various scheduling and time-off scenarios"
+      ],
+      "dependencies": ["US-024"],
+      "priority": "high",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement recurring schedule pattern engine using RRULE format",
+        "Add break time calculation integration with service durations",
+        "Design time-off request workflow with notification system",
+        "Implement availability calculation with schedule and time-off integration",
+        "Add labor law compliance checking for maximum hours and breaks",
+        "Consider performance for availability calculations across multiple staff"
+      ]
+    },
+    {
+      "story_id": "US-029",
+      "epic_id": "EP-005",
+      "title": "Room and Equipment Resource Allocation",
+      "user_story": "As a salon owner, I want to manage room and equipment resources and assign them to appointments, so that I can optimize space utilization and prevent double-booking of resources",
+      "acceptance_criteria": [
+        "Given I am setting up my salon, when I configure resources, then I should be able to define rooms, equipment, and their capacities",
+        "Given I am booking appointments, when I select services, then the system should automatically reserve required rooms and equipment",
+        "Given a resource is being maintained, when I mark it as unavailable, then it should not be assigned to new appointments",
+        "Given I have multiple similar resources, when booking services, then the system should automatically select the best available resource",
+        "Given I need to analyze usage, when I view reports, then I should see resource utilization rates and scheduling efficiency"
+      ],
+      "definition_of_done": [
+        "Resource management system for rooms and equipment implemented",
+        "Resource assignment and reservation engine created",
+        "Resource availability tracking and status management built",
+        "Resource optimization and utilization analysis developed",
+        "Resource maintenance scheduling and conflict prevention",
+        "Resource capacity and constraint management system",
+        "Testing for resource allocation scenarios"
+      ],
+      "dependencies": ["US-009"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement resource database schema with availability tracking",
+        "Add resource constraint validation for booking system",
+        "Design resource optimization algorithm for efficient allocation",
+        "Implement resource maintenance scheduling with conflict prevention",
+        "Add resource utilization analytics and reporting system",
+        "Consider performance for resource availability calculations"
+      ]
+    },
+    {
+      "story_id": "US-030",
+      "epic_id": "EP-005",
+      "title": "Custom Business Rules and Validation Engine",
+      "user_story": "As a salon owner, I want to define custom business rules and validations, so that I can enforce specific policies and procedures unique to my salon operations",
+      "acceptance_criteria": [
+        "Given I want to enforce booking policies, when I create rules, then I should be able to define conditions like 'minimum booking time' or 'advance booking required'",
+        "Given I need custom validations, when I configure rules, then I should be able to set conditions based on customer type, service, or time of day",
+        "Given I am managing promotions, when I create business rules, then I should be able to define eligibility criteria and automatic discounts",
+        "Given rules conflict with each other, when validation runs, then the system should resolve conflicts based on priority settings",
+        "Given I need to test rules, when I create new validations, then I should be able to test them with sample scenarios before activation"
+      ],
+      "definition_of_done": [
+        "Business rule engine with configurable conditions and actions",
+        "Rule creation and management interface with testing tools",
+        "Rule conflict detection and resolution system implemented",
+        "Rule priority and execution order management built",
+        "Rule testing and validation framework developed",
+        "Rule performance monitoring and optimization system",
+        "Comprehensive testing for rule engine scenarios"
+      ],
+      "dependencies": ["US-027"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement rule engine using pattern matching or decision tree approach",
+        "Add rule definition language for complex business logic",
+        "Design rule execution caching for performance optimization",
+        "Implement rule versioning and rollback capabilities",
+        "Add rule performance monitoring and optimization tools",
+        "Consider security implications of custom business rules"
+      ]
+    },
+    {
+      "story_id": "US-031",
+      "epic_id": "EP-005",
+      "title": "Trigger-Based Workflow Automation",
+      "user_story": "As a salon manager, I want to automate routine tasks and communications based on specific triggers, so that I can improve efficiency and ensure consistent customer service",
+      "acceptance_criteria": [
+        "Given I want to automate reminders, when I configure triggers, then I should be able to set up automatic SMS/email reminders before appointments",
+        "Given appointments are cancelled, when this trigger occurs, then the system should automatically notify waitlist customers and staff",
+        "Given I need follow-up communications, when appointments are completed, then the system should automatically send review requests and care instructions",
+        "Given I am managing inventory, when products are used in services, then the system should automatically update stock levels and create reorder alerts",
+        "Given I want to automate reporting, when specific triggers occur, then the system should generate and send reports to designated recipients"
+      ],
+      "definition_of_done": [
+        "Workflow automation engine with trigger-action system",
+        "Pre-built workflow templates for common salon operations",
+        "Custom workflow creation and configuration interface",
+        "Workflow execution monitoring and error handling system",
+        "Workflow performance tracking and optimization tools",
+        "Integration with notification and communication systems",
+        "Testing for workflow automation scenarios"
+      ],
+      "dependencies": ["US-030"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement event-driven architecture for workflow triggers",
+        "Add workflow queue system for reliable execution",
+        "Design workflow definition format with conditional logic",
+        "Implement workflow retry and error recovery mechanisms",
+        "Add workflow execution monitoring and alerting system",
+        "Consider scalability for high-volume workflow processing"
+      ]
+    },
+    {
+      "story_id": "US-032",
+      "epic_id": "EP-005",
+      "title": "Policy Enforcement for Cancellations and No-Shows",
+      "user_story": "As a salon owner, I want to enforce consistent cancellation and no-show policies, so that I can protect my revenue and ensure fair treatment of all customers",
+      "acceptance_criteria": [
+        "Given I need to set cancellation policies, when I configure rules, then I should be able to define notice periods and fees for different services",
+        "Given a customer cancels an appointment, when they are within the cancellation window, then the appropriate fees should be automatically calculated and charged",
+        "Given a customer misses an appointment, when marked as no-show, then the system should apply no-show fees and update customer status",
+        "Given I have repeat offenders, when customers frequently cancel or no-show, then the system should automatically enforce stricter policies or restrict bookings",
+        "Given I need exceptions, when customers have valid reasons, then I should be able to override policy enforcement with proper documentation"
+      ],
+      "definition_of_done": [
+        "Cancellation policy configuration and management system",
+        "Automated fee calculation and processing for cancellations",
+        "No-show tracking and penalty enforcement system implemented",
+        "Customer behavior analysis and policy adjustment tools",
+        "Policy override workflow with approval process built",
+        "Policy compliance reporting and analytics developed",
+        "Testing for various cancellation and no-show scenarios"
+      ],
+      "dependencies": ["US-030"],
+      "priority": "high",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement policy rule engine with time-based calculations",
+        "Add fee calculation integration with payment system",
+        "Design customer behavior tracking and scoring system",
+        "Implement policy exception workflow with audit trail",
+        "Add policy effectiveness analytics and reporting",
+        "Consider legal compliance for cancellation policies"
+      ]
+    }
+  ],
+  "metadata": {
+    "total_stories": 6,
+    "generated_at": "2025-10-27T10:50:00Z",
+    "generated_by": "story-writer-agent"
+  }
+}

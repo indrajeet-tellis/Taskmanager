@@ -3,7 +3,18 @@
   "title": "User Stories Schema",
   "description": "Schema for INVEST-compliant user stories",
   "type": "object",
+  "required": ["project_id", "epic_id", "user_stories", "metadata"],
   "properties": {
+    "project_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Unique project identifier (UUID v4)"
+    },
+    "epic_id": {
+      "type": "string",
+      "pattern": "^EP-[0-9]{3,}$",
+      "description": "Epic ID this file belongs to"
+    },
     "user_stories": {
       "type": "array",
       "items": {

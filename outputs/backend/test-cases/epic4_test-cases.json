@@ -1,0 +1,376 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-004",
+  "test_cases": [
+    {
+      "test_case_id": "TC-004-001",
+      "task_id": "TASK-025",
+      "story_id": "US-024",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test payment gateway adapter pattern architecture with multiple provider support",
+      "test_steps": [
+        "Test Stripe adapter implementation for payment processing",
+        "Test PayPal adapter integration with proper error handling",
+        "Test Razorpay adapter for Asian market support",
+        "Test adapter pattern flexibility for new gateway additions",
+        "Test gateway health monitoring and failover mechanisms",
+        "Verify PCI DSS compliance in all payment flows"
+      ],
+      "expected_result": "Payment gateway architecture supports multiple providers with seamless failover",
+      "test_data": {
+        "payment_request": {
+          "amount": 99.99,
+          "currency": "USD",
+          "payment_method": "card",
+          "gateway_preference": "auto",
+          "customer_info": {
+            "email": "customer@example.com",
+            "name": "John Doe"
+          }
+        }
+      },
+      "mocking_requirements": ["Stripe SDK", "PayPal SDK", "Razorpay SDK", "Redis"],
+      "edge_cases": [
+        "Gateway service unavailability scenarios",
+        "Network timeout handling during payment processing",
+        "Invalid payment method scenarios",
+        "Currency conversion failures",
+        "Concurrent payment processing conflicts"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-004-002",
+      "task_id": "TASK-025",
+      "story_id": "US-024",
+      "epic_id": "EP-004",
+      "test_type": "integration",
+      "description": "Test payment processing API with multi-gateway support and error handling",
+      "test_steps": [
+        "POST /api/payments/process with different gateway preferences",
+        "Test automatic gateway selection based on region and currency",
+        "Test payment processing with credit card and bank transfer methods",
+        "Test payment failure handling and retry logic",
+        "Test idempotency key handling for duplicate payment prevention",
+        "Verify comprehensive payment logging and audit trails"
+      ],
+      "expected_result": "Payment processing API provides flexible gateway selection with robust error handling",
+      "test_data": {
+        "endpoints": {
+          "process_payment": "POST /api/payments/process",
+          "payment_status": "GET /api/payments/{paymentId}/status"
+        },
+        "payment_scenarios": ["successful_payment", "insufficient_funds", "gateway_timeout", "fraud_detection"]
+      },
+      "mocking_requirements": ["Payment orchestrator", "Gateway adapters", "Database"],
+      "edge_cases": [
+        "Payment gateway service timeouts",
+        "Invalid payment card information",
+        "Fraud detection triggering",
+        "Currency conversion edge cases",
+        "Concurrent payment processing for same amount"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-004-003",
+      "task_id": "TASK-026",
+      "story_id": "US-025",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test multi-currency conversion system with real-time exchange rates",
+      "test_steps": [
+        "Test real-time exchange rate fetching from multiple providers",
+        "Test currency conversion accuracy and fee calculation",
+        "Test historical exchange rate storage and retrieval",
+        "Test exchange rate update scheduling and automation",
+        "Test conversion caching with TTL management",
+        "Verify exchange rate fallback mechanisms for provider failures"
+      ],
+      "expected_result": "Currency conversion system provides accurate real-time rates with reliable fallbacks",
+      "test_data": {
+        "conversion_request": {
+          "amount": 100.00,
+          "from_currency": "USD",
+          "to_currency": "EUR",
+          "include_fees": true
+        }
+      },
+      "mocking_requirements": ["Exchange rate APIs", "Redis cache", "Database"],
+      "edge_cases": [
+        "Exchange rate API service unavailability",
+        "Extreme currency volatility scenarios",
+        "Invalid currency code handling",
+        "Large amount conversion precision",
+        "Historical rate data consistency"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-004-004",
+      "task_id": "TASK-027",
+      "story_id": "US-026",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test subscription management system with recurring billing automation",
+      "test_steps": [
+        "Test subscription plan creation and management",
+        "Test automated recurring billing with job scheduling",
+        "Test proration calculation for plan upgrades and downgrades",
+        "Test payment failure handling with retry logic",
+        "Test subscription lifecycle management (renewals, cancellations)",
+        "Test billing webhook processing and integration"
+      ],
+      "expected_result": "Subscription system provides reliable recurring billing with flexible plan management",
+      "test_data": {
+        "subscription_plan": {
+          "name": "Premium Salon Plan",
+          "price": 199.99,
+          "currency": "USD",
+          "billing_interval": "monthly",
+          "features": ["unlimited_appointments", "advanced_analytics"]
+        }
+      },
+      "mocking_requirements": ["Billing engine", "Job scheduler", "Webhook processor"],
+      "edge_cases": [
+        "Payment method expiration during subscription",
+        "Plan change billing calculation complexity",
+        "Concurrent billing job execution conflicts",
+        "Subscription pause and resume scenarios",
+        "Multi-currency subscription billing"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-004-005",
+      "task_id": "TASK-028",
+      "story_id": "US-027",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test automated invoice generation with customizable templates",
+      "test_steps": [
+        "Test PDF invoice generation with template rendering",
+        "Test customizable email template system with branding",
+        "Test multi-channel invoice delivery (email, portal, SMS)",
+        "Test invoice status tracking and payment reconciliation",
+        "Test accounting system integration for invoice synchronization",
+        "Test invoice audit trail and versioning system"
+      ],
+      "expected_result": "Invoice generation system creates professional invoices with reliable delivery tracking",
+      "test_data": {
+        "invoice_data": {
+          "customer_info": {
+            "name": "Jane Smith",
+            "email": "jane@example.com",
+            "billing_address": "123 Main St, City, State 12345"
+          },
+          "line_items": [
+            {
+              "service": "Hair Coloring",
+              "quantity": 1,
+              "unit_price": 150.00,
+              "total": 150.00
+            }
+          ],
+          "total_amount": 165.00,
+          "tax_amount": 15.00
+        }
+      },
+      "mocking_requirements": ["PDF generator", "Email service", "Accounting integration"],
+      "edge_cases": [
+        "Large invoice generation performance",
+        "Template rendering error handling",
+        "Email delivery failure scenarios",
+        "Invoice modification after generation",
+        "Multi-language invoice support"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-004-006",
+      "task_id": "TASK-029",
+      "story_id": "US-028",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test commission calculation engine with multiple pricing models",
+      "test_steps": [
+        "Test percentage-based commission calculation",
+        "Test flat-rate commission calculation",
+        "Test tiered commission structure implementation",
+        "Test tip distribution calculation with allocation policies",
+        "Test tax withholding and jurisdiction awareness",
+        "Test payroll system integration and data export"
+      ],
+      "expected_result": "Commission system provides accurate calculations with flexible pricing models",
+      "test_data": {
+        "commission_scenario": {
+          "staff_member": "stylist-123",
+          "service_revenue": 500.00,
+          "commission_structure": {
+            "type": "tiered",
+            "tiers": [
+              {"min": 0, "max": 200, "rate": 0.20},
+              {"min": 201, "max": 500, "rate": 0.25},
+              {"min": 501, "max": null, "rate": 0.30}
+            ]
+          },
+          "tip_amount": 75.00
+        }
+      },
+      "mocking_requirements": ["Tax calculation service", "Payroll integration"],
+      "edge_cases": [
+        "Complex commission rule conflicts",
+        "Tax calculation jurisdiction complexities",
+        "Tip distribution policy edge cases",
+        "Payroll data format compatibility",
+        "Commission dispute resolution scenarios"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-004-007",
+      "task_id": "TASK-030",
+      "story_id": "US-029",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test multi-jurisdiction tax calculation with compliance reporting",
+      "test_steps": [
+        "Test tax calculation for different service locations",
+        "Test automatic tax rate updates from multiple providers",
+        "Test tax exemption handling and validation",
+        "Test combination tax jurisdiction rules and exemptions",
+        "Test tax reporting and liability tracking",
+        "Test audit trail maintenance for tax calculations"
+      ],
+      "expected_result": "Tax calculation system provides accurate multi-jurisdiction support with compliance",
+      "test_data": {
+        "tax_scenario": {
+          "service_location": "California, USA",
+          "service_amount": 100.00,
+          "service_type": "hair_styling",
+          "customer_info": {
+            "tax_exempt": false,
+            "exemption_certificate": null
+          }
+        }
+      },
+      "mocking_requirements": ["Tax calculation APIs", "Tax database"],
+      "edge_cases": [
+        "Complex multi-jurisdiction tax scenarios",
+        "Tax rate update synchronization issues",
+        "Exemption certificate validation complexities",
+        "Tax calculation provider service failures",
+        "Historical tax rate accuracy requirements"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-004-008",
+      "task_id": "TASK-031",
+      "story_id": "US-030",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test refund processing system with approval workflows",
+      "test_steps": [
+        "Test partial and full refund processing workflows",
+        "Test refund policy enforcement and validation",
+        "Test chargeback management and documentation tracking",
+        "Test multi-gateway refund processing with fee handling",
+        "Test refund approval workflow with role-based permissions",
+        "Test refund audit trail and compliance reporting"
+      ],
+      "expected_result": "Refund system provides flexible processing with proper approval and documentation",
+      "test_data": {
+        "refund_request": {
+          "payment_transaction_id": "payment-123",
+          "amount": 50.00,
+          "reason": "Customer dissatisfaction",
+          "refund_type": "partial",
+          "approval_required": true
+        }
+      },
+      "mocking_requirements": ["Refund policy engine", "Approval workflow service"],
+      "edge_cases": [
+        "Refund policy conflict scenarios",
+        "Chargeback documentation completeness",
+        "Multi-gateway refund coordination",
+        "Refund fraud detection scenarios",
+        "Complex refund approval hierarchies"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-004-009",
+      "task_id": "TASK-032",
+      "story_id": "US-031",
+      "epic_id": "EP-004",
+      "test_type": "unit",
+      "description": "Test payment retry logic with dunning management system",
+      "test_steps": [
+        "Test intelligent retry algorithm with exponential backoff",
+        "Test automated dunning communication with template management",
+        "Test customer segmentation for different dunning strategies",
+        "Test payment recovery success rate optimization",
+        "Test customer service access management during payment issues",
+        "Test comprehensive retry analytics and reporting"
+      ],
+      "expected_result": "Payment retry system maximizes recovery with intelligent communication strategies",
+      "test_data": {
+        "retry_scenario": {
+          "failed_payment": "payment-456",
+          "retry_attempts": 0,
+          "customer_segment": "premium",
+          "dunning_strategy": "gentle_reminder"
+        }
+      },
+      "mocking_requirements": ["Retry scheduler", "Dunning communication service", "ML optimization"],
+      "edge_cases": [
+        "Customer communication preference conflicts",
+        "Retry strategy optimization accuracy",
+        "Payment service temporary unavailability",
+        "Customer response time variability",
+        "Large-scale retry processing performance"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-004-010",
+      "task_id": "TASK-025",
+      "story_id": "US-024",
+      "epic_id": "EP-004",
+      "test_type": "security",
+      "description": "Test payment system security and PCI DSS compliance",
+      "test_steps": [
+        "Test secure API key management with encryption at rest",
+        "Test payment data encryption and tokenization",
+        "Test PCI DSS compliance in all payment flows",
+        "Test fraud detection and prevention mechanisms",
+        "Test audit logging for all payment operations",
+        "Test rate limiting and DDoS protection for payment endpoints"
+      ],
+      "expected_result": "Payment system maintains security standards and compliance requirements",
+      "test_data": {
+        "security_tests": {
+          "pci_compliance": "payment_data_handling_validation",
+          "fraud_detection": "suspicious_transaction_patterns",
+          "data_encryption": "sensitive_payment_data_protection"
+        }
+      },
+      "mocking_requirements": ["Encryption service", "Fraud detection service", "Security monitoring"],
+      "edge_cases": [
+        "Payment data breach simulation",
+        "Fraud detection false positive handling",
+        "PCI DSS audit preparation scenarios",
+        "Advanced persistent threat detection",
+        "Payment system vulnerability scanning"
+      ],
+      "priority": "critical"
+    }
+  ],
+  "metadata": {
+    "total_test_cases": 10,
+    "generated_at": "2025-10-27T15:15:00Z",
+    "generated_by": "test-strategist-agent"
+  }
+}

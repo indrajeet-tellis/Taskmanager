@@ -1,0 +1,641 @@
+{
+  "project_id": "550e8400-e29b-41d4-a716-446655440005",
+  "epic_id": "EP-003",
+  "test_cases": [
+    {
+      "test_case_id": "TC-049",
+      "task_id": "TASK-021",
+      "story_id": "US-014",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test payment transaction model creation and validation with multi-gateway support",
+      "test_steps": [
+        "Create payment transaction with valid data (gateway, amount, currency, status)",
+        "Test payment transaction status transitions and validation",
+        "Test multi-currency support with proper decimal handling",
+        "Test gateway response storage and parsing",
+        "Test payment method relationship and validation",
+        "Test tenant isolation in payment transaction data access"
+      ],
+      "expected_result": "Payment transaction model handles multi-gateway data correctly with proper validation",
+      "test_data": {
+        "valid_transaction": {
+          "gateway": "stripe",
+          "gateway_transaction_id": "ch_1234567890",
+          "amount": 150.00,
+          "currency": "USD",
+          "status": "completed",
+          "payment_method_id": "pm_1234567890"
+        },
+        "invalid_transaction": {
+          "gateway": "invalid_gateway",
+          "amount": -50.00,
+          "currency": "INVALID"
+        }
+      },
+      "mocking_requirements": ["Database connection", "Gateway validators"],
+      "edge_cases": [
+        "Zero amount transactions",
+        "Negative amount handling",
+        "Invalid currency codes",
+        "Gateway-specific validation rules",
+        "Very large transaction amounts"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-050",
+      "task_id": "TASK-021",
+      "story_id": "US-014",
+      "epic_id": "EP-003",
+      "test_type": "integration",
+      "description": "Test payment database schema migration and multi-currency support",
+      "test_steps": [
+        "Execute migration 008_create_payments_schema.sql",
+        "Verify all payment tables created with correct structure",
+        "Test foreign key relationships between transactions, methods, refunds",
+        "Validate currency and exchange rate table functionality",
+        "Test multi-gateway transaction storage constraints",
+        "Check audit trail table completeness and constraints"
+      ],
+      "expected_result": "Payment database schema created successfully with multi-gateway and multi-currency support",
+      "test_data": {
+        "migration_file": "008_create_payments_schema.sql",
+        "expected_tables": ["payment_transactions", "payment_methods", "payment_refunds", "currencies", "exchange_rates"],
+        "test_currencies": ["USD", "EUR", "GBP", "JPY", "CAD"]
+      },
+      "mocking_requirements": [],
+      "edge_cases": [
+        "Migration on existing payment data",
+        "Foreign key constraint violations",
+        "Exchange rate data validation",
+        "Large dataset migration performance"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-051",
+      "task_id": "TASK-022",
+      "story_id": "US-014",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test payment gateway abstraction layer with unified interface",
+      "test_steps": [
+        "Test payment gateway factory pattern for provider selection",
+        "Test Stripe gateway integration with various payment methods",
+        "Test PayPal gateway integration with express checkout",
+        "Test Razorpay gateway integration with local payment methods",
+        "Test unified error handling across all gateways",
+        "Test payment method tokenization and storage"
+      ],
+      "expected_result": "Payment gateway abstraction provides consistent interface across all providers",
+      "test_data": {
+        "gateways": ["stripe", "paypal", "razorpay"],
+        "payment_methods": {
+          "stripe": ["credit_card", "digital_wallet"],
+          "paypal": ["express_checkout", "credit_card"],
+          "razorpay": ["upi", "credit_card", "net_banking"]
+        },
+        "test_amounts": [10.00, 150.50, 999.99]
+      },
+      "mocking_requirements": ["Gateway SDKs", "Tokenization service", "Error handlers"],
+      "edge_cases": [
+        "Gateway service unavailability",
+        "Invalid payment method tokens",
+        "Network timeout scenarios",
+        "Gateway-specific error codes"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-052",
+      "task_id": "TASK-022",
+      "story_id": "US-014",
+      "epic_id": "EP-003",
+      "test_type": "integration",
+      "description": "Test complete payment flow across multiple gateways with webhook processing",
+      "test_steps": [
+        "Process payment through Stripe gateway and verify transaction",
+        "Process payment through PayPal gateway and verify transaction",
+        "Process payment through Razorpay gateway and verify transaction",
+        "Test webhook processing for all gateway providers",
+        "Test payment method tokenization and recurring payments",
+        "Test payment failure handling and retry logic"
+      ],
+      "expected_result": "All payment gateways process transactions correctly with webhook integration",
+      "test_data": {
+        "payment_scenarios": [
+          {"gateway": "stripe", "amount": 100.00, "currency": "USD"},
+          {"gateway": "paypal", "amount": 75.50, "currency": "EUR"},
+          {"gateway": "razorpay", "amount": 5000.00, "currency": "INR"}
+        ],
+        "webhook_events": ["payment_succeeded", "payment_failed", "payment_refunded"]
+      },
+      "mocking_requirements": ["Gateway APIs", "Webhook handlers", "Payment service"],
+      "edge_cases": [
+        "Webhook signature validation failures",
+        "Duplicate webhook processing",
+        "Payment gateway service outages",
+        "Idempotency key conflicts"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-053",
+      "task_id": "TASK-023",
+      "story_id": "US-015",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test multi-currency payment processing with real-time exchange rates",
+      "test_steps": [
+        "Test currency conversion service accuracy and precision",
+        "Test exchange rate API integration and fallback mechanisms",
+        "Test foreign transaction fee calculation logic",
+        "Test currency-specific payment method routing",
+        "Test exchange rate caching and invalidation",
+        "Test multi-currency pricing system updates"
+      ],
+      "expected_result": "Multi-currency system handles conversions accurately with real-time rates",
+      "test_data": {
+        "conversion_scenarios": [
+          {"from": "USD", "to": "EUR", "amount": 100.00},
+          {"from": "GBP", "to": "JPY", "amount": 50.00},
+          {"from": "CAD", "to": "USD", "amount": 200.00}
+        ],
+        "fee_scenarios": [
+          {"currency": "USD", "foreign": false, "expected_fee": 0.00},
+          {"currency": "EUR", "foreign": true, "expected_fee": 2.50}
+        ]
+      },
+      "mocking_requirements": ["Exchange rate APIs", "Currency service", "Cache service"],
+      "edge_cases": [
+        "Exchange rate API failures",
+        "Invalid currency combinations",
+        "Extreme exchange rate volatility",
+        "Cache invalidation during conversions"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-054",
+      "task_id": "TASK-023",
+      "story_id": "US-015",
+      "epic_id": "EP-003",
+      "test_type": "integration",
+      "description": "Test multi-currency payment processing with compliance and reporting",
+      "test_steps": [
+        "Process payment in foreign currency with proper conversion",
+        "Test foreign transaction fee calculation and application",
+        "Test currency-specific payment gateway routing,
+        "Test exchange rate audit trail and reporting,
+        "Test currency volatility monitoring and alerts,
+        "Test compliance reporting for foreign transactions"
+      ],
+      "expected_result": "Multi-currency payments process correctly with compliance and monitoring",
+      "test_data": {
+        "foreign_payment": {
+          "original_currency": "EUR",
+          "base_currency": "USD",
+          "amount": 150.00,
+          "exchange_rate": 1.08
+        }
+      },
+      "mocking_requirements": ["Payment gateway service", "Currency service", "Compliance service"],
+      "edge_cases": [
+        "Exchange rate changes during payment",
+        "Unsupported currency combinations",
+        "Regulatory compliance failures",
+        "High volatility scenarios"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-055",
+      "task_id": "TASK-024",
+      "story_id": "US-016",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test subscription management system with flexible billing cycles",
+      "test_steps": [
+        "Test subscription plan creation and validation",
+        "Test subscription lifecycle management (create, pause, resume, cancel)",
+        "Test automated billing engine scheduling and execution",
+        "Test proration calculation for mid-cycle changes",
+        "Test trial period handling and conversion,
+        "Test subscription status transitions and validation"
+      ],
+      "expected_result": "Subscription system handles all lifecycle scenarios with accurate billing",
+      "test_data": {
+        "subscription_plans": [
+          {"name": "Basic", "billing_cycle": "monthly", "price": 29.99},
+          {"name": "Professional", "billing_cycle": "quarterly", "price": 79.99},
+          {"name": "Enterprise", "billing_cycle": "annually", "price": 299.99}
+        ],
+        "proration_scenarios": [
+          {"change": "upgrade", "days_remaining": 15, "expected_proration": true},
+          {"change": "downgrade", "days_remaining": 20, "expected_proration": true}
+        ]
+      },
+      "mocking_requirements": ["Billing engine", "Proration service", "Payment gateway"],
+      "edge_cases": [
+        "Subscription changes on billing anniversary",
+        "Failed payment retry scenarios",
+        "Trial conversion edge cases",
+        "Multiple subscription changes per cycle"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-056",
+      "task_id": "TASK-024",
+      "story_id": "US-016",
+      "epic_id": "EP-003",
+      "test_type": "integration",
+      "description": "Test automated billing engine with dunning management and payment processing",
+      "test_steps": [
+        "Test automated billing execution for multiple subscriptions",
+        "Test payment failure handling and retry logic with exponential backoff",
+        "Test dunning management workflow and customer notifications",
+        "Test subscription cancellation due to payment failures",
+        "Test billing engine performance under high subscription volume",
+        "Test billing analytics and revenue reporting accuracy"
+      ],
+      "expected_result": "Billing engine processes subscriptions reliably with intelligent retry logic",
+      "test_data": {
+        "billing_scenarios": [
+          {"subscriptions": 1000, "success_rate": 0.95, "expected_retries": 50},
+          {"subscriptions": 5000, "success_rate": 0.90, "expected_retries": 500}
+        ],
+        "retry_schedule": [1, 3, 7, 14] // days
+      },
+      "mocking_requirements": ["Billing scheduler", "Payment gateway", "Notification service", "Analytics service"],
+      "edge_cases": [
+        "Payment gateway service outages",
+        "High-volume billing processing",
+        "Concurrent billing conflicts",
+        "Subscription billing edge cases"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-057",
+      "task_id": "TASK-025",
+      "story_id": "US-017",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test invoice generation system with customizable templates and PDF output",
+      "test_steps": [
+        "Test invoice template engine with variable substitution",
+        "Test PDF generation service with professional layouts",
+        "Test tax calculation integration with multiple jurisdictions",
+        "Test invoice numbering system with sequential tracking",
+        "Test invoice item calculation and line item validation",
+        "Test multi-currency invoice generation and display"
+      ],
+      "expected_result": "Invoice system generates professional documents with accurate calculations",
+      "test_data": {
+        "invoice_templates": ["standard", "detailed", "minimal"],
+        "invoice_scenarios": [
+          {"items": 1, "tax_rate": 0.08, "expected_total": 108.00},
+          {"items": 5, "tax_rates": [0.08, 0.07], "expected_total_complex": true}
+        ]
+      },
+      "mocking_requirements": ["Template engine", "PDF generator", "Tax service"],
+      "edge_cases": [
+        "Complex tax scenarios with multiple jurisdictions",
+        "Very long invoice item lists",
+        "Special characters in templates",
+        "Multi-page invoice generation"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-058",
+      "task_id": "TASK-025",
+      "story_id": "US-017",
+      "epic_id": "EP-003",
+      "test_type": "integration",
+      "description": "Test complete invoice workflow from generation to delivery with tracking",
+      "test_steps": [
+        "Generate invoice from payment transaction automatically",
+        "Test invoice delivery via email with tracking pixels",
+        "Test invoice status updates (sent, viewed, paid, overdue),
+        "Test customer invoice access and download functionality,
+        "Test automated invoice generation for subscription billing,
+        "Test invoice analytics and reporting accuracy"
+      ],
+      "expected_result": "Complete invoice workflow works seamlessly with proper tracking and reporting",
+      "test_data": {
+        "delivery_methods": ["email", "sms", "portal"],
+        "tracking_events": ["sent", "delivered", "viewed", "paid"]
+      },
+      "mocking_requirements": ["Invoice service", "Email service", "Tracking service", "Analytics service"],
+      "edge_cases": [
+        "Email delivery failures",
+        "Invoice modification after sending",
+        "Customer access issues",
+        "High-volume invoice generation"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-059",
+      "task_id": "TASK-026",
+      "story_id": "US-018",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test commission calculation engine with flexible rules and tip distribution",
+      "test_steps": [
+        "Test commission calculation for percentage-based rules",
+        "Test commission calculation for fixed amount rules",
+        "Test tiered commission calculation with multiple thresholds",
+        "Test tip distribution algorithms (even split, service-based, time-based),
+        "Test commission dispute resolution workflow,
+        "Test staff earnings calculation and reporting accuracy"
+      ],
+      "expected_result": "Commission system calculates earnings accurately with flexible rule support",
+      "test_data": {
+        "commission_rules": [
+          {"type": "percentage", "rate": 0.15, "expected_commission": 15.00},
+          {"type": "fixed", "amount": 25.00, "expected_commission": 25.00},
+          {"type": "tiered", "tiers": [{"threshold": 100, "rate": 0.10}, {"threshold": 200, "rate": 0.15}]}
+        ],
+        "tip_scenarios": [
+          {"method": "even_split", "staff": 2, "tip": 20.00, "expected_each": 10.00},
+          {"method": "service_based", "services": [{"staff": "A", "portion": 0.6}, {"staff": "B", "portion": 0.4}]}
+        ]
+      },
+      "mocking_requirements": ["Commission engine", "Tip distribution service", "Earnings calculator"],
+      "edge_cases": [
+        "Commission rule conflicts and precedence",
+        "Zero commission scenarios",
+        "Negative tip handling",
+        "Complex multi-service appointments"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-060",
+      "task_id": "TASK-026",
+      "story_id": "US-018",
+      "epic_id": "EP-003",
+      "test_type": "integration",
+      "description": "Test complete staff compensation workflow with payroll integration",
+      "test_steps": [
+        "Calculate commissions from completed appointments and payments",
+        "Distribute tips from payment transactions automatically",
+        "Test commission dispute resolution and approval workflow,
+        "Generate staff earnings reports and payroll data export,
+        "Test performance analytics and commission optimization,
+        "Validate commission calculations against payment data"
+      ],
+      "expected_result": "Staff compensation system provides accurate calculations with smooth payroll integration",
+      "test_data": {
+        "payroll_periods": ["weekly", "bi-weekly", "monthly"],
+        "commission_scenarios": [
+          {"appointments": 20, "total_revenue": 2000.00, "expected_commission_range": [200.00, 400.00]}
+        ]
+      },
+      "mocking_requirements": ["Commission service", "Payroll integration", "Analytics service", "Approval workflow"],
+      "edge_cases": [
+        "Commission calculation disputes",
+        "Payroll export format changes",
+        "High-volume commission processing",
+        "Cross-period commission adjustments"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-061",
+      "task_id": "TASK-027",
+      "story_id": "US-019",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test multi-jurisdiction tax calculation system with complex scenarios",
+      "test_steps": [
+        "Test tax calculation for single jurisdiction scenarios",
+        "Test compound tax calculation for multiple jurisdictions",
+        "Test service-specific taxability and exemptions,
+        "Test real-time tax rate updates and validation,
+        "Test tax audit trail and compliance documentation,
+        "Test tax reporting and filing preparation accuracy"
+      ],
+      "expected_result": "Tax system handles complex multi-jurisdiction scenarios with compliance support",
+      "test_data": {
+        "jurisdiction_scenarios": [
+          {"state": "CA", "rate": 0.0875, "expected_tax": 8.75},
+          {"combined": {"state": "NY", "rate": 0.04, "city": "NYC", "rate": 0.045}, "expected_compound": true}
+        ],
+        "exemption_scenarios": [
+          {"service": "haircut", "taxable": true},
+          {"service": "consultation", "taxable": false}
+        ]
+      },
+      "mocking_requirements": ["Tax calculation engine", "Rate service", "Compliance service"],
+      "edge_cases": [
+        "Overlapping tax jurisdictions",
+        "Tax rate change scenarios,
+        "Exemption certificate handling,
+        "Complex service taxability rules"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-062",
+      "task_id": "TASK-027",
+      "story_id": "US-019",
+      "epic_id": "EP-003",
+      "test_type": "integration",
+      "description": "Test tax system integration with payment processing and compliance reporting",
+      "test_steps": [
+        "Calculate and apply taxes during payment processing",
+        "Test tax reporting generation for filing periods",
+        "Test tax audit trail completeness and accuracy,
+        "Test compliance documentation generation,
+        "Test tax rate update propagation to existing calculations,
+        "Test multi-jurisdiction reporting accuracy"
+      ],
+      "expected_result": "Tax system integrates seamlessly with payments and provides compliance-ready reporting",
+      "test_data": {
+        "reporting_periods": ["monthly", "quarterly", "annually"],
+        "compliance_scenarios": [
+          {"jurisdiction": "CA", "report_type": "sales_tax", "required_fields": ["gross_sales", "taxable_sales", "tax_collected"]}
+        ]
+      },
+      "mocking_requirements": ["Tax service", "Payment service", "Reporting service", "Compliance service"],
+      "edge_cases": [
+        "Tax law changes and retroactive calculations",
+        "Cross-border tax scenarios",
+        "Audit request handling",
+        "Complex exemption scenarios"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-063",
+      "task_id": "TASK-028",
+      "story_id": "US-020",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test refund processing workflows with approval automation",
+      "test_steps": [
+        "Test refund request creation and validation logic",
+        "Test automated approval workflow based on configurable rules",
+        "Test refund fee calculation and deduction logic",
+        "Test multi-gateway refund processing integration",
+        "Test refund notification system for customers and staff",
+        "Test refund policy enforcement and validation"
+      ],
+      "expected_result": "Refund system processes requests efficiently with intelligent approval automation",
+      "test_data": {
+        "refund_scenarios": [
+          {"amount": 50.00, "policy": "auto_approve_under_100", "expected_approval": true},
+          {"amount": 500.00, "policy": "manual_approval_over_100", "expected_approval": false}
+        ],
+        "fee_scenarios": [
+          {"amount": 100.00, "fee_percent": 0.05, "expected_fee": 5.00},
+          {"amount": 25.00, "fee_fixed": 2.50, "expected_fee": 2.50}
+        ]
+      },
+      "mocking_requirements": ["Refund service", "Approval workflow", "Fee calculator", "Notification service"],
+      "edge_cases": [
+        "Refund amount exceeding original payment",
+        "Multiple refund requests for same transaction",
+        "Approval workflow conflicts",
+        "Gateway-specific refund limitations"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-064",
+      "task_id": "TASK-028",
+      "story_id": "US-020",
+      "epic_id": "EP-003",
+      "test_type": "integration",
+      "description": "Test complete refund workflow with multi-gateway processing and communication",
+      "test_steps": [
+        "Process refund request through automated approval workflow",
+        "Execute refund through appropriate payment gateway,
+        "Send refund notifications to customer and staff,
+        "Update related transaction and invoice statuses,
+        "Test refund analytics and reporting accuracy,
+        "Validate refund policy compliance throughout process"
+      ],
+      "expected_result": "Complete refund workflow works seamlessly with proper communication and tracking",
+      "test_data": {
+        "workflow_scenarios": [
+          {"gateway": "stripe", "amount": 150.00, "approval_type": "automated"},
+          {"gateway": "paypal", "amount": 300.00, "approval_type": "manual"}
+        ]
+      },
+      "mocking_requirements": ["Refund service", "Payment gateways", "Notification service", "Analytics service"],
+      "edge_cases": [
+        "Gateway refund processing failures",
+        "Communication system outages",
+        "High-volume refund processing",
+        "Policy violation scenarios"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-065",
+      "task_id": "TASK-022",
+      "story_id": "US-014",
+      "epic_id": "EP-003",
+      "test_type": "security",
+      "description": "Test payment security and fraud prevention mechanisms",
+      "test_steps": [
+        "Test PCI DSS compliance in payment data handling",
+        "Test payment card data tokenization and secure storage",
+        "Test webhook signature validation and security,
+        "Test payment amount validation and tamper detection,
+        "Test idempotency key enforcement for duplicate prevention,
+        "Test audit trail completeness for payment transactions"
+      ],
+      "expected_result": "Payment system maintains security standards and prevents fraud",
+      "test_data": {
+        "security_scenarios": [
+          {"test": "card_data_tokenization", "expected_storage": "token_only"},
+          {"test": "webhook_validation", "expected_verification": "signature_validated"},
+          {"test": "idempotency", "expected_behavior": "duplicate_prevented"}
+        ]
+      },
+      "mocking_requirements": ["Security validators", "Tokenization service", "Audit service"],
+      "edge_cases": [
+        "Payment data breach attempts",
+        "Webhook spoofing attempts",
+        "Duplicate payment submission attacks",
+        "Amount manipulation attempts"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-066",
+      "task_id": "TASK-024",
+      "story_id": "US-016",
+      "epic_id": "EP-003",
+      "test_type": "performance",
+      "description": "Test subscription billing performance under high load",
+      "test_steps": [
+        "Process 10,000 subscription billings in single billing cycle",
+        "Test billing engine performance with concurrent processing",
+        "Measure memory usage during high-volume billing operations",
+        "Test database query optimization for subscription data,
+        "Test payment gateway performance under high transaction volume,
+        "Verify billing accuracy and consistency under load"
+      ],
+      "expected_result": "Billing system maintains performance and accuracy under high subscription volume",
+      "test_data": {
+        "load_test_scenarios": [
+          {"subscriptions": 10000, "expected_completion_time": "30_minutes"},
+          {"concurrent_processors": 5, "expected_throughput": "2000_per_minute"}
+        ]
+      },
+      "mocking_requirements": ["Load testing tools", "Performance monitoring", "Database profiling"],
+      "edge_cases": [
+        "Database connection pool exhaustion",
+        "Payment gateway rate limiting",
+        "Memory leaks in billing engine",
+        "High-concurrency race conditions"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-067",
+      "task_id": "TASK-022",
+      "story_id": "US-014",
+      "epic_id": "EP-003",
+      "test_type": "e2e",
+      "description": "Test complete payment workflow from appointment booking to commission payout",
+      "test_steps": [
+        "Book appointment and select payment method",
+        "Process payment through selected gateway",
+        "Generate invoice and send to customer",
+        "Calculate and distribute staff commissions,
+        "Process subscription billing if applicable,
+        "Verify all financial data accuracy and reporting"
+      ],
+      "expected_result": "Complete payment workflow works seamlessly from booking to staff compensation",
+      "test_data": {
+        "workflow_scenario": {
+          "appointment": {"service": "Full Service", "price": 150.00},
+          "payment": {"gateway": "stripe", "method": "credit_card"},
+          "staff": {"commission_rate": 0.20, "tip": 30.00}
+        }
+      },
+      "mocking_requirements": ["Browser automation", "Payment gateways", "Notification services"],
+      "edge_cases": [
+        "Payment failures during booking",
+        "Commission calculation disputes",
+        "Invoice delivery issues",
+        "Multi-currency scenarios"
+      ],
+      "priority": "high"
+    }
+  ],
+  "metadata": {
+    "total_test_cases": 19,
+    "generated_at": "2025-10-27T13:00:00Z",
+    "generated_by": "test-strategist-agent"
+  }
+}

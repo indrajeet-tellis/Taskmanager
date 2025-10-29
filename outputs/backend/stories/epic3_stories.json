@@ -1,0 +1,339 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-003",
+  "user_stories": [
+    {
+      "story_id": "US-016",
+      "epic_id": "EP-003",
+      "title": "Real-time Availability Calculation Engine",
+      "user_story": "As a salon customer, I want to see real-time availability for all services and staff members, so that I can book appointments that fit my schedule without conflicts",
+      "acceptance_criteria": [
+        "Given I view the booking interface, when I check availability, then I see accurate real-time slots for all services and staff members",
+        "Given appointments are being booked simultaneously, when multiple users check availability, then conflicts are prevented with optimistic locking",
+        "Given staff availability changes, when updates occur, then availability is immediately reflected across all connected clients",
+        "Given buffer times are configured, when calculating availability, then appropriate gaps are maintained between appointments",
+        "Given service durations vary, when checking availability, then the system accurately calculates end times and subsequent availability"
+      ],
+      "definition_of_done": [
+        "Real-time availability calculation engine with conflict detection",
+        "Optimistic locking mechanism for concurrent booking prevention",
+        "WebSocket integration for live availability updates",
+        "Buffer time and service duration calculation logic",
+        "Multi-staff availability aggregation and optimization",
+        "Unit tests for availability calculation algorithms",
+        "Integration tests for concurrent booking scenarios",
+        "Performance testing for high-availability calculations"
+      ],
+      "dependencies": ["US-002"],
+      "priority": "critical",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement efficient availability caching with Redis",
+        "Use database locks or versioning for conflict prevention",
+        "Create WebSocket server for real-time availability updates",
+        "Design scalable database schema for appointment data",
+        "Implement time zone handling for multi-location salons",
+        "Add comprehensive logging for availability calculations"
+      ]
+    },
+    {
+      "story_id": "US-017",
+      "epic_id": "EP-003",
+      "title": "Intelligent Conflict Resolution System",
+      "user_story": "As a salon manager, I want the system to automatically prevent and resolve scheduling conflicts, so that double bookings and resource allocation issues are eliminated",
+      "acceptance_criteria": [
+        "Given overlapping appointments are attempted, when conflicts are detected, then bookings are rejected with clear conflict details",
+        "Given resource conflicts occur, when multiple appointments need the same resources, then the system suggests alternative time slots",
+        "Given staff conflicts arise, when staff members are double-booked, then the system provides alternative staff options or time suggestions",
+        "Given last-minute changes are needed, when conflicts must be resolved, then the system provides intelligent resolution options",
+        "Given complex scheduling scenarios, when multiple conflicts exist, then the system prioritizes resolution based on business rules"
+      ],
+      "definition_of_done": [
+        "Conflict detection and prevention engine",
+        "Intelligent conflict resolution recommendation system",
+        "Resource allocation and scheduling optimization",
+        "Staff availability validation and suggestion algorithm",
+        "Business rule engine for conflict resolution prioritization",
+        "Unit tests for conflict detection and resolution logic",
+        "Integration tests for complex conflict scenarios",
+        "Performance testing for real-time conflict resolution"
+      ],
+      "dependencies": ["US-016"],
+      "priority": "critical",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement constraint satisfaction algorithms for conflict resolution",
+        "Create flexible business rule engine for conflict prioritization",
+        "Use graph algorithms for resource allocation optimization",
+        "Add comprehensive conflict logging and audit trails",
+        "Design efficient database queries for conflict detection",
+        "Implement machine learning for conflict prediction and prevention"
+      ]
+    },
+    {
+      "story_id": "US-018",
+      "epic_id": "EP-003",
+      "title": "Recurring Appointment Pattern Management",
+      "user_story": "As a salon customer, I want to set up recurring appointments with flexible patterns, so that I can schedule regular services without manually booking each time",
+      "acceptance_criteria": [
+        "Given I want recurring appointments, when I set up patterns, then I can choose daily, weekly, monthly, or custom recurrence patterns",
+        "Given I need flexibility, when configuring recurring appointments, then I can set end dates, maximum occurrences, or infinite recurrence",
+        "Given holidays or exceptions occur, when appointments should be skipped, then the system handles date exceptions and rescheduling automatically",
+        "Given patterns change, when I modify recurring appointments, then existing and future appointments are updated according to my choices",
+        "Given conflicts arise with recurring appointments, when they occur, then the system suggests alternative times or cancellation options"
+      ],
+      "definition_of_done": [
+        "Recurring pattern definition and validation system",
+        "Flexible recurrence rule engine with complex pattern support",
+        "Exception handling and date modification capabilities",
+        "Batch appointment generation and management for recurring patterns",
+        "Conflict resolution for recurring appointment series",
+        "Unit tests for recurring pattern calculation and validation",
+        "Integration tests for complete recurring appointment lifecycle",
+        "Performance testing for large-scale recurring appointment management"
+      ],
+      "dependencies": ["US-016"],
+      "priority": "high",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement RFC 5545 (iCalendar) compatible recurrence rules",
+        "Create efficient background jobs for recurring appointment generation",
+        "Use database indexing for efficient recurring appointment queries",
+        "Add comprehensive exception handling for pattern modifications",
+        "Design scalable storage for recurring pattern data",
+        "Implement optimized algorithms for date series calculations"
+      ]
+    },
+    {
+      "story_id": "US-019",
+      "epic_id": "EP-003",
+      "title": "Automated Waitlist Management System",
+      "user_story": "As a salon customer, I want to join waitlists for fully booked time slots, so that I can be automatically notified when cancellations occur and secure those appointments",
+      "acceptance_criteria": [
+        "Given appointments are fully booked, when I try to book, then I can join a waitlist for the desired time slot or alternative options",
+        "Given cancellations occur, when appointments become available, then waitlisted customers are automatically notified in priority order",
+        "Given multiple waitlist positions exist, when cancellations happen, then notifications are sent sequentially with response timeouts",
+        "Given customers receive waitlist notifications, when they respond, then appointments are automatically confirmed or moved to the next person",
+        "Given waitlist management is needed, when viewing waitlists, then staff can see all positions and manually manage them as needed"
+      ],
+      "definition_of_done": [
+        "Waitlist enrollment and management API endpoints",
+        "Automated cancellation detection and notification system",
+        "Priority queue management for fair waitlist ordering",
+        "Notification delivery tracking and response timeout handling",
+        "Manual waitlist management interface for staff members",
+        "Unit tests for waitlist logic and notification workflows",
+        "Integration tests for complete waitlist lifecycle",
+        "Performance testing for high-volume waitlist operations"
+      ],
+      "dependencies": ["US-016", "US-017"],
+      "priority": "high",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement efficient priority queue using Redis lists or similar",
+        "Create background job system for waitlist processing",
+        "Add comprehensive notification tracking and retry logic",
+        "Design database schema for efficient waitlist queries",
+        "Implement real-time waitlist position updates via WebSocket",
+        "Add rate limiting for waitlist notifications to prevent spam"
+      ]
+    },
+    {
+      "story_id": "US-020",
+      "epic_id": "EP-003",
+      "title": "Multi-Timezone Scheduling Support",
+      "user_story": "As a salon business with multiple locations in different time zones, I want the scheduling system to handle time zones automatically, so that appointments are correctly displayed and managed regardless of location",
+      "acceptance_criteria": [
+        "Given my salon has multiple locations, when I view schedules, then all times are correctly displayed in the appropriate local time zones",
+        "Given customers book appointments online, when they select services, then times are shown in their local time zone with clear timezone indicators",
+        "Given daylight saving time changes occur, when time boundaries shift, then existing appointments are handled correctly without time conflicts",
+        "Given staff members work across locations, when managing schedules, then the system correctly handles time zone conversions",
+        "Given reporting and analytics are needed, when generating reports, then all times can be viewed in consistent time zones"
+      ],
+      "definition_of_done": [
+        "Multi-timezone support with automatic detection and conversion",
+        "Time zone configuration management for salon locations",
+        "Daylight saving time handling and transition management",
+        "Time zone-aware API responses and data storage",
+        "Time zone conversion utilities and validation functions",
+        "Unit tests for time zone conversion and DST handling",
+        "Integration tests for multi-location scheduling scenarios",
+        "Comprehensive testing for edge cases and time zone transitions"
+      ],
+      "dependencies": ["US-016"],
+      "priority": "high",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Use IANA time zone database for accurate time zone handling",
+        "Store all times in UTC with timezone metadata for conversion",
+        "Implement client-side time zone detection for better UX",
+        "Create efficient time zone caching strategies",
+        "Add comprehensive logging for time zone conversion errors",
+        "Design database schema to support time zone metadata"
+      ]
+    },
+    {
+      "story_id": "US-021",
+      "epic_id": "EP-003",
+      "title": "Buffer Time and Service Transition Management",
+      "user_story": "As a salon staff member, I want appropriate buffer times between appointments, so that I can properly prepare for services and maintain quality without rushing between clients",
+      "acceptance_criteria": [
+        "Given buffer times are configured, when appointments are scheduled, then appropriate gaps are automatically included between consecutive appointments",
+        "Given different services require different preparation, when scheduling, then service-specific buffer times are applied automatically",
+        "Given staff needs transition time, when back-to-back appointments occur, then sufficient preparation and cleanup time is allocated",
+        "Given emergency situations arise, when additional buffer time is needed, then staff can request temporary buffer adjustments",
+        "Given efficiency is important, when optimizing schedules, then the system suggests optimal buffer times based on service requirements and staff feedback"
+      ],
+      "definition_of_done": [
+        "Configurable buffer time system per service and staff member",
+        "Automatic buffer time application during scheduling",
+        "Service transition time calculation and optimization",
+        "Dynamic buffer adjustment capabilities for special cases",
+        "Buffer time analytics and optimization recommendations",
+        "Unit tests for buffer time calculation and application logic",
+        "Integration tests for complete scheduling with buffer times",
+        "Performance testing for buffer time optimization algorithms"
+      ],
+      "dependencies": ["US-016"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement flexible buffer time configuration system",
+        "Create efficient scheduling algorithms with buffer constraints",
+        "Use optimization algorithms for buffer time recommendations",
+        "Add comprehensive logging for buffer time calculations",
+        "Design database schema for service and staff buffer settings",
+        "Implement analytics for buffer time effectiveness tracking"
+      ]
+    },
+    {
+      "story_id": "US-022",
+      "epic_id": "EP-003",
+      "title": "Appointment Status Management and Lifecycle",
+      "user_story": "As a salon manager, I want comprehensive appointment status tracking, so that I can monitor appointment progress, handle no-shows, and manage the complete appointment lifecycle efficiently",
+      "acceptance_criteria": [
+        "Given appointments progress through different stages, when status changes occur, then all relevant stakeholders are notified appropriately",
+        "Given customers don't show up, when appointments are marked as no-shows, then appropriate fees are applied and future booking restrictions may be enforced",
+        "Given appointments need confirmation, when reminders are sent, then the system tracks confirmation responses and updates appointment status",
+        "Given cancellations occur, when appointments are cancelled, then appropriate notifications are sent and availability is updated in real-time",
+        "Given appointments are completed, when services are finished, then the system updates status and triggers follow-up workflows"
+      ],
+      "definition_of_done": [
+        "Complete appointment status lifecycle management system",
+        "No-show tracking and penalty enforcement functionality",
+        "Appointment confirmation workflow and status tracking",
+        "Cancellation handling with notification and availability updates",
+        "Completion workflows with follow-up automation triggers",
+        "Unit tests for all appointment status transitions",
+        "Integration tests for complete appointment lifecycle workflows",
+        "Performance testing for high-volume status updates"
+      ],
+      "dependencies": ["US-016"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement state machine pattern for appointment status management",
+        "Create flexible workflow engine for appointment lifecycle",
+        "Add comprehensive audit trail for all status changes",
+        "Design efficient database schema for appointment status tracking",
+        "Implement real-time status updates via WebSocket connections",
+        "Add analytics for appointment lifecycle metrics and insights"
+      ]
+    },
+    {
+      "story_id": "US-023",
+      "epic_id": "EP-003",
+      "title": "Resource Allocation and Room Scheduling",
+      "user_story": "As a salon owner, I want to allocate specific resources (rooms, equipment) to appointments, so that I can optimize resource utilization and prevent resource conflicts during service delivery",
+      "acceptance_criteria": [
+        "Given multiple resources are needed for services, when appointments are scheduled, then appropriate rooms and equipment are automatically allocated",
+        "Given resource conflicts occur, when appointments require the same resources simultaneously, then conflicts are prevented and alternatives suggested",
+        "Given resource availability changes, when equipment is unavailable, then affected appointments are identified and rescheduling options provided",
+        "Given resource optimization is needed, when analyzing utilization, then the system provides insights into resource efficiency and bottlenecks",
+        "Given special requirements exist, when appointments need specific resources, then the system validates availability and prevents double-booking"
+      ],
+      "definition_of_done": [
+        "Resource definition and management system for rooms and equipment",
+        "Automatic resource allocation during appointment scheduling",
+        "Resource conflict detection and prevention mechanisms",
+        "Resource utilization analytics and optimization recommendations",
+        "Resource availability management with maintenance schedules",
+        "Unit tests for resource allocation and conflict detection",
+        "Integration tests for complete resource scheduling workflows",
+        "Performance testing for resource optimization algorithms"
+      ],
+      "dependencies": ["US-016", "US-017"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement efficient resource scheduling algorithm",
+        "Create comprehensive resource management database schema",
+        "Add real-time resource status tracking via IoT integration",
+        "Design resource conflict resolution strategies and heuristics",
+        "Implement resource utilization analytics and reporting system",
+        "Add machine learning for resource optimization recommendations"
+      ]
+    }
+  ],
+  "metadata": {
+    "total_stories": 8,
+    "generated_at": "2025-10-27T12:00:00Z",
+    "generated_by": "story-writer-agent"
+  }
+}

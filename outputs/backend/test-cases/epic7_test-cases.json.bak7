@@ -1,0 +1,338 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-007",
+  "test_cases": [
+    {
+      "test_case_id": "TC-007-001",
+      "task_id": "TASK-045",
+      "story_id": "US-044",
+      "epic_id": "EP-007",
+      "test_type": "unit",
+      "description": "Test real-time business metrics dashboard with sub-second latency",
+      "test_steps": [
+        "Test real-time metrics calculation and aggregation engine",
+        "Test KPI calculation for financial, operational, and staff metrics",
+        "Test mobile-optimized API responses with compression",
+        "Test historical comparison and trend analysis",
+        "Test WebSocket streaming for live dashboard updates",
+        "Verify metrics accuracy and data consistency"
+      ],
+      "expected_result": "Dashboard API provides real-time metrics with sub-second response times",
+      "test_data": {
+        "metrics_request": {
+          "time_range": "today",
+          "comparison_period": "previous_period",
+          "kpi_types": ["revenue", "appointments", "customer_count", "staff_utilization"]
+        }
+      },
+      "mocking_requirements": ["Metrics calculation service", "Cache service", "WebSocket service"],
+      "edge_cases": [
+        "High concurrent metric request performance",
+        "Large dataset aggregation accuracy",
+        "Cache invalidation and freshness control",
+        "Mobile optimization compression efficiency",
+        "Real-time update latency under load"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-007-002",
+      "task_id": "TASK-046",
+      "story_id": "US-045",
+      "epic_id": "EP-007",
+      "test_type": "unit",
+      "description": "Test custom report builder with flexible query generation",
+      "test_steps": [
+        "Test flexible query builder with dynamic generation",
+        "Test report generation engine with parallel processing,
+        "Test template management system for customizable layouts",
+        "Test report scheduling and automated delivery,
+        "Test multi-format export (PDF, Excel, CSV)",
+        "Verify report data accuracy and performance optimization"
+      ],
+      "expected_result": "Report builder provides flexible custom reporting with multiple output formats",
+      "test_data": {
+        "report_definition": {
+          "name": "Monthly Performance Report",
+          "query_config": {
+            "data_source": "appointments",
+            "filters": [
+              {"field": "date", "operator": "between", "value": ["2025-10-01", "2025-10-31"]},
+              {"field": "status", "operator": "equals", "value": "completed"}
+            ],
+            "group_by": ["staff_id", "service_category"],
+            "aggregations": [
+              {"function": "count", "field": "appointment_id"},
+              {"function": "sum", "field": "revenue"}
+            ]
+          },
+          "schedule": {
+            "frequency": "monthly",
+            "delivery_time": "09:00",
+            "recipients": ["manager@example.com"]
+          }
+        }
+      },
+      "mocking_requirements": ["Report generator", "Query builder", "Template engine"],
+      "edge_cases": [
+        "Complex query performance optimization",
+        "Large report generation memory management",
+        "Template rendering with dynamic data,
+        "Scheduled report execution reliability",
+        "Multi-format export compatibility"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-007-003",
+      "task_id": "TASK-047",
+      "story_id": "US-046",
+      "epic_id": "EP-007",
+      "test_type": "unit",
+      "description": "Test historical trend analysis with statistical calculations",
+      "test_steps": [
+        "Test statistical analysis library for trend calculations,
+        "Test time-series data processing and aggregation,
+        "Test machine learning models for pattern detection,
+        "Test predictive forecasting with confidence intervals,
+        "Test seasonal pattern analysis and identification,
+        "Verify anomaly detection and alerting"
+      ],
+      "expected_result": "Trend analysis provides accurate insights with predictive capabilities",
+      "test_data": {
+        "trend_analysis_request": {
+          "metric": "revenue",
+          "start_date": "2025-01-01",
+          "end_date": "2025-10-27",
+          "analysis_type": "forecast",
+          "confidence_level": 0.95
+        }
+      },
+      "mocking_requirements": ["Statistical analysis library", "ML models", "Time-series processor"],
+      "edge_cases": [
+        "Statistical calculation precision requirements",
+        "ML model accuracy validation,
+        "Large historical dataset processing performance,
+        "Seasonal pattern detection complexity,
+        "Forecast confidence interval calculation"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-007-004",
+      "task_id": "TASK-048",
+      "story_id": "US-047",
+      "epic_id": "EP-007",
+      "test_type": "unit",
+      "description": "Test KPI tracking and performance monitoring with alerting",
+      "test_steps": [
+        "Test flexible KPI calculation engine with custom formulas,
+        "Test real-time monitoring with threshold checking,
+        "Test alert management with multi-channel notifications,
+        "Test performance review generation with trend analysis,
+        "Test industry benchmark integration and comparison,
+        "Verify KPI accuracy and monitoring reliability"
+      ],
+      "expected_result": "KPI monitoring provides comprehensive performance tracking with intelligent alerting",
+      "test_data": {
+        "kpi_definition": {
+          "name": "Appointment Completion Rate",
+          "formula": "(completed_appointments / total_appointments) * 100",
+          "target_value": 90,
+          "alert_threshold": 85,
+          "benchmark_value": 88
+        }
+      },
+      "mocking_requirements": ["KPI calculator", "Alert service", "Benchmark service"],
+      "edge_cases": [
+        "Complex formula calculation accuracy,
+        "Real-time monitoring performance under load,
+        "Alert threshold sensitivity tuning,
+        "Benchmark data accuracy and relevance,
+        "KPI dependency management and conflicts"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-007-005",
+      "task_id": "TASK-049",
+      "story_id": "US-048",
+      "epic_id": "EP-007",
+      "test_type": "unit",
+      "description": "Test data visualization preparation API with chart optimization",
+      "test_steps": [
+        "Test data transformation pipelines for chart-specific optimization,
+        "Test real-time WebSocket streaming for dashboard updates,
+        "Test intelligent caching with invalidation and freshness,
+        "Test optimized API response formats for minimal transfer,
+        "Test query optimization for complex aggregation operations,
+        "Verify data compression and mobile optimization"
+      ],
+      "expected_result": "Visualization API provides optimized data for interactive dashboards",
+      "test_data": {
+        "visualization_request": {
+          "chart_type": "line",
+          "data_source": "appointments",
+          "filters": {
+            "date_range": "last_30_days",
+            "status": "completed"
+          },
+          "aggregation": "daily"
+        }
+      },
+      "mocking_requirements": ["Data transformation service", "WebSocket service", "Cache service"],
+      "edge_cases": [
+        "Large dataset visualization performance,
+        "Real-time update synchronization latency,
+        "Cache invalidation timing accuracy,
+        "Mobile data transfer optimization,
+        "Complex query aggregation efficiency"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-007-006",
+      "task_id": "TASK-050",
+      "story_id": "US-049",
+      "epic_id": "EP-007",
+      "test_type": "unit",
+      "description": "Test cross-module data aggregation with unified analytics",
+      "test_steps": [
+        "Test comprehensive data warehouse schema with star design,
+        "Test ETL pipelines for cross-module data integration,
+        "Test advanced data modeling for relationship analysis,
+        "Test data quality monitoring and validation systems,
+        "Test data lineage tracking for audit and debugging,
+        "Verify unified analytics data accuracy and consistency"
+      ],
+      "expected_result": "Cross-module aggregation provides comprehensive business insights across all functions",
+      "test_data": {
+        "aggregation_request": {
+          "modules": ["appointments", "payments", "inventory", "customers"],
+          "relationships": ["customer_lifecycle", "service_profitability"],
+          "time_range": "quarterly",
+          "aggregation_level": "monthly"
+        }
+      },
+      "mocking_requirements": ["Data warehouse", "ETL pipeline", "Data quality service"],
+      "edge_cases": [
+        "Large-scale ETL processing performance,
+        "Data quality validation accuracy,
+        "Cross-module relationship complexity,
+        "Data warehouse query optimization,
+        "Incremental data synchronization reliability"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-007-007",
+      "task_id": "TASK-051",
+      "story_id": "US-050",
+      "epic_id": "EP-007",
+      "test_type": "unit",
+      "description": "Test advanced analytics with machine learning insights",
+      "test_steps": [
+        "Test machine learning infrastructure with model versioning,
+        "Test real-time inference with low-latency predictions,
+        "Test recommendation engine with business rule integration,
+        "Test model monitoring and drift detection,
+        "Test explainable AI features for transparency,
+        "Verify prediction accuracy and business value"
+      ],
+      "expected_result": "ML analytics provides actionable insights with transparent decision-making",
+      "test_data": {
+        "ml_prediction_request": {
+          "model_type": "demand_forecast",
+          "input_data": {
+            "historical_appointments": "last_6_months",
+            "seasonal_factors": true,
+            "external_events": ["holidays", "local_events"]
+          },
+          "prediction_horizon": "30_days"
+        }
+      },
+      "mocking_requirements": ["ML infrastructure", "Model serving", "Monitoring service"],
+      "edge_cases": [
+        "Model prediction accuracy validation,
+        "Real-time inference performance requirements,
+        "Model drift detection sensitivity,
+        "Explainable AI feature importance accuracy,
+        "Model retraining automation reliability"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-007-008",
+      "task_id": "TASK-045",
+      "story_id": "US-044",
+      "epic_id": "EP-007",
+      "test_type": "integration",
+      "description": "Test dashboard metrics API endpoints with WebSocket integration",
+      "test_steps": [
+        "GET /api/metrics/dashboard with real-time data",
+        "Test WebSocket connection for live metric updates",
+        "Test historical data comparison and variance analysis,
+        "Test mobile-optimized response formats with compression,
+        "Test concurrent dashboard access and performance,
+        "Verify metric accuracy and real-time synchronization"
+      ],
+      "expected_result": "Dashboard metrics API provides real-time data with live updates",
+      "test_data": {
+        "dashboard_request": {
+          "time_range": "today",
+          "comparison_period": "previous_week",
+          "kpi_types": ["revenue", "appointments", "customer_acquisition"],
+          "real_time_updates": true
+        }
+      },
+      "mocking_requirements": ["Metrics service", "WebSocket service", "Cache service"],
+      "edge_cases": [
+        "High concurrent WebSocket connection handling,
+        "Real-time data synchronization accuracy,
+        "Mobile device compatibility and performance,
+        "Network connectivity issues and recovery,
+        "Large dashboard dataset loading performance"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-007-009",
+      "task_id": "TASK-045",
+      "story_id": "US-044",
+      "epic_id": "EP-007",
+      "test_type": "performance",
+      "description": "Test analytics system performance under load with scalability requirements",
+      "test_steps": [
+        "Test metrics calculation performance with 1000+ concurrent requests",
+        "Test dashboard data aggregation under high load,
+        "Test WebSocket connection stability with 500+ concurrent clients",
+        "Test cache performance and hit ratio optimization,
+        "Test database query optimization with materialized views,
+        "Verify system maintains <200ms response time under normal load"
+      ],
+      "expected_result": "Analytics system maintains performance requirements under expected load",
+      "test_data": {
+        "performance_targets": {
+          "response_time_p95": "<200ms",
+          "concurrent_users": 1000,
+          "websocket_connections": 500,
+          "cache_hit_ratio": ">90%"
+        }
+      },
+      "mocking_requirements": ["Load testing tools", "Performance monitoring"],
+      "edge_cases": [
+        "Peak load performance degradation,
+        "Cache warm-up and cold start performance,
+        "Database connection pooling efficiency,
+        "Memory usage optimization under load,
+        "CPU and resource utilization scaling"
+      ],
+      "priority": "high"
+    }
+  ],
+  "metadata": {
+    "total_test_cases": 9,
+    "generated_at": "2025-10-27T15:30:00Z",
+    "generated_by": "test-strategist-agent"
+  }
+}

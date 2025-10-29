@@ -1,0 +1,251 @@
+{
+  "project_id": "550e8400-e29b-41d4-a716-446655440005",
+  "epic_id": "EP-004",
+  "user_stories": [
+    {
+      "story_id": "US-021",
+      "epic_id": "EP-004",
+      "title": "Multi-Role User Management System",
+      "user_story": "As a salon owner, I want to create and manage user accounts with different roles (Owner, Manager, Staff, Customer), so that I can control access to appropriate features and information",
+      "acceptance_criteria": [
+        "Given I am a salon owner, when I create a new user account, then I should be able to assign them to specific roles with appropriate permissions",
+        "Given I am managing staff, when I assign the Manager role, then they should have access to scheduling, reporting, and staff management features",
+        "Given I am creating staff accounts, when I assign the Staff role, then they should only see their own schedule and customer appointments",
+        "Given I am managing customers, when customer accounts are created, then they should have access to self-service booking and appointment history",
+        "Given I need to modify roles, when I change a user's role, then their permissions should update immediately on next login"
+      ],
+      "definition_of_done": [
+        "User role management API with validation implemented",
+        "Role-based permission checking middleware created",
+        "User creation and management interfaces developed",
+        "Role assignment and modification workflow built",
+        "Permission inheritance and hierarchy system designed",
+        "User role audit logging and tracking implemented",
+        "Comprehensive testing for role-based access scenarios"
+      ],
+      "dependencies": ["US-003"],
+      "priority": "critical",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement role-based access control (RBAC) system with database storage",
+        "Add role hierarchy with permission inheritance",
+        "Design flexible permission system for future extensibility",
+        "Implement role assignment validation and constraints",
+        "Add role change impact analysis and warnings",
+        "Consider performance optimization for permission checks"
+      ]
+    },
+    {
+      "story_id": "US-022",
+      "epic_id": "EP-004",
+      "title": "Complete User Profile and Preference Management",
+      "user_story": "As a user of the system, I want to manage my personal profile and preferences, so that I can customize my experience and keep my information up to date",
+      "acceptance_criteria": [
+        "Given I am logged into my account, when I access my profile, then I should be able to view and edit my personal information (name, contact details, photo)",
+        "Given I am a staff member, when I manage my profile, then I should be able to set my work preferences, specialties, and availability",
+        "Given I am a customer, when I update my profile, then I should be able to add service preferences, appointment reminders, and communication preferences",
+        "Given I want to change my password, when I access security settings, then I should be able to update my password securely",
+        "Given I am managing notifications, when I configure preferences, then I should control how and when I receive communications"
+      ],
+      "definition_of_done": [
+        "User profile management API with validation implemented",
+        "Profile photo upload and storage system created",
+        "User preference management system developed",
+        "Security settings and password change workflow built",
+        "Notification preference management implemented",
+        "Profile data validation and sanitization system",
+        "Testing for all profile management scenarios"
+      ],
+      "dependencies": ["US-021"],
+      "priority": "high",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement profile data validation with sanitization",
+        "Add image upload and processing for profile photos",
+        "Design flexible preference storage system using JSONB",
+        "Implement profile change audit logging",
+        "Add profile visibility and privacy controls",
+        "Consider performance for profile data retrieval"
+      ]
+    },
+    {
+      "story_id": "US-023",
+      "epic_id": "EP-004",
+      "title": "Granular Permission System per Role",
+      "user_story": "As a salon owner, I want to customize permissions for each role to fit my business needs, so that I can implement specific access controls for different operations",
+      "acceptance_criteria": [
+        "Given I am configuring permissions, when I view a role, then I should see all available permissions organized by functional area",
+        "Given I am customizing the Manager role, when I toggle permissions, then I should be able to enable/disable specific features like 'edit pricing' or 'view financial reports'",
+        "Given I am setting up Staff permissions, when I configure access, then I should control which services they can book and which customer information they can see",
+        "Given I need special permissions, when I create custom roles, then I should be able to combine specific permission sets",
+        "Given I am auditing security, when I check permission changes, then I should see a complete history of who modified permissions and when"
+      ],
+      "definition_of_done": [
+        "Granular permission management system implemented",
+        "Permission grouping and organization structure created",
+        "Custom role creation and configuration workflow built",
+        "Permission assignment and validation system developed",
+        "Permission change audit logging implemented",
+        "Permission testing and validation tools created",
+        "Comprehensive testing for permission scenarios"
+      ],
+      "dependencies": ["US-021"],
+      "priority": "high",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement bit mask or array-based permission storage for efficiency",
+        "Add permission dependency checking and validation",
+        "Design permission inheritance and override system",
+        "Implement permission caching for performance optimization",
+        "Add permission conflict detection and resolution",
+        "Consider permission templates for common configurations"
+      ]
+    },
+    {
+      "story_id": "US-024",
+      "epic_id": "EP-004",
+      "title": "Staff Service Permissions and Scheduling Access",
+      "user_story": "As a salon manager, I want to control which services each staff member can perform and access, so that I can ensure proper skill matching and service quality",
+      "acceptance_criteria": [
+        "Given I am managing staff skills, when I assign services to staff members, then they should only be bookable for services they are qualified to perform",
+        "Given I am setting up a new staff member, when I configure their profile, then I should be able to specify their service specialties and skill levels",
+        "Given I am managing schedules, when I view the calendar, then I should only see staff members available for specific services I'm booking",
+        "Given a staff member needs training, when I update their qualifications, then their service permissions should update immediately",
+        "Given I need coverage, when I schedule staff, then the system should warn me if I'm assigning someone to a service they're not qualified for"
+      ],
+      "definition_of_done": [
+        "Staff service permission assignment system implemented",
+        "Service qualification and skill level tracking created",
+        "Scheduling access control based on service permissions built",
+        "Staff qualification management workflow developed",
+        "Service assignment validation and warning system",
+        "Staff skill analytics and reporting implemented",
+        "Testing for service permission scenarios"
+      ],
+      "dependencies": ["US-023"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement staff-service relationship mapping with qualifications",
+        "Add skill level tracking and certification management",
+        "Design service assignment validation algorithm",
+        "Implement real-time permission checking in booking system",
+        "Add staff performance tracking by service type",
+        "Consider skill expiration and recertification workflows"
+      ]
+    },
+    {
+      "story_id": "US-025",
+      "epic_id": "EP-004",
+      "title": "Customer Self-Service Portal",
+      "user_story": "As a customer, I want to manage my appointments, personal information, and preferences online, so that I can handle my salon needs independently and conveniently",
+      "acceptance_criteria": [
+        "Given I am a registered customer, when I log into my portal, then I should see my upcoming appointments and booking history",
+        "Given I need to change an appointment, when I access my bookings, then I should be able to reschedule or cancel according to salon policies",
+        "Given I want to book new appointments, when I use the portal, then I should have access to real-time availability and booking",
+        "Given I need to update my information, when I edit my profile, then my preferences and contact details should be saved for future bookings",
+        "Given I want to manage payments, when I access billing, then I should be able to view payment history and update payment methods"
+      ],
+      "definition_of_done": [
+        "Customer portal user interface implemented",
+        "Appointment management (view, cancel, reschedule) system created",
+        "Customer profile and preference management built",
+        "Payment history and method management system developed",
+        "Customer communication preferences implemented",
+        "Mobile-responsive design for portal access",
+        "Testing for all customer portal functionalities"
+      ],
+      "dependencies": ["US-022"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement secure customer authentication and session management",
+        "Design intuitive user interface for appointment management",
+        "Add real-time booking system integration",
+        "Implement secure payment method storage (tokenization)",
+        "Design responsive interface for mobile and desktop access",
+        "Consider accessibility standards for portal design"
+      ]
+    },
+    {
+      "story_id": "US-026",
+      "epic_id": "EP-004",
+      "title": "User Activity Tracking and Audit Logs",
+      "user_story": "As a salon owner, I want to track user activities and maintain audit logs, so that I can monitor system usage, ensure compliance, and investigate security incidents",
+      "acceptance_criteria": [
+        "Given I am managing security, when I view audit logs, then I should see all important user actions with timestamps and details",
+        "Given I need to investigate an issue, when I search audit logs, then I should be able to filter by user, action, date range, and resource",
+        "Given I am monitoring compliance, when I export audit reports, then I should get complete logs in industry-standard formats",
+        "Given there is a security incident, when I review logs, then I should see IP addresses, user agents, and session information",
+        "Given I need to meet regulations, when I configure logging, then I should be able to set retention periods and archiving policies"
+      ],
+      "definition_of_done": [
+        "Comprehensive activity tracking system implemented",
+        "Audit log storage and retrieval system created",
+        "Log filtering and search functionality built",
+        "Audit report generation and export tools developed",
+        "Log retention and archiving policies implemented",
+        "Security incident detection and alerting system",
+        "Performance testing for high-volume logging"
+      ],
+      "dependencies": ["US-021"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement event-driven logging system with async processing",
+        "Design efficient audit log storage with indexing",
+        "Add log tamper detection and digital signatures",
+        "Implement log rotation and archiving strategies",
+        "Design system to meet compliance requirements (GDPR, SOC2)",
+        "Consider performance impact of comprehensive logging"
+      ]
+    }
+  ],
+  "metadata": {
+    "total_stories": 6,
+    "generated_at": "2025-10-27T10:45:00Z",
+    "generated_by": "story-writer-agent"
+  }
+}

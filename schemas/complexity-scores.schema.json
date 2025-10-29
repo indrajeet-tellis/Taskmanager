@@ -3,7 +3,13 @@
   "title": "Complexity Scores Schema",
   "description": "Schema for task complexity analysis and LLM selection",
   "type": "object",
+  "required": ["project_id", "complexity_analysis", "metadata"],
   "properties": {
+    "project_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Unique project identifier (UUID v4)"
+    },
     "complexity_analysis": {
       "type": "array",
       "items": {

@@ -1,0 +1,2090 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "project_type": "backend",
+  "api_version": "v1",
+  "generated_at": "2025-10-27T12:00:00Z",
+  "base_url": "https://api.salonsystem.com",
+  "documentation_url": "https://docs.salonsystem.com/api",
+  "summary": {
+    "total_apis": 59,
+    "total_database_tables": 47,
+    "total_tasks": 59,
+    "authentication_type": "JWT with Refresh Tokens",
+    "base_url": "/api",
+    "api_version": "v1"
+  },
+  "authentication": {
+    "type": "JWT Bearer Token with Refresh Token Rotation",
+    "token_endpoint": "/api/auth/login",
+    "refresh_endpoint": "/api/auth/refresh-token",
+    "required_headers": {
+      "Authorization": "Bearer {access_token}",
+      "X-Tenant-ID": "{tenant_uuid}",
+      "Content-Type": "application/json"
+    },
+    "token_expiration": {
+      "access_token": "15 minutes",
+      "refresh_token": "7 days"
+    },
+    "registration_endpoint": "/api/auth/register-tenant",
+    "verification_endpoint": "/api/auth/verify-email",
+    "password_reset_endpoints": [
+      "/api/auth/forgot-password",
+      "/api/auth/reset-password"
+    ]
+  },
+  "api_endpoints": {
+    "authentication": [
+      {
+        "method": "POST",
+        "path": "/api/auth/register-tenant",
+        "description": "Register new tenant with admin user creation",
+        "request": {
+          "headers": ["Content-Type: application/json"],
+          "body": {
+            "tenant_name": "string (required, 2-100 chars)",
+            "subdomain": "string (required, 3-50 chars, alphanumeric and hyphens)",
+            "admin_email": "string (required, email format)",
+            "admin_password": "string (required, min 8 chars)"
+          }
+        },
+        "response": {
+          "201": {
+            "success": "boolean",
+            "message": "string",
+            "tenant_id": "string",
+            "verification_token": "string"
+          },
+          "400": {"error": "Validation error details"},
+          "409": {"error": "Duplicate email or subdomain"},
+          "429": {"error": "Rate limit exceeded"}
+        },
+        "rate_limit": "5 attempts per IP per hour",
+        "related_tasks": ["TASK-002"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/verify-email",
+        "description": "Verify tenant email with token",
+        "request": {
+          "headers": ["Content-Type: application/json"],
+          "body": {
+            "token": "string (required)"
+          }
+        },
+        "response": {
+          "200": {
+            "success": "boolean",
+            "message": "string",
+            "tenant_status": "string"
+          },
+          "400": {"error": "Invalid or expired token"}
+        },
+        "rate_limit": "10 attempts per minute",
+        "related_tasks": ["TASK-003"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "description": "Tenant-aware user authentication",
+        "request": {
+          "headers": ["Content-Type: application/json"],
+          "body": {
+            "email": "string (required, email format)",
+            "password": "string (required)",
+            "tenant_identifier": "string (required, subdomain or tenant ID)"
+          }
+        },
+        "response": {
+          "200": {
+            "success": "boolean",
+            "data": {
+              "access_token": "string (JWT, 15m expiry)",
+              "refresh_token": "string (JWT, 7d expiry)",
+              "expires_in": "number",
+              "user": {
+                "id": "string",
+                "email": "string",
+                "first_name": "string",
+                "last_name": "string",
+                "roles": ["string"]
+              },
+              "tenant": {"id": "string", "name": "string"}
+            }
+          },
+          "401": {"error": "Invalid credentials"},
+          "403": {"error": "Account locked"},
+          "423": {"error": "Account suspended"}
+        },
+        "rate_limit": "5 attempts per minute per IP",
+        "related_tasks": ["TASK-004"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/refresh-token",
+        "description": "Refresh access token using refresh token",
+        "request": {
+          "headers": ["Content-Type: application/json"],
+          "body": {
+            "refresh_token": "string (required)"
+          }
+        },
+        "response": {
+          "200": {
+            "success": "boolean",
+            "data": {
+              "access_token": "string (JWT)",
+              "refresh_token": "string (JWT)",
+              "expires_in": "number"
+            }
+          },
+          "401": {"error": "Invalid refresh token"}
+        },
+        "related_tasks": ["TASK-005"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/forgot-password",
+        "description": "Initiate password reset process",
+        "request": {
+          "headers": ["Content-Type: application/json"],
+          "body": {
+            "email": "string (required, email format)"
+          }
+        },
+        "response": {
+          "200": {
+            "success": "boolean",
+            "message": "Password reset email sent"
+          },
+          "429": {"error": "Rate limit exceeded"}
+        },
+        "rate_limit": "3 attempts per email per hour",
+        "related_tasks": ["TASK-008"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/reset-password",
+        "description": "Reset password with verification token",
+        "request": {
+          "headers": ["Content-Type: application/json"],
+          "body": {
+            "token": "string (required)",
+            "new_password": "string (required, min 8 chars)"
+          }
+        },
+        "response": {
+          "200": {
+            "success": "boolean",
+            "message": "Password reset successfully"
+          },
+          "400": {"error": "Invalid or expired token"}
+        },
+        "related_tasks": ["TASK-008"]
+      }
+    ],
+    "users": [
+      {
+        "method": "POST",
+        "path": "/api/users",
+        "description": "Create new user with role assignment",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "email": "string (required, email format)",
+            "first_name": "string (required, min 1 char)",
+            "last_name": "string (required, min 1 char)",
+            "phone": "string (optional)",
+            "role_ids": ["string (required)"],
+            "status": "string (enum: active, suspended, terminated)"
+          }
+        },
+        "response": {
+          "201": {
+            "id": "string",
+            "email": "string",
+            "first_name": "string",
+            "last_name": "string",
+            "roles": ["object"]
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["user:create"],
+        "related_tasks": ["TASK-009"]
+      },
+      {
+        "method": "GET",
+        "path": "/api/users",
+        "description": "Get paginated list of users with filtering",
+        "request": {
+          "headers": ["Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "query": {
+            "page": "number (default: 1)",
+            "limit": "number (default: 20, max: 100)",
+            "status": "string (filter by status)",
+            "role_id": "string (filter by role)"
+          }
+        },
+        "response": {
+          "200": {
+            "users": ["object"],
+            "pagination": {
+              "page": "number",
+              "limit": "number",
+              "total": "number",
+              "total_pages": "number"
+            }
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["user:read"],
+        "related_tasks": ["TASK-009"]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/users/{userId}/status",
+        "description": "Update user status with transition validation",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "status": "string (required, enum: active, suspended, terminated)",
+            "reason": "string (optional)",
+            "effective_date": "string (optional, date format)"
+          }
+        },
+        "response": {
+          "200": {
+            "success": "boolean",
+            "message": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["user:status_update"],
+        "related_tasks": ["TASK-010"]
+      }
+    ],
+    "roles_and_permissions": [
+      {
+        "method": "POST",
+        "path": "/api/roles",
+        "description": "Create new role with optional parent role",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "name": "string (required)",
+            "description": "string (required)",
+            "parent_role_id": "string (optional)"
+          }
+        },
+        "response": {
+          "201": {
+            "id": "string",
+            "name": "string",
+            "description": "string",
+            "parent_role_id": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["role:create"],
+        "related_tasks": ["TASK-007"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/roles/{roleId}/permissions",
+        "description": "Assign permissions to role",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "permission_ids": ["string (required)"]
+          }
+        },
+        "response": {
+          "200": {
+            "success": "boolean",
+            "message": "Permissions assigned successfully"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["role:permission_assign"],
+        "related_tasks": ["TASK-007"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/permissions/custom",
+        "description": "Create custom permission with conditions",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "name": "string (required)",
+            "resource": "string (required)",
+            "action": "string (required)",
+            "conditions": "object (optional)",
+            "time_limit": "object (optional)"
+          }
+        },
+        "response": {
+          "201": {
+            "id": "string",
+            "name": "string",
+            "resource": "string",
+            "action": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["permission:create"],
+        "related_tasks": ["TASK-015"]
+      }
+    ],
+    "appointments": [
+      {
+        "method": "GET",
+        "path": "/api/availability",
+        "description": "Get real-time availability slots",
+        "request": {
+          "headers": ["Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "query": {
+            "service_id": "string (optional)",
+            "staff_id": "string (optional)",
+            "start_date": "string (optional, date format)",
+            "end_date": "string (optional, date format)"
+          }
+        },
+        "response": {
+          "200": {
+            "available_slots": [
+              {
+                "start_time": "string (ISO datetime)",
+                "end_time": "string (ISO datetime)",
+                "staff_id": "string",
+                "confidence": "number (0-1)"
+              }
+            ]
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["appointment:read"],
+        "related_tasks": ["TASK-017"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/appointments/resolve-conflicts",
+        "description": "Intelligent appointment conflict resolution",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "conflict_data": {
+              "appointment_requests": ["object"],
+              "constraints": "object",
+              "preferences": "object"
+            }
+          }
+        },
+        "response": {
+          "200": {
+            "solutions": ["object"],
+            "recommendations": ["string"]
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["appointment:conflict_resolve"],
+        "related_tasks": ["TASK-018"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/recurring-appointments",
+        "description": "Create recurring appointment pattern",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "service_id": "string (required)",
+            "staff_id": "string (required)",
+            "customer_id": "string (required)",
+            "start_time": "string (required, ISO datetime)",
+            "recurrence_rule": {
+              "frequency": "string (required, enum: DAILY, WEEKLY, MONTHLY)",
+              "interval": "number (required)",
+              "end_date": "string (optional, date)",
+              "max_occurrences": "number (optional)"
+            }
+          }
+        },
+        "response": {
+          "201": {
+            "id": "string",
+            "recurrence_rule": "object",
+            "generated_appointments": "number"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["appointment:create"],
+        "related_tasks": ["TASK-019"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/waitlist/join",
+        "description": "Join appointment waitlist",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "customer_id": "string (required)",
+            "appointment_slot_id": "string (required)",
+            "alternative_slots": ["string (optional)"]
+          }
+        },
+        "response": {
+          "201": {
+            "waitlist_id": "string",
+            "position": "number",
+            "estimated_wait_time": "number"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["waitlist:join"],
+        "related_tasks": ["TASK-020"]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/appointments/{appointmentId}/status",
+        "description": "Update appointment status with lifecycle management",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "status": "string (required, enum: scheduled, confirmed, in_progress, completed, cancelled, no_show)",
+            "reason": "string (optional)",
+            "notes": "string (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "id": "string",
+            "status": "string",
+            "updated_at": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["appointment:status_update"],
+        "related_tasks": ["TASK-023"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/resources/allocate",
+        "description": "Allocate resources for appointments",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "appointment_id": "string (required)",
+            "resource_requirements": [
+              {
+                "resource_type": "string",
+                "resource_id": "string",
+                "quantity": "number",
+                "duration": "number"
+              }
+            ]
+          }
+        },
+        "response": {
+          "200": {
+            "allocations": ["object"],
+            "conflicts": ["object"]
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["resource:allocate"],
+        "related_tasks": ["TASK-024"]
+      }
+    ],
+    "services": [
+      {
+        "method": "POST",
+        "path": "/api/services",
+        "description": "Create new service with pricing and duration",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "name": "string (required)",
+            "description": "string (optional)",
+            "category_id": "string (required)",
+            "price": "number (required)",
+            "duration": "number (required, minutes)",
+            "buffer_time": "object (optional)"
+          }
+        },
+        "response": {
+          "201": {
+            "id": "string",
+            "name": "string",
+            "price": "number",
+            "duration": "number"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["service:create"],
+        "related_tasks": ["TASK-016"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/buffer-times/configure",
+        "description": "Configure buffer times for services",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "service_id": "string (required)",
+            "staff_id": "string (optional)",
+            "preparation_time": "number (optional, minutes)",
+            "cleanup_time": "number (optional, minutes)",
+            "custom_rules": "object (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "success": "boolean",
+            "message": "Buffer times configured successfully"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["service:buffer_configure"],
+        "related_tasks": ["TASK-022"]
+      }
+    ],
+    "payments": [
+      {
+        "method": "POST",
+        "path": "/api/payments/process",
+        "description": "Process payment through multiple gateways",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "amount": "number (required, min 0.01)",
+            "currency": "string (required, 3 chars)",
+            "payment_method": "string (required, enum: card, bank_transfer, wallet)",
+            "gateway_preference": "string (optional, enum: stripe, paypal, razorpay, auto)",
+            "customer_info": "object (optional)",
+            "appointment_id": "string (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "success": "boolean",
+            "transaction_id": "string",
+            "gateway_used": "string",
+            "amount": "number",
+            "currency": "string"
+          },
+          "400": {"error": "Invalid payment data"},
+          "402": {"error": "Payment declined"},
+          "429": {"error": "Rate limit exceeded"}
+        },
+        "authentication_required": true,
+        "required_permissions": ["payment:process"],
+        "related_tasks": ["TASK-025"]
+      },
+      {
+        "method": "GET",
+        "path": "/api/currencies/exchange-rates",
+        "description": "Get current exchange rates",
+        "request": {
+          "headers": ["Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "query": {
+            "base_currency": "string (optional, 3 chars)",
+            "target_currencies": ["string (optional)"]
+          }
+        },
+        "response": {
+          "200": {
+            "rates": "object",
+            "base_currency": "string",
+            "timestamp": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["currency:read"],
+        "related_tasks": ["TASK-026"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/currencies/convert",
+        "description": "Convert currency amount with fees",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "amount": "number (required)",
+            "from_currency": "string (required, 3 chars)",
+            "to_currency": "string (required, 3 chars)",
+            "include_fees": "boolean (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "original_amount": "number",
+            "converted_amount": "number",
+            "exchange_rate": "number",
+            "fees": "object"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["currency:convert"],
+        "related_tasks": ["TASK-026"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/subscriptions",
+        "description": "Create subscription with recurring billing",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "plan_id": "string (required)",
+            "customer_id": "string (required)",
+            "payment_method": "string (required)",
+            "trial_period_days": "number (optional)",
+            "custom_pricing": "object (optional)"
+          }
+        },
+        "response": {
+          "201": {
+            "id": "string",
+            "plan_id": "string",
+            "status": "string",
+            "next_billing_date": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["subscription:create"],
+        "related_tasks": ["TASK-027"]
+      },
+      {
+        "method": "GET",
+        "path": "/api/invoices/{invoiceId}",
+        "description": "Get invoice details with download link",
+        "request": {
+          "headers": ["Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"]
+        },
+        "response": {
+          "200": {
+            "invoice_id": "string",
+            "customer_info": "object",
+            "line_items": ["object"],
+            "total_amount": "number",
+            "status": "string",
+            "download_url": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["invoice:read"],
+        "related_tasks": ["TASK-028"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/commission/rules",
+        "description": "Create commission calculation rules",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "name": "string (required)",
+            "calculation_method": "string (required, enum: percentage, flat_rate, tiered)",
+            "rates": ["object (required)"],
+            "staff_roles": ["string (optional)"],
+            "service_categories": ["string (optional)"]
+          }
+        },
+        "response": {
+          "201": {
+            "id": "string",
+            "name": "string",
+            "calculation_method": "string",
+            "rates": ["object"]
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["commission:create"],
+        "related_tasks": ["TASK-029"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/tax/calculate",
+        "description": "Calculate multi-jurisdiction taxes",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "amount": "number (required)",
+            "jurisdiction": "object (required)",
+            "customer_info": "object (required)",
+            "service_type": "string (optional)",
+            "exemption_certificate": "string (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "tax_amount": "number",
+            "breakdown": ["object"],
+            "jurisdictions": ["object"]
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["tax:calculate"],
+        "related_tasks": ["TASK-030"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/refunds",
+        "description": "Process refunds with approval workflow",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "payment_transaction_id": "string (required)",
+            "amount": "number (required)",
+            "reason": "string (required)",
+            "refund_type": "string (enum: full, partial)",
+            "notes": "string (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "refund_id": "string",
+            "status": "string",
+            "amount": "number",
+            "processed_at": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["refund:process"],
+        "related_tasks": ["TASK-031"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/dunning/policies",
+        "description": "Configure payment retry and dunning policies",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "name": "string (required)",
+            "retry_schedule": ["object (required)"],
+            "communication_settings": "object (required)",
+            "customer_segments": ["string (optional)"]
+          }
+        },
+        "response": {
+          "201": {
+            "id": "string",
+            "name": "string",
+            "retry_schedule": ["object"],
+            "communication_settings": "object"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["dunning:configure"],
+        "related_tasks": ["TASK-032"]
+      }
+    ],
+    "communications": [
+      {
+        "method": "POST",
+        "path": "/api/emails/send",
+        "description": "Send templated email with personalization",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "template_id": "string (required)",
+            "recipient": "object (required)",
+            "data": "object (required)",
+            "schedule_time": "string (optional, ISO datetime)"
+          }
+        },
+        "response": {
+          "200": {
+            "message_id": "string",
+            "status": "string",
+            "scheduled_at": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["email:send"],
+        "related_tasks": ["TASK-033"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/email-templates",
+        "description": "Create email template with WYSIWYG support",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "name": "string (required)",
+            "subject": "string (required)",
+            "content": "string (required)",
+            "category": "string (optional)"
+          }
+        },
+        "response": {
+          "201": {
+            "id": "string",
+            "name": "string",
+            "subject": "string",
+            "category": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["email_template:create"],
+        "related_tasks": ["TASK-033"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/sms/send",
+        "description": "Send SMS message with appointment reminders",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "to": "string (required, phone number)",
+            "message": "string (required)",
+            "appointment_id": "string (optional)",
+            "reminder_type": "string (optional, enum: confirmation, reminder, cancellation)"
+          }
+        },
+        "response": {
+          "200": {
+            "message_id": "string",
+            "status": "string",
+            "sent_at": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["sms:send"],
+        "related_tasks": ["TASK-034"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/whatsapp/send",
+        "description": "Send WhatsApp Business message",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "to": "string (required)",
+            "message_type": "string (required, enum: text, template, media)",
+            "content": "object (optional)",
+            "template_name": "string (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "message_id": "string",
+            "status": "string",
+            "delivered_at": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["whatsapp:send"],
+        "related_tasks": ["TASK-035"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/push-notifications/register-device",
+        "description": "Register device for push notifications",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "device_token": "string (required)",
+            "platform": "string (required, enum: ios, android)",
+            "customer_id": "string (optional)",
+            "app_version": "string (optional)"
+          }
+        },
+        "response": {
+          "201": {
+            "device_id": "string",
+            "status": "registered"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["push:register"],
+        "related_tasks": ["TASK-036"]
+      },
+      {
+        "method": "PATCH",
+        "path": "/api/customers/preferences",
+        "description": "Update communication preferences",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "email_preferences": "object (optional)",
+            "sms_preferences": "object (optional)",
+            "whatsapp_preferences": "object (optional)",
+            "push_preferences": "object (optional)",
+            "quiet_hours": "object (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "success": "boolean",
+            "preferences": "object"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["preferences:update"],
+        "related_tasks": ["TASK-037"]
+      }
+    ],
+    "inventory": [
+      {
+        "method": "POST",
+        "path": "/api/products",
+        "description": "Create product with custom attributes",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "name": "string (required)",
+            "category_id": "string (required)",
+            "price": "number (required)",
+            "sku": "string (optional)",
+            "description": "string (optional)",
+            "attributes": "object (optional)",
+            "images": ["string (optional)"]
+          }
+        },
+        "response": {
+          "201": {
+            "id": "string",
+            "name": "string",
+            "price": "number",
+            "sku": "string",
+            "attributes": "object"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["product:create"],
+        "related_tasks": ["TASK-039"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/inventory/adjustments",
+        "description": "Record inventory adjustments with audit trail",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "product_id": "string (required)",
+            "location_id": "string (required)",
+            "adjustment_type": "string (required, enum: sale, purchase, adjustment, waste)",
+            "quantity": "number (required)",
+            "reason": "string (optional)",
+            "reference_id": "string (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "transaction_id": "string",
+            "new_quantity": "number",
+            "adjusted_at": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["inventory:adjust"],
+        "related_tasks": ["TASK-040"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/suppliers",
+        "description": "Create supplier profile with contact information",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "name": "string (required)",
+            "contact_info": "object (required)",
+            "payment_terms": "string (optional)",
+            "tax_id": "string (optional)",
+            "notes": "string (optional)"
+          }
+        },
+        "response": {
+          "201": {
+            "id": "string",
+            "name": "string",
+            "contact_info": "object",
+            "payment_terms": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["supplier:create"],
+        "related_tasks": ["TASK-041"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/purchase-orders",
+        "description": "Create purchase order with items and delivery schedule",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "supplier_id": "string (required)",
+            "items": [
+              {
+                "product_id": "string (required)",
+                "quantity": "number (required)",
+                "unit_price": "number (required)"
+              }
+            ],
+            "delivery_date": "string (optional, date)"
+          }
+        },
+        "response": {
+          "201": {
+            "id": "string",
+            "supplier_id": "string",
+            "status": "string",
+            "total_amount": "number"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["purchase_order:create"],
+        "related_tasks": ["TASK-041"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/inventory/reorder-points",
+        "description": "Configure reorder points with automated alerts",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "product_id": "string (required)",
+            "reorder_point": "number (required)",
+            "max_stock": "number (required)",
+            "lead_time_days": "number (optional)",
+            "safety_stock": "number (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "success": "boolean",
+            "message": "Reorder point configured successfully"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["inventory:reorder_configure"],
+        "related_tasks": ["TASK-042"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/barcode/scan",
+        "description": "Process barcode scanning for inventory operations",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "barcode": "string (required)",
+            "action": "string (enum: lookup, adjust, count)",
+            "quantity": "number (optional)",
+            "location_id": "string (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "product": "object",
+            "action": "string",
+            "result": "object"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["barcode:scan"],
+        "related_tasks": ["TASK-044"]
+      }
+    ],
+    "analytics": [
+      {
+        "method": "GET",
+        "path": "/api/metrics/dashboard",
+        "description": "Get real-time business metrics for dashboard",
+        "request": {
+          "headers": ["Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "query": {
+            "time_range": "string (enum: today, week, month, year)",
+            "comparison_period": "string (enum: previous_period, last_year)",
+            "kpi_types": ["string (optional)"]
+          }
+        },
+        "response": {
+          "200": {
+            "current_period": "object",
+            "comparison_period": "object",
+            "variance_analysis": "object",
+            "trend_data": ["object"]
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["analytics:read"],
+        "related_tasks": ["TASK-045"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/reports/custom",
+        "description": "Create custom report with flexible filters",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "name": "string (required)",
+            "description": "string (optional)",
+            "query_config": {
+              "data_source": "string (required)",
+              "filters": ["object (optional)"],
+              "group_by": ["string (optional)"],
+              "aggregations": ["object (optional)"]
+            },
+            "schedule": "object (optional)",
+            "delivery_config": "object (optional)"
+          }
+        },
+        "response": {
+          "201": {
+            "report_id": "string",
+            "name": "string",
+            "status": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["report:create"],
+        "related_tasks": ["TASK-046"]
+      },
+      {
+        "method": "GET",
+        "path": "/api/analytics/trends",
+        "description": "Get historical trend analysis with forecasting",
+        "request": {
+          "headers": ["Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "query": {
+            "metric": "string (required)",
+            "start_date": "string (date)",
+            "end_date": "string (date)",
+            "comparison_period": "string (optional)",
+            "analysis_type": "string (enum: trend, seasonal, forecast)"
+          }
+        },
+        "response": {
+          "200": {
+            "trend_data": ["object"],
+            "forecast_data": ["object"],
+            "confidence_intervals": ["object"]
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["analytics:trends"],
+        "related_tasks": ["TASK-047"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/kpis/custom",
+        "description": "Create custom KPI with target values",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "name": "string (required)",
+            "description": "string (optional)",
+            "formula": "string (required)",
+            "target_value": "number (required)",
+            "alert_threshold": "number (optional)",
+            "benchmark_value": "number (optional)"
+          }
+        },
+        "response": {
+          "201": {
+            "id": "string",
+            "name": "string",
+            "formula": "string",
+            "target_value": "number"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["kpi:create"],
+        "related_tasks": ["TASK-048"]
+      },
+      {
+        "method": "GET",
+        "path": "/api/visualization/data",
+        "description": "Get data prepared for specific chart types",
+        "request": {
+          "headers": ["Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "query": {
+            "chart_type": "string (enum: bar, line, pie, heatmap, scatter)",
+            "data_source": "string (required)",
+            "filters": "object (optional)",
+            "time_range": "object (optional)",
+            "aggregation": "string (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "chart_data": "object",
+            "metadata": "object"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["visualization:read"],
+        "related_tasks": ["TASK-049"]
+      },
+      {
+        "method": "GET",
+        "path": "/api/analytics/cross-module",
+        "description": "Get cross-module data aggregation",
+        "request": {
+          "headers": ["Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "query": {
+            "modules": ["string (optional)"],
+            "relationships": ["string (optional)"],
+            "time_range": "object (optional)",
+            "aggregation_level": "string (enum: daily, weekly, monthly)"
+          }
+        },
+        "response": {
+          "200": {
+            "aggregated_data": "object",
+            "relationships": ["object"],
+            "insights": ["string"]
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["analytics:cross_module"],
+        "related_tasks": ["TASK-050"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/ml/predict",
+        "description": "Get ML-based predictions and insights",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "model_type": "string (required, enum: demand_forecast, customer_segmentation, price_optimization)",
+            "input_data": "object (required)",
+            "prediction_horizon": "string (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "predictions": ["object"],
+            "confidence_scores": ["number"],
+            "model_metadata": "object"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["ml:predict"],
+        "related_tasks": ["TASK-051"]
+      }
+    ],
+    "integrations": [
+      {
+        "method": "POST",
+        "path": "/api/calendar/sync/connect",
+        "description": "Connect external calendar (Google/Outlook)",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "calendar_type": "string (required, enum: google, outlook)",
+            "auth_code": "string (required)",
+            "redirect_uri": "string (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "success": "boolean",
+            "connection_id": "string",
+            "sync_status": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["calendar:connect"],
+        "related_tasks": ["TASK-052"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/accounting/connect",
+        "description": "Connect accounting system (QuickBooks/Xero)",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "accounting_system": "string (required, enum: quickbooks, xero)",
+            "auth_credentials": "object (required)",
+            "company_id": "string (optional)"
+          }
+        },
+        "response": {
+          "200": {
+            "success": "boolean",
+            "connection_id": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["accounting:connect"],
+        "related_tasks": ["TASK-053"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/webhooks/subscriptions",
+        "description": "Create webhook subscription for events",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "event_types": ["string (required)"],
+            "endpoint_url": "string (required)",
+            "retry_policy": "object (optional)",
+            "headers": "object (optional)"
+          }
+        },
+        "response": {
+          "201": {
+            "subscription_id": "string",
+            "event_types": ["string"],
+            "status": "active"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["webhook:subscribe"],
+        "related_tasks": ["TASK-054"]
+      },
+      {
+        "method": "GET",
+        "path": "/api/gateway/health",
+        "description": "Get API gateway health and status",
+        "request": {
+          "headers": ["Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"]
+        },
+        "response": {
+          "200": {
+            "status": "string",
+            "version": "string",
+            "supported_versions": ["string"],
+            "rate_limits": "object"
+          }
+        },
+        "authentication_required": true,
+        "related_tasks": ["TASK-055"]
+      }
+    ],
+    "bulk_operations": [
+      {
+        "method": "POST",
+        "path": "/api/users/bulk-upload",
+        "description": "Bulk upload users from CSV/JSON file",
+        "request": {
+          "headers": ["Content-Type: multipart/form-data", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "file": "file (required)",
+            "operation_type": "string (enum: create, update, delete)",
+            "validation_strict": "boolean (optional)"
+          }
+        },
+        "response": {
+          "202": {
+            "job_id": "string",
+            "status": "processing",
+            "estimated_completion": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["bulk:user_upload"],
+        "related_tasks": ["TASK-014"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/bulk/import",
+        "description": "Bulk import data with validation and mapping",
+        "request": {
+          "headers": ["Content-Type: multipart/form-data", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "file": "file (required)",
+            "data_type": "string (required, enum: customers, products, appointments)",
+            "field_mappings": "object (optional)",
+            "validation_strict": "boolean (optional)",
+            "dry_run": "boolean (optional)"
+          }
+        },
+        "response": {
+          "202": {
+            "job_id": "string",
+            "status": "processing",
+            "preview": "object"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["bulk:import"],
+        "related_tasks": ["TASK-057"]
+      },
+      {
+        "method": "POST",
+        "path": "/api/bulk/export",
+        "description": "Bulk export data in multiple formats",
+        "request": {
+          "headers": ["Content-Type: application/json", "Authorization: Bearer {token}", "X-Tenant-ID: {tenant_id}"],
+          "body": {
+            "data_type": "string (required)",
+            "format": "string (enum: csv, xlsx, json)",
+            "filters": "object (optional)",
+            "fields": ["string (optional)"]
+          }
+        },
+        "response": {
+          "202": {
+            "job_id": "string",
+            "download_url": "string",
+            "expires_at": "string"
+          }
+        },
+        "authentication_required": true,
+        "required_permissions": ["bulk:export"],
+        "related_tasks": ["TASK-057"]
+      }
+    ]
+  },
+  "database_models": {
+    "users": {
+      "description": "Multi-tenant user accounts with authentication and role management",
+      "tables": ["users"],
+      "key_fields": [
+        {"name": "id", "type": "uuid", "primary": true, "description": "Unique user identifier"},
+        {"name": "tenant_id", "type": "uuid", "foreign_key": "tenants.id", "description": "Multi-tenant isolation"},
+        {"name": "email", "type": "varchar(255)", "unique": true, "description": "User email address"},
+        {"name": "password_hash", "type": "varchar(255)", "description": "Bcrypt hashed password"},
+        {"name": "first_name", "type": "varchar(100)", "description": "User's first name"},
+        {"name": "last_name", "type": "varchar(100)", "description": "User's last name"},
+        {"name": "phone", "type": "varchar(20)", "nullable": true, "description": "Phone number"},
+        {"name": "role", "type": "varchar(50)", "description": "User role (owner, admin, staff, client)"},
+        {"name": "status", "type": "varchar(20)", "description": "Account status (active, inactive, suspended)"},
+        {"name": "failed_login_attempts", "type": "integer", "default": 0, "description": "Failed login attempt count"},
+        {"name": "locked_until", "type": "timestamp", "nullable": true, "description": "Account lockout timestamp"},
+        {"name": "created_at", "type": "timestamp", "description": "Account creation timestamp"},
+        {"name": "updated_at", "type": "timestamp", "description": "Last update timestamp"}
+      ],
+      "relationships": [
+        {"to": "tenants", "type": "many-to-one", "description": "Belongs to tenant"},
+        {"to": "user_roles", "type": "one-to-many", "description": "Has many role assignments"},
+        {"to": "appointments", "type": "one-to-many", "description": "Has many appointments"},
+        {"to": "user_sessions", "type": "one-to-many", "description": "Has many active sessions"}
+      ],
+      "related_tasks": ["TASK-001", "TASK-004", "TASK-009", "TASK-010"]
+    },
+    "tenants": {
+      "description": "Multi-tenant tenant configuration with settings and isolation",
+      "tables": ["tenants"],
+      "key_fields": [
+        {"name": "id", "type": "uuid", "primary": true, "description": "Unique tenant identifier"},
+        {"name": "name", "type": "varchar(255)", "description": "Tenant business name"},
+        {"name": "subdomain", "type": "varchar(100)", "unique": true, "description": "URL-friendly tenant identifier"},
+        {"name": "status", "type": "varchar(20)", "description": "Tenant status (active, inactive, suspended)"},
+        {"name": "settings", "type": "jsonb", "description": "Tenant configuration settings"},
+        {"name": "verification_token", "type": "varchar(255)", "nullable": true, "description": "Email verification token"},
+        {"name": "email_verified_at", "type": "timestamp", "nullable": true, "description": "Email verification timestamp"},
+        {"name": "subscription_plan", "type": "varchar(50)", "description": "Subscription plan tier"},
+        {"name": "created_at", "type": "timestamp", "description": "Tenant creation timestamp"},
+        {"name": "updated_at", "type": "timestamp", "description": "Last update timestamp"}
+      ],
+      "relationships": [
+        {"to": "users", "type": "one-to-many", "description": "Has many users"},
+        {"to": "appointments", "type": "one-to-many", "description": "Has many appointments"},
+        {"to": "products", "type": "one-to-many", "description": "Has many products"}
+      ],
+      "related_tasks": ["TASK-001", "TASK-002"]
+    },
+    "roles": {
+      "description": "Role-based access control with hierarchy support",
+      "tables": ["roles", "role_permissions", "user_roles"],
+      "key_fields": [
+        {"name": "id", "type": "uuid", "primary": true, "description": "Unique role identifier"},
+        {"name": "tenant_id", "type": "uuid", "foreign_key": "tenants.id", "description": "Tenant isolation"},
+        {"name": "name", "type": "varchar(100)", "description": "Role name"},
+        {"name": "description", "type": "text", "description": "Role description"},
+        {"name": "parent_role_id", "type": "uuid", "nullable": true, "foreign_key": "roles.id", "description": "Parent role for hierarchy"},
+        {"name": "conditions", "type": "jsonb", "nullable": true, "description": "Role conditions and constraints"},
+        {"name": "time_limit", "type": "jsonb", "nullable": true, "description": "Time-limited role settings"},
+        {"name": "created_at", "type": "timestamp", "description": "Role creation timestamp"},
+        {"name": "updated_at", "type": "timestamp", "description": "Last update timestamp"}
+      ],
+      "relationships": [
+        {"to": "tenants", "type": "many-to-one", "description": "Belongs to tenant"},
+        {"to": "users", "type": "many-to-many", "through": "user_roles", "description": "Assigned to many users"},
+        {"to": "permissions", "type": "many-to-many", "through": "role_permissions", "description": "Has many permissions"},
+        {"to": "roles", "type": "self-reference", "type": "one-to-many", "description": "Parent of child roles"}
+      ],
+      "related_tasks": ["TASK-006", "TASK-007", "TASK-015"]
+    },
+    "permissions": {
+      "description": "Granular permission definitions with resource-action mapping",
+      "tables": ["permissions"],
+      "key_fields": [
+        {"name": "id", "type": "uuid", "primary": true, "description": "Unique permission identifier"},
+        {"name": "name", "type": "varchar(100)", "description": "Permission name"},
+        {"name": "resource", "type": "varchar(100)", "description": "Resource being protected"},
+        {"name": "action", "type": "varchar(50)", "description": "Action allowed on resource"},
+        {"name": "conditions", "type": "jsonb", "nullable": true, "description": "Permission conditions"},
+        {"name": "time_limit", "type": "jsonb", "nullable": true, "description": "Time-limited permissions"},
+        {"name": "created_at", "type": "timestamp", "description": "Permission creation timestamp"},
+        {"name": "updated_at", "type": "timestamp", "description": "Last update timestamp"}
+      ],
+      "relationships": [
+        {"to": "roles", "type": "many-to-many", "through": "role_permissions", "description": "Assigned to many roles"}
+      ],
+      "related_tasks": ["TASK-006", "TASK-007", "TASK-015"]
+    },
+    "appointments": {
+      "description": "Core appointment booking with status tracking and relationships",
+      "tables": ["appointments", "appointment_status_history"],
+      "key_fields": [
+        {"name": "id", "type": "uuid", "primary": true, "description": "Unique appointment identifier"},
+        {"name": "tenant_id", "type": "uuid", "foreign_key": "tenants.id", "description": "Tenant isolation"},
+        {"name": "customer_id", "type": "uuid", "foreign_key": "customers.id", "description": "Customer reference"},
+        {"name": "staff_id", "type": "uuid", "foreign_key": "users.id", "description": "Staff member reference"},
+        {"name": "service_id", "type": "uuid", "foreign_key": "services.id", "description": "Service reference"},
+        {"name": "start_time", "type": "timestamp", "description": "Appointment start time"},
+        {"name": "end_time", "type": "timestamp", "description": "Appointment end time"},
+        {"name": "status", "type": "varchar(20)", "description": "Appointment status"},
+        {"name": "notes", "type": "text", "nullable": true, "description": "Appointment notes"},
+        {"name": "created_at", "type": "timestamp", "description": "Appointment creation timestamp"},
+        {"name": "updated_at", "type": "timestamp", "description": "Last update timestamp"}
+      ],
+      "relationships": [
+        {"to": "tenants", "type": "many-to-one", "description": "Belongs to tenant"},
+        {"to": "customers", "type": "many-to-one", "description": "Belongs to customer"},
+        {"to": "users", "type": "many-to-one", "description": "Assigned to staff member"},
+        {"to": "services", "type": "many-to-one", "description": "Uses service"},
+        {"to": "appointment_status_history", "type": "one-to-many", "description": "Has status history"}
+      ],
+      "related_tasks": ["TASK-016", "TASK-017", "TASK-018", "TASK-023"]
+    },
+    "services": {
+      "description": "Service catalog with pricing, duration, and category relationships",
+      "tables": ["services"],
+      "key_fields": [
+        {"name": "id", "type": "uuid", "primary": true, "description": "Unique service identifier"},
+        {"name": "tenant_id", "type": "uuid", "foreign_key": "tenants.id", "description": "Tenant isolation"},
+        {"name": "name", "type": "varchar(255)", "description": "Service name"},
+        {"name": "description", "type": "text", "nullable": true, "description": "Service description"},
+        {"name": "category_id", "type": "uuid", "foreign_key": "service_categories.id", "description": "Service category"},
+        {"name": "price", "type": "decimal(10,2)", "description": "Service price"},
+        {"name": "duration", "type": "integer", "description": "Service duration in minutes"},
+        {"name": "buffer_time", "type": "jsonb", "nullable": true, "description": "Buffer time settings"},
+        {"name": "created_at", "type": "timestamp", "description": "Service creation timestamp"},
+        {"name": "updated_at", "type": "timestamp", "description": "Last update timestamp"}
+      ],
+      "relationships": [
+        {"to": "tenants", "type": "many-to-one", "description": "Belongs to tenant"},
+        {"to": "service_categories", "type": "many-to-one", "description": "Belongs to category"},
+        {"to": "appointments", "type": "one-to-many", "description": "Used in many appointments"}
+      ],
+      "related_tasks": ["TASK-016", "TASK-022"]
+    },
+    "customers": {
+      "description": "Customer profiles with communication preferences and appointment history",
+      "tables": ["customers", "customer_profiles", "communication_preferences"],
+      "key_fields": [
+        {"name": "id", "type": "uuid", "primary": true, "description": "Unique customer identifier"},
+        {"name": "tenant_id", "type": "uuid", "foreign_key": "tenants.id", "description": "Tenant isolation"},
+        {"name": "email", "type": "varchar(255)", "description": "Customer email"},
+        {"name": "first_name", "type": "varchar(100)", "description": "Customer first name"},
+        {"name": "last_name", "type": "varchar(100)", "description": "Customer last name"},
+        {"name": "phone", "type": "varchar(20)", "nullable": true, "description": "Phone number"},
+        {"name": "date_of_birth", "type": "date", "nullable": true, "description": "Customer date of birth"},
+        {"name": "notes", "type": "text", "nullable": true, "description": "Customer notes"},
+        {"name": "created_at", "type": "timestamp", "description": "Customer creation timestamp"},
+        {"name": "updated_at", "type": "timestamp", "description": "Last update timestamp"}
+      ],
+      "relationships": [
+        {"to": "tenants", "type": "many-to-one", "description": "Belongs to tenant"},
+        {"to": "appointments", "type": "one-to-many", "description": "Has many appointments"},
+        {"to": "customer_profiles", "type": "one-to-one", "description": "Has extended profile"},
+        {"to": "communication_preferences", "type": "one-to-many", "description": "Has preference settings"}
+      ],
+      "related_tasks": ["TASK-012"]
+    },
+    "payments": {
+      "description": "Payment transactions with multi-gateway support and currency handling",
+      "tables": ["payment_transactions", "payment_gateways", "currency_conversions"],
+      "key_fields": [
+        {"name": "id", "type": "uuid", "primary": true, "description": "Unique transaction identifier"},
+        {"name": "tenant_id", "type": "uuid", "foreign_key": "tenants.id", "description": "Tenant isolation"},
+        {"name": "appointment_id", "type": "uuid", "nullable": true, "foreign_key": "appointments.id", "description": "Related appointment"},
+        {"name": "customer_id", "type": "uuid", "nullable": true, "foreign_key": "customers.id", "description": "Paying customer"},
+        {"name": "amount", "type": "decimal(10,2)", "description": "Payment amount"},
+        {"name": "currency", "type": "varchar(3)", "description": "Payment currency"},
+        {"name": "gateway", "type": "varchar(50)", "description": "Payment gateway used"},
+        {"name": "gateway_transaction_id", "type": "varchar(255)", "description": "Gateway transaction ID"},
+        {"name": "status", "type": "varchar(20)", "description": "Payment status"},
+        {"name": "created_at", "type": "timestamp", "description": "Transaction creation timestamp"},
+        {"name": "updated_at", "type": "timestamp", "description": "Last update timestamp"}
+      ],
+      "relationships": [
+        {"to": "tenants", "type": "many-to-one", "description": "Belongs to tenant"},
+        {"to": "appointments", "type": "many-to-one", "description": "Related to appointment"},
+        {"to": "customers", "type": "many-to-one", "description": "From customer"},
+        {"to": "payment_gateways", "type": "many-to-one", "description": "Uses payment gateway"}
+      ],
+      "related_tasks": ["TASK-025", "TASK-026", "TASK-027"]
+    },
+    "subscriptions": {
+      "description": "Subscription management with recurring billing and plan tracking",
+      "tables": ["subscription_plans", "customer_subscriptions", "subscription_invoices"],
+      "key_fields": [
+        {"name": "id", "type": "uuid", "primary": true, "description": "Unique subscription identifier"},
+        {"name": "tenant_id", "type": "uuid", "foreign_key": "tenants.id", "description": "Tenant isolation"},
+        {"name": "customer_id", "type": "uuid", "foreign_key": "customers.id", "description": "Subscribed customer"},
+        {"name": "plan_id", "type": "uuid", "foreign_key": "subscription_plans.id", "description": "Subscription plan"},
+        {"name": "status", "type": "varchar(20)", "description": "Subscription status"},
+        {"name": "current_period_start", "type": "timestamp", "description": "Current billing period start"},
+        {"name": "current_period_end", "type": "timestamp", "description": "Current billing period end"},
+        {"name": "trial_end", "type": "timestamp", "nullable": true, "description": "Trial period end"},
+        {"name": "created_at", "type": "timestamp", "description": "Subscription creation timestamp"},
+        {"name": "updated_at", "type": "timestamp", "description": "Last update timestamp"}
+      ],
+      "relationships": [
+        {"to": "tenants", "type": "many-to-one", "description": "Belongs to tenant"},
+        {"to": "customers", "type": "many-to-one", "description": "Belongs to customer"},
+        {"to": "subscription_plans", "type": "many-to-one", "description": "Uses subscription plan"},
+        {"to": "subscription_invoices", "type": "one-to-many", "description": "Has billing invoices"}
+      ],
+      "related_tasks": ["TASK-027"]
+    },
+    "inventory": {
+      "description": "Product catalog with real-time stock tracking and movement history",
+      "tables": ["products", "product_categories", "inventory_levels", "inventory_transactions"],
+      "key_fields": [
+        {"name": "id", "type": "uuid", "primary": true, "description": "Unique product identifier"},
+        {"name": "tenant_id", "type": "uuid", "foreign_key": "tenants.id", "description": "Tenant isolation"},
+        {"name": "name", "type": "varchar(255)", "description": "Product name"},
+        {"name": "description", "type": "text", "nullable": true, "description": "Product description"},
+        {"name": "category_id", "type": "uuid", "nullable": true, "foreign_key": "product_categories.id", "description": "Product category"},
+        {"name": "sku", "type": "varchar(100)", "nullable": true, "description": "Product SKU"},
+        {"name": "price", "type": "decimal(10,2)", "description": "Product price"},
+        {"name": "attributes", "type": "jsonb", "nullable": true, "description": "Custom product attributes"},
+        {"name": "created_at", "type": "timestamp", "description": "Product creation timestamp"},
+        {"name": "updated_at", "type": "timestamp", "description": "Last update timestamp"}
+      ],
+      "relationships": [
+        {"to": "tenants", "type": "many-to-one", "description": "Belongs to tenant"},
+        {"to": "product_categories", "type": "many-to-one", "description": "Belongs to category"},
+        {"to": "inventory_levels", "type": "one-to-many", "description": "Has stock levels"},
+        {"to": "inventory_transactions", "type": "one-to-many", "description": "Has transaction history"},
+        {"to": "service_product_mappings", "type": "many-to-many", "through": "service_product_mappings", "description": "Used in services"}
+      ],
+      "related_tasks": ["TASK-039", "TASK-040"]
+    }
+  },
+  "realtime_features": {
+    "websockets": {
+      "endpoint": "wss://api.salonsystem.com/ws",
+      "authentication": "JWT token in query parameter ?token={access_token}",
+      "events": [
+        {
+          "event": "appointment_created",
+          "description": "New appointment created",
+          "data": {
+            "appointment_id": "uuid",
+            "customer_name": "string",
+            "service_name": "string",
+            "start_time": "timestamp",
+            "staff_id": "uuid"
+          }
+        },
+        {
+          "event": "appointment_updated",
+          "description": "Appointment status or details updated",
+          "data": {
+            "appointment_id": "uuid",
+            "changes": "object",
+            "updated_by": "uuid",
+            "timestamp": "timestamp"
+          }
+        },
+        {
+          "event": "availability_updated",
+          "description": "Staff availability or slot availability updated",
+          "data": {
+            "staff_id": "uuid",
+            "date": "date",
+            "available_slots": ["object"],
+            "updated_by": "uuid"
+          }
+        },
+        {
+          "event": "payment_processed",
+          "description": "Payment transaction completed",
+          "data": {
+            "transaction_id": "uuid",
+            "amount": "number",
+            "currency": "string",
+            "status": "string",
+            "customer_id": "uuid"
+          }
+        },
+        {
+          "event": "inventory_updated",
+          "description": "Product inventory levels changed",
+          "data": {
+            "product_id": "uuid",
+            "location_id": "uuid",
+            "old_quantity": "number",
+            "new_quantity": "number",
+            "adjustment_type": "string"
+          }
+        }
+      ]
+    }
+  },
+  "third_party_integrations": {
+    "payment_gateways": {
+      "stripe": {
+        "description": "Stripe payment processing with cards, digital wallets, and ACH",
+        "webhook_endpoint": "/api/webhooks/stripe",
+        "supported_currencies": ["USD", "EUR", "GBP", "CAD", "AUD"],
+        "features": ["credit_cards", "digital_wallets", "ach", "subscriptions", "refunds"],
+        "environment_variables": ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
+        "related_tasks": ["TASK-025", "TASK-027", "TASK-028", "TASK-029"]
+      },
+      "paypal": {
+        "description": "PayPal payment processing with PayPal balance and cards",
+        "webhook_endpoint": "/api/webhooks/paypal",
+        "supported_currencies": ["USD", "EUR", "GBP"],
+        "features": ["paypal_balance", "credit_cards", "subscriptions", "refunds"],
+        "environment_variables": ["PAYPAL_CLIENT_ID", "PAYPAL_SECRET", "PAYPAL_WEBHOOK_ID"],
+        "related_tasks": ["TASK-025"]
+      },
+      "razorpay": {
+        "description": "Razorpay payment processing for Indian and Asian markets",
+        "webhook_endpoint": "/api/webhooks/razorpay",
+        "supported_currencies": ["INR", "USD", "EUR"],
+        "features": ["upi", "cards", "netbanking", "wallets", "subscriptions"],
+        "environment_variables": ["RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET"],
+        "related_tasks": ["TASK-025"]
+      }
+    },
+    "communication": {
+      "sendgrid": {
+        "description": "Email delivery service with templates and analytics",
+        "endpoints": ["/api/emails/send", "/api/email-templates"],
+        "features": ["transactional_emails", "marketing_emails", "templates", "analytics", "deliverability"],
+        "webhook_endpoint": "/api/webhooks/sendgrid",
+        "environment_variables": ["SENDGRID_API_KEY", "SENDGRID_TEMPLATE_ID"],
+        "related_tasks": ["TASK-033"]
+      },
+      "twilio": {
+        "description": "SMS and voice services for appointment reminders",
+        "endpoints": ["/api/sms/send"],
+        "features": ["sms", "mms", "voice_calls", "whatsapp", "appointment_reminders"],
+        "webhook_endpoint": "/api/webhooks/twilio",
+        "environment_variables": ["TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_PHONE_NUMBER"],
+        "related_tasks": ["TASK-034"]
+      },
+      "whatsapp_business": {
+        "description": "WhatsApp Business API for conversational appointments",
+        "endpoints": ["/api/whatsapp/send"],
+        "features": ["text_messages", "media_messages", "template_messages", "interactive_messages"],
+        "webhook_endpoint": "/api/webhooks/whatsapp",
+        "environment_variables": ["WHATSAPP_ACCESS_TOKEN", "WHATSAPP_WEBHOOK_SECRET"],
+        "related_tasks": ["TASK-035"]
+      }
+    },
+    "push_notifications": {
+      "firebase_cloud_messaging": {
+        "description": "Firebase Cloud Messaging for Android push notifications",
+        "endpoints": ["/api/push-notifications/register-device"],
+        "features": ["push_notifications", "topic_messaging", "analytics", "apns_bridge"],
+        "environment_variables": ["FIREBASE_SERVICE_ACCOUNT_KEY", "FIREBASE_PROJECT_ID"],
+        "related_tasks": ["TASK-036"]
+      },
+      "apple_push_notification_service": {
+        "description": "Apple Push Notification Service for iOS push notifications",
+        "endpoints": ["/api/push-notifications/register-device"],
+        "features": ["push_notifications", "badge_management", "silent_notifications"],
+        "environment_variables": ["APN_KEY_ID", "APN_TEAM_ID", "APN_KEY"],
+        "related_tasks": ["TASK-036"]
+      }
+    },
+    "calendar_integration": {
+      "google_calendar": {
+        "description": "Google Calendar API for two-way synchronization",
+        "endpoints": ["/api/calendar/sync/connect", "/api/calendar/sync/sync-now"],
+        "features": ["two_way_sync", "event_mapping", "real_time_updates", "conflict_detection"],
+        "webhook_endpoint": "/api/webhooks/google-calendar",
+        "environment_variables": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI"],
+        "related_tasks": ["TASK-052"]
+      },
+      "microsoft_graph": {
+        "description": "Microsoft Graph API for Outlook calendar integration",
+        "endpoints": ["/api/calendar/sync/connect", "/api/calendar/sync/sync-now"],
+        "features": ["outlook_calendar", "two_way_sync", "event_mapping", "office365_integration"],
+        "environment_variables": ["MICROSOFT_CLIENT_ID", "MICROSOFT_CLIENT_SECRET", "MICROSOFT_REDIRECT_URI"],
+        "related_tasks": ["TASK-052"]
+      }
+    },
+    "accounting_integration": {
+      "quickbooks": {
+        "description": "QuickBooks API for accounting and invoicing integration",
+        "endpoints": ["/api/accounting/connect"],
+        "features": ["invoice_sync", "payment_sync", "customer_sync", "expense_tracking", "reports"],
+        "environment_variables": ["QUICKBOOKS_CLIENT_ID", "QUICKBOOKS_CLIENT_SECRET", "QUICKBOOKS_REDIRECT_URI"],
+        "related_tasks": ["TASK-053"]
+      },
+      "xero": {
+        "description": "Xero API for accounting and payroll integration",
+        "endpoints": ["/api/accounting/connect"],
+        "features": ["invoice_sync", "payment_sync", "contact_sync", "bank_transactions", "payroll"],
+        "environment_variables": ["XERO_CLIENT_ID", "XERO_CLIENT_SECRET", "XERO_REDIRECT_URI"],
+        "related_tasks": ["TASK-053"]
+      }
+    },
+    "tax_calculation": {
+      "avalara": {
+        "description": "Avalara Tax API for automated sales tax calculation",
+        "endpoints": ["/api/tax/calculate"],
+        "features": ["sales_tax", "use_tax", "tax_exemptions", "jurisdiction_detection", "compliance"],
+        "environment_variables": ["AVALARA_ACCOUNT_ID", "AVALARA_LICENSE_KEY", "AVALARA_SERVICE_URL"],
+        "related_tasks": ["TASK-030"]
+      },
+      "taxjar": {
+        "description": "TaxJar API for sales tax calculation and reporting",
+        "endpoints": ["/api/tax/calculate"],
+        "features": ["sales_tax", "tax_reporting", "nexuses", "refunds", "categories"],
+        "environment_variables": ["TAXJAR_API_KEY", "TAXJAR_API_URL"],
+        "related_tasks": ["TASK-030"]
+      }
+    },
+    "cloud_storage": {
+      "aws_s3": {
+        "description": "AWS S3 for file storage and CDN integration",
+        "features": ["file_storage", "cdn_integration", "image_processing", "backup_storage", "versioning"],
+        "environment_variables": ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_S3_BUCKET", "AWS_REGION"],
+        "related_tasks": ["TASK-033", "TASK-035", "TASK-039", "TASK-057"]
+      }
+    },
+    "analytics_monitoring": {
+      "sentry": {
+        "description": "Sentry for error tracking and performance monitoring",
+        "features": ["error_tracking", "performance_monitoring", "release_tracking", "user_feedback"],
+        "environment_variables": ["SENTRY_DSN", "SENTRY_ENVIRONMENT"],
+        "related_tasks": []
+      }
+    }
+  },
+  "environment_variables": {
+    "required": [
+      {"name": "DATABASE_URL", "description": "PostgreSQL connection string", "required": true, "example": "postgresql://user:password@localhost:5432/salonsystem"},
+      {"name": "REDIS_URL", "description": "Redis connection string for caching and sessions", "required": true, "example": "redis://localhost:6379"},
+      {"name": "JWT_SECRET", "description": "JWT signing secret for access tokens", "required": true, "example": "your-super-secret-jwt-key-256-bits"},
+      {"name": "JWT_REFRESH_SECRET", "description": "JWT signing secret for refresh tokens", "required": true, "example": "your-super-secret-refresh-key-256-bits"},
+      {"name": "STRIPE_SECRET_KEY", "description": "Stripe API secret key", "required": true, "example": "sk_test_..."},
+      {"name": "STRIPE_WEBHOOK_SECRET", "description": "Stripe webhook signing secret", "required": true, "example": "whsec_..."},
+      {"name": "SENDGRID_API_KEY", "description": "SendGrid API key for email services", "required": true, "example": "SG.xxxxx..."},
+      {"name": "TWILIO_ACCOUNT_SID", "description": "Twilio account SID for SMS services", "required": true, "example": "ACxxxxxxxx..."},
+      {"name": "TWILIO_AUTH_TOKEN", "description": "Twilio auth token for SMS services", "required": true, "example": "your-auth-token"},
+      {"name": "TWILIO_PHONE_NUMBER", "description": "Twilio phone number for SMS sending", "required": true, "example": "+1234567890"},
+      {"name": "AWS_ACCESS_KEY_ID", "description": "AWS access key ID for S3 and services", "required": true, "example": "AKIA..."},
+      {"name": "AWS_SECRET_ACCESS_KEY", "description": "AWS secret access key", "required": true, "example": "secret-key..."},
+      {"name": "AWS_S3_BUCKET", "description": "AWS S3 bucket name for file storage", "required": true, "example": "salonsystem-files"}
+    ],
+    "optional": [
+      {"name": "PORT", "description": "API server port", "required": false, "default": "3000"},
+      {"name": "NODE_ENV", "description": "Application environment", "required": false, "default": "development"},
+      {"name": "LOG_LEVEL", "description": "Application log level", "required": false, "default": "info"},
+      {"name": "SENTRY_DSN", "description": "Sentry error tracking DSN", "required": false, "default": ""},
+      {"name": "API_RATE_LIMIT", "description": "General API rate limit per minute", "required": false, "default": "100"},
+      {"name": "MAX_FILE_SIZE", "description": "Maximum file upload size in bytes", "required": false, "default": "10485760"},
+      {"name": "DEFAULT_TIMEZONE", "description": "Default timezone for scheduling", "required": false, "default": "UTC"},
+      {"name": "WEBSOCKET_PORT", "description": "WebSocket server port", "required": false, "default": "3001"},
+      {"name": "CACHE_TTL_DEFAULT", "description": "Default cache TTL in seconds", "required": false, "default": "300"}
+    ],
+    "gateway_specific": [
+      {"name": "PAYPAL_CLIENT_ID", "description": "PayPal client ID", "required": false, "example": "your-paypal-client-id"},
+      {"name": "PAYPAL_SECRET", "description": "PayPal client secret", "required": false, "example": "your-paypal-secret"},
+      {"name": "RAZORPAY_KEY_ID", "description": "Razorpay key ID", "required": false, "example": "rzp_test_..."},
+      {"name": "RAZORPAY_KEY_SECRET", "description": "Razorpay key secret", "required": false, "example": "your-razorpay-secret"},
+      {"name": "GOOGLE_CLIENT_ID", "description": "Google Calendar client ID", "required": false, "example": "your-google-client-id.apps.googleusercontent.com"},
+      {"name": "GOOGLE_CLIENT_SECRET", "description": "Google Calendar client secret", "required": false, "example": "your-google-client-secret"},
+      {"name": "MICROSOFT_CLIENT_ID", "description": "Microsoft Graph client ID", "required": false, "example": "your-microsoft-client-id"},
+      {"name": "MICROSOFT_CLIENT_SECRET", "description": "Microsoft Graph client secret", "required": false, "example": "your-microsoft-secret"},
+      {"name": "QUICKBOOKS_CLIENT_ID", "description": "QuickBooks client ID", "required": false, "example": "your-quickbooks-client-id"},
+      {"name": "QUICKBOOKS_CLIENT_SECRET", "description": "QuickBooks client secret", "required": false, "example": "your-quickbooks-secret"},
+      {"name": "XERO_CLIENT_ID", "description": "Xero client ID", "required": false, "example": "your-xero-client-id"},
+      {"name": "XERO_CLIENT_SECRET", "description": "Xero client secret", "required": false, "example": "your-xero-secret"},
+      {"name": "AVALARA_ACCOUNT_ID", "description": "Avalara account ID", "required": false, "example": "your-avalara-account"},
+      {"name": "AVALARA_LICENSE_KEY", "description": "Avalara license key", "required": false, "example": "your-avalara-key"},
+      {"name": "TAXJAR_API_KEY", "description": "TaxJar API key", "required": false, "example": "your-taxjar-key"},
+      {"name": "WHATSAPP_ACCESS_TOKEN", "description": "WhatsApp Business API access token", "required": false, "example": "EAA..."},
+      {"name": "FIREBASE_SERVICE_ACCOUNT_KEY", "description": "Firebase service account key JSON", "required": false, "example": "firebase-service-account.json"}
+    ]
+  },
+  "error_handling": {
+    "standard_errors": {
+      "400": {"code": "BAD_REQUEST", "message": "Invalid request parameters or validation errors"},
+      "401": {"code": "UNAUTHORIZED", "message": "Authentication required or invalid credentials"},
+      "403": {"code": "FORBIDDEN", "message": "Insufficient permissions for requested action"},
+      "404": {"code": "NOT_FOUND", "message": "Requested resource not found"},
+      "409": {"code": "CONFLICT", "message": "Resource conflict with existing data"},
+      "422": {"code": "VALIDATION_ERROR", "message": "Request validation failed with specific field errors"},
+      "429": {"code": "RATE_LIMITED", "message": "Too many requests, rate limit exceeded"},
+      "500": {"code": "INTERNAL_ERROR", "message": "Internal server error, please try again later"},
+      "502": {"code": "BAD_GATEWAY", "message": "External service temporarily unavailable"},
+      "503": {"code": "SERVICE_UNAVAILABLE", "message": "Service temporarily unavailable for maintenance"}
+    },
+    "business_errors": {
+      "APPOINTMENT_CONFLICT": {"code": 1001, "message": "Appointment time conflicts with existing appointment", "http_status": 409},
+      "STAFF_UNAVAILABLE": {"code": 1002, "message": "Staff member not available at requested time", "http_status": 409},
+      "INSUFFICIENT_INVENTORY": {"code": 1003, "message": "Insufficient inventory for requested quantity", "http_status": 409},
+      "PAYMENT_FAILED": {"code": 1004, "message": "Payment processing failed or declined", "http_status": 402},
+      "TENANT_SUSPENDED": {"code": 1005, "message": "Tenant account is suspended", "http_status": 423},
+      "SUBSCRIPTION_EXPIRED": {"code": 1006, "message": "Subscription has expired", "http_status": 402},
+      "RESOURCE_ALREADY_ALLOCATED": {"code": 1007, "message": "Requested resource already allocated for time period", "http_status": 409},
+      "WAITLIST_FULL": {"code": 1008, "message": "Waitlist is full for requested time slot", "http_status": 409},
+      "DUPLICATE_EMAIL": {"code": 1009, "message": "Email address already exists", "http_status": 409},
+      "INVALID_CREDENTIALS": {"code": 1010, "message": "Invalid username or password", "http_status": 401},
+      "ACCOUNT_LOCKED": {"code": 1011, "message": "Account locked due to multiple failed attempts", "http_status": 423}
+    },
+    "payment_errors": {
+      "PAYMENT_DECLINED": {"code": 2001, "message": "Payment declined by payment gateway", "http_status": 402},
+      "INSUFFICIENT_FUNDS": {"code": 2002, "message": "Insufficient funds for payment", "http_status": 402},
+      "CARD_EXPIRED": {"code": 2003, "message": "Payment card has expired", "http_status": 402},
+      "INVALID_CVV": {"code": 2004, "message": "Invalid CVV code provided", "http_status": 400},
+      "PAYMENT_GATEWAY_ERROR": {"code": 2005, "message": "Payment gateway temporarily unavailable", "http_status": 502},
+      "REFUND_FAILED": {"code": 2006, "message": "Refund processing failed", "http_status": 502},
+      "SUBSCRIPTION_CANCELLATION_FAILED": {"code": 2007, "message": "Failed to cancel subscription", "http_status": 500}
+    },
+    "communication_errors": {
+      "EMAIL_SEND_FAILED": {"code": 3001, "message": "Failed to send email", "http_status": 500},
+      "SMS_SEND_FAILED": {"code": 3002, "message": "Failed to send SMS message", "http_status": 500},
+      "WHATSAPP_SEND_FAILED": {"code": 3003, "message": "Failed to send WhatsApp message", "http_status": 500},
+      "PUSH_NOTIFICATION_FAILED": {"code": 3004, "message": "Failed to send push notification", "http_status": 500},
+      "TEMPLATE_NOT_FOUND": {"code": 3005, "message": "Requested communication template not found", "http_status": 404},
+      "COMMUNICATION_PREFERENCE_VIOLATION": {"code": 3006, "message": "Communication violates user preferences", "http_status": 403}
+    },
+    "integration_errors": {
+      "EXTERNAL_API_ERROR": {"code": 4001, "message": "External API call failed", "http_status": 502},
+      "CALENDAR_SYNC_FAILED": {"code": 4002, "message": "Calendar synchronization failed", "http_status": 500},
+      "ACCOUNTING_SYNC_FAILED": {"code": 4003, "message": "Accounting system synchronization failed", "http_status": 500},
+      "WEBHOOK_DELIVERY_FAILED": {"code": 4004, "message": "Failed to deliver webhook", "http_status": 500},
+      "RATE_LIMIT_EXCEEDED": {"code": 4005, "message": "External service rate limit exceeded", "http_status": 429}
+    }
+  },
+  "rate_limits": {
+    "authentication": {"requests": 5, "window": "1m", "description": "Authentication endpoints per IP"},
+    "password_reset": {"requests": 3, "window": "1h", "description": "Password reset per email"},
+    "api_general": {"requests": 100, "window": "1m", "description": "General API endpoints per user"},
+    "bulk_operations": {"requests": 10, "window": "1h", "description": "Bulk operations per user"},
+    "webhooks": {"requests": 1000, "window": "1m", "description": "Webhook delivery per subscription"},
+    "file_upload": {"requests": 10, "window": "1m", "description": "File upload operations"},
+    "sms_sending": {"requests": 50, "window": "1m", "description": "SMS sending per tenant"},
+    "email_sending": {"requests": 100, "window": "1m", "description": "Email sending per tenant"}
+  },
+  "webhooks": {
+    "endpoints": [
+      {
+        "path": "/api/webhooks/stripe",
+        "description": "Stripe payment events",
+        "supported_events": [
+          "payment_intent.succeeded",
+          "payment_intent.failed",
+          "payment_intent.payment_failed",
+          "customer.subscription.created",
+          "customer.subscription.updated",
+          "customer.subscription.deleted",
+          "invoice.payment_succeeded",
+          "invoice.payment_failed"
+        ],
+        "security": "Signature verification using STRIPE_WEBHOOK_SECRET",
+        "related_tasks": ["TASK-025", "TASK-027"]
+      },
+      {
+        "path": "/api/webhooks/paypal",
+        "description": "PayPal payment events",
+        "supported_events": [
+          "PAYMENT.SALE.COMPLETED",
+          "PAYMENT.SALE.DENIED",
+          "PAYMENT.SALE.REVERSED",
+          "BILLING.SUBSCRIPTION.CREATED",
+          "BILLING.SUBSCRIPTION.CANCELLED"
+        ],
+        "security": "IPN verification and PayPal webhook ID",
+        "related_tasks": ["TASK-025"]
+      },
+      {
+        "path": "/api/webhooks/twilio",
+        "description": "Twilio SMS events and replies",
+        "supported_events": [
+          "message.received",
+          "message.delivered",
+          "message.failed",
+          "call.incoming",
+          "call.completed"
+        ],
+        "security": "Request signature verification with Twilio auth token",
+        "related_tasks": ["TASK-034"]
+      },
+      {
+        "path": "/api/webhooks/whatsapp",
+        "description": "WhatsApp Business API events",
+        "supported_events": [
+          "messages",
+          "message.reactions",
+          "message.statuses"
+        ],
+        "security": "WhatsApp webhook verification token",
+        "related_tasks": ["TASK-035"]
+      },
+      {
+        "path": "/api/webhooks/google-calendar",
+        "description": "Google Calendar webhook notifications",
+        "supported_events": [
+          "calendar.events.changed",
+          "calendar.events.created",
+          "calendar.events.deleted"
+        ],
+        "security": "Google channel ID and resource state validation",
+        "related_tasks": ["TASK-052"]
+      },
+      {
+        "path": "/api/webhooks/microsoft-graph",
+        "description": "Microsoft Graph webhook notifications",
+        "supported_events": [
+          "event.changed",
+          "event.created",
+          "event.deleted"
+        ],
+        "security": "Microsoft Graph client validation token",
+        "related_tasks": ["TASK-052"]
+      }
+    ]
+  },
+  "security_features": {
+    "authentication": {
+      "type": "JWT with refresh token rotation",
+      "access_token_expiration": "15 minutes",
+      "refresh_token_expiration": "7 days",
+      "password_requirements": {
+        "min_length": 8,
+        "complexity": "Requires mixed case, numbers, and special characters"
+      },
+      "account_lockout": {
+        "max_attempts": 5,
+        "lockout_duration": "15 minutes"
+      }
+    },
+    "authorization": {
+      "rbac_enabled": true,
+      "role_hierarchy": true,
+      "custom_permissions": true,
+      "tenant_isolation": true,
+      "permission_caching": true
+    },
+    "data_protection": {
+      "encryption_at_rest": "AES-256",
+      "encryption_in_transit": "TLS 1.3",
+      "tenant_data_isolation": true,
+      "audit_logging": true
+    },
+    "api_security": {
+      "rate_limiting": true,
+      "input_validation": "comprehensive",
+      "sql_injection_prevention": "parameterized queries",
+      "xss_prevention": "input sanitization and output encoding",
+      "cors_configuration": "tenant-specific"
+    }
+  },
+  "metadata": {
+    "generated_by": "api-summary-agent",
+    "backend_tasks_count": 59,
+    "backend_epics_count": 8,
+    "total_api_endpoints": 59,
+    "total_database_tables": 47,
+    "supported_currencies": ["USD", "EUR", "GBP", "CAD", "AUD", "INR"],
+    "supported_locales": ["en-US", "en-GB", "es-ES", "fr-FR", "de-DE"],
+    "supported_timezones": "All IANA timezones",
+    "api_version": "v1",
+    "generated_at": "2025-10-27T12:00:00Z"
+  }
+}

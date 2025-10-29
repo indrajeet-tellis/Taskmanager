@@ -1,0 +1,2068 @@
+{
+  "project_id": "550e8400-e29b-41d4-a716-446655440005",
+  "epic_id": "EP-003",
+  "tasks": [
+    {
+      "task_id": "TASK-021",
+      "story_id": "US-014",
+      "epic_id": "EP-003",
+      "title": "Create Payment Database Schema and Models",
+      "description": "Design comprehensive payment database schema with support for multiple payment gateways, transaction tracking, payment methods, and multi-currency storage with proper audit trails",
+      "branch_name": "feature/payment-database-schema",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Payment transactions table with multi-gateway support created",
+        "Payment methods table with tokenization support implemented",
+        "Payment refunds table with proper relationship management built",
+        "Multi-currency support with exchange rate tracking designed",
+        "Payment audit trail table for compliance requirements created",
+        "Database indexes optimized for payment queries and reporting"
+      ],
+      "implementation_steps": [
+        "Create payment transactions table with gateway integration fields",
+        "Create payment methods table with secure token storage",
+        "Create payment refunds table with transaction relationships",
+        "Create currency and exchange rate tables for multi-currency support",
+        "Create payment audit trail table for compliance tracking",
+        "Add proper foreign key constraints and indexes",
+        "Create payment-related models with TypeScript interfaces",
+        "Add database seeds for testing payment scenarios"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/008_create_payments_schema.sql",
+        "backend/packages/database/src/models/payment-transaction.model.ts",
+        "backend/packages/database/src/models/payment-method.model.ts",
+        "backend/packages/database/src/models/payment-refund.model.ts",
+        "backend/packages/database/src/models/currency.model.ts",
+        "backend/packages/database/src/models/payment-audit.model.ts",
+        "backend/packages/database/src/seeders/payments.seeder.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "payment_transactions",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "appointment_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "customer_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "gateway",
+                "type": "ENUM('stripe', 'paypal', 'razorpay')",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "gateway_transaction_id",
+                "type": "VARCHAR(255)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "amount",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "currency",
+                "type": "VARCHAR(3)",
+                "constraints": "NOT NULL, DEFAULT 'USD'"
+              },
+              {
+                "name": "status",
+                "type": "ENUM('pending', 'processing', 'completed', 'failed', 'refunded', 'partially_refunded')",
+                "constraints": "DEFAULT 'pending'"
+              },
+              {
+                "name": "payment_method_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "gateway_response",
+                "type": "JSONB"
+              },
+              {
+                "name": "processed_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              },
+              {
+                "name": "updated_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "payment_methods",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "customer_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "gateway",
+                "type": "ENUM('stripe', 'paypal', 'razorpay')",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "gateway_method_id",
+                "type": "VARCHAR(255)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "type",
+                "type": "ENUM('credit_card', 'debit_card', 'bank_account', 'digital_wallet')",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "last_four",
+                "type": "VARCHAR(4)"
+              },
+              {
+                "name": "brand",
+                "type": "VARCHAR(50)"
+              },
+              {
+                "name": "expiry_month",
+                "type": "INTEGER"
+              },
+              {
+                "name": "expiry_year",
+                "type": "INTEGER"
+              },
+              {
+                "name": "is_default",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT false"
+              },
+              {
+                "name": "is_active",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT true"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "payment_refunds",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "payment_transaction_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "gateway_refund_id",
+                "type": "VARCHAR(255)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "amount",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "currency",
+                "type": "VARCHAR(3)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "reason",
+                "type": "TEXT"
+              },
+              {
+                "name": "status",
+                "type": "ENUM('pending', 'processing', 'completed', 'failed')",
+                "constraints": "DEFAULT 'pending'"
+              },
+              {
+                "name": "processed_by",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "gateway_response",
+                "type": "JSONB"
+              },
+              {
+                "name": "processed_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "currencies",
+            "columns": [
+              {
+                "name": "code",
+                "type": "VARCHAR(3)",
+                "constraints": "PRIMARY KEY"
+              },
+              {
+                "name": "name",
+                "type": "VARCHAR(100)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "symbol",
+                "type": "VARCHAR(10)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "is_active",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT true"
+              }
+            ]
+          },
+          {
+            "name": "exchange_rates",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "from_currency",
+                "type": "VARCHAR(3)",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "to_currency",
+                "type": "VARCHAR(3)",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "rate",
+                "type": "DECIMAL(10,6)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "effective_date",
+                "type": "DATE",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "source",
+                "type": "VARCHAR(50)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          }
+        ],
+        "indexes": [
+          {
+            "table": "payment_transactions",
+            "columns": ["tenant_id", "status", "created_at"],
+            "unique": false,
+            "reason": "Efficient payment transaction lookup and reporting"
+          },
+          {
+            "table": "payment_transactions",
+            "columns": ["gateway_transaction_id", "gateway"],
+            "unique": true,
+            "reason": "Unique gateway transaction identification"
+          },
+          {
+            "table": "payment_methods",
+            "columns": ["customer_id", "is_active"],
+            "unique": false,
+            "reason": "Fast customer payment method lookup"
+          },
+          {
+            "table": "exchange_rates",
+            "columns": ["from_currency", "to_currency", "effective_date"],
+            "unique": false,
+            "reason": "Efficient exchange rate lookup"
+          }
+        ]
+      },
+      "api_contracts": [],
+      "dependencies": ["TASK-001"],
+      "estimated_hours": 8,
+      "technical_notes": {
+        "patterns": "Payment gateway pattern, Audit trail pattern, Multi-currency pattern",
+        "considerations": [
+          "Design schema to support multiple payment gateways simultaneously",
+          "Include comprehensive audit trail for compliance requirements",
+          "Store sensitive payment data securely with tokenization",
+          "Support multi-currency transactions with proper exchange rate tracking"
+        ],
+        "security_notes": "Never store raw payment card data, use tokenization, encrypt sensitive fields",
+        "performance_notes": "Optimize indexes for payment reporting and reconciliation queries",
+        "architectural_alignment": "Follows payment processing and audit requirements from architecture"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test payment transaction model creation and validation",
+          "Test payment method tokenization and storage",
+          "Test refund transaction relationships",
+          "Test currency and exchange rate calculations"
+        ],
+        "integration_tests": [
+          "Test payment schema constraints and relationships",
+          "Test multi-gateway transaction storage",
+          "Test audit trail completeness",
+          "Test multi-currency transaction handling"
+        ]
+      },
+      "definition_of_done": [
+        "Complete payment database schema implemented",
+        "All tables created with proper constraints",
+        "Indexes optimized for payment queries",
+        "Multi-gateway support fully functional",
+        "Audit trail capturing all payment events",
+        "Multi-currency support ready for integration"
+      ],
+      "notes": "Foundation for payment processing system"
+    },
+    {
+      "task_id": "TASK-022",
+      "story_id": "US-014",
+      "epic_id": "EP-003",
+      "title": "Implement Multi-Gateway Payment Abstraction Layer",
+      "description": "Create comprehensive payment gateway abstraction layer supporting Stripe, PayPal, and Razorpay with unified API interface, error handling, and payment method tokenization",
+      "branch_name": "feature/payment-gateway-abstraction",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Payment gateway abstraction layer implemented with unified interface",
+        "Stripe payment integration with multiple payment methods supported",
+        "PayPal payment gateway integration created and tested",
+        "Razorpay integration with local payment options implemented",
+        "Payment method tokenization for recurring payments working",
+        "Comprehensive error handling and retry logic for all gateways"
+      ],
+      "implementation_steps": [
+        "Create payment gateway interface and base classes",
+        "Implement Stripe payment gateway with card and digital wallet support",
+        "Implement PayPal payment gateway with express checkout integration",
+        "Implement Razorpay gateway with UPI and local payment methods",
+        "Create payment method tokenization service for recurring payments",
+        "Implement unified error handling and retry logic across gateways",
+        "Add payment webhook processing for all gateway providers",
+        "Create payment gateway configuration management system"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/payments/src/interfaces/payment-gateway.interface.ts",
+        "backend/packages/payments/src/gateways/stripe.gateway.ts",
+        "backend/packages/payments/src/gateways/paypal.gateway.ts",
+        "backend/packages/payments/src/gateways/razorpay.gateway.ts",
+        "backend/packages/payments/src/services/payment-method.service.ts",
+        "backend/packages/payments/src/services/payment-gateway.service.ts",
+        "backend/packages/payments/src/services/webhook.service.ts",
+        "backend/packages/payments/src/types/payment.types.ts"
+      ],
+      "database_changes": {},
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/payments/charge",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["amount", "gateway", "payment_method_id"],
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0.01,
+                "description": "Payment amount"
+              },
+              "currency": {
+                "type": "string",
+                "length": 3,
+                "default": "USD",
+                "description": "Currency code"
+              },
+              "gateway": {
+                "type": "string",
+                "enum": ["stripe", "paypal", "razorpay"],
+                "description": "Payment gateway to use"
+              },
+              "payment_method_id": {
+                "type": "string",
+                "description": "Payment method ID or token"
+              },
+              "appointment_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Associated appointment ID"
+              },
+              "save_payment_method": {
+                "type": "boolean",
+                "default": false,
+                "description": "Save payment method for future use"
+              }
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-021"],
+      "estimated_hours": 12,
+      "technical_notes": {
+        "patterns": "Gateway abstraction pattern, Strategy pattern, Factory pattern",
+        "considerations": [
+          "Implement consistent error handling across all payment gateways",
+          "Add comprehensive logging for payment debugging and reconciliation",
+          "Design system to handle gateway-specific features and limitations",
+          "Implement proper idempotency for payment requests to prevent duplicates"
+        ],
+        "security_notes": "Never log sensitive payment data, validate all gateway responses",
+        "performance_notes": "Implement caching for gateway configurations, optimize API calls",
+        "architectural_alignment": "Follows payment gateway abstraction pattern from architecture"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test payment gateway abstraction layer functionality",
+          "Test Stripe integration with various payment methods",
+          "Test PayPal integration and error handling",
+          "Test Razorpay integration with local payment options"
+        ],
+        "integration_tests": [
+          "Test complete payment flow across all gateways",
+          "Test payment method tokenization and storage",
+          "Test webhook processing for all providers",
+          "Test error handling and retry mechanisms"
+        ]
+      },
+      "definition_of_done": [
+        "Unified payment gateway interface working",
+        "All three payment gateways integrated and tested",
+        "Payment method tokenization operational",
+        "Error handling comprehensive across all gateways",
+        "Webhook processing reliable and secure",
+        "Gateway configuration management functional"
+      ],
+      "notes": "Core payment processing functionality supporting multiple providers"
+    },
+    {
+      "task_id": "TASK-023",
+      "story_id": "US-015",
+      "epic_id": "EP-003",
+      "title": "Create Multi-Currency Payment Processing System",
+      "description": "Implement comprehensive multi-currency payment processing with real-time exchange rates, currency conversion, price display management, and foreign transaction handling",
+      "branch_name": "feature/multi-currency-payments",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Real-time exchange rate integration with multiple APIs implemented",
+        "Currency conversion service with caching and accuracy validation created",
+        "Multi-currency pricing system with automatic conversion built",
+        "Foreign transaction fee calculation and handling working",
+        "Currency-specific payment gateway routing operational",
+        "Exchange rate volatility monitoring and alerts system"
+      ],
+      "implementation_steps": [
+        "Integrate with exchange rate APIs (fixer.io, exchangerate-api)",
+        "Create currency conversion service with caching strategies",
+        "Implement multi-currency pricing system with automatic updates",
+        "Build foreign transaction fee calculation logic",
+        "Create currency detection based on customer location and preferences",
+        "Implement exchange rate monitoring and volatility alerts",
+        "Add currency-specific payment method and gateway routing",
+        "Create exchange rate audit trail and compliance reporting"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/payments/src/services/currency.service.ts",
+        "backend/packages/payments/src/services/exchange-rate.service.ts",
+        "backend/packages/payments/src/services/currency-conversion.service.ts",
+        "backend/packages/payments/src/services/foreign-transaction.service.ts",
+        "backend/apps/api/src/controllers/currency.controller.ts",
+        "backend/apps/api/src/routes/currency.routes.ts",
+        "backend/packages/payments/src/utils/exchange-rate-cache.ts",
+        "backend/packages/payments/src/services/currency-monitoring.service.ts"
+      ],
+      "database_changes": {},
+      "api_contracts": [
+        {
+          "endpoint": "GET /api/currencies/rates",
+          "method": "GET",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "base": {
+                "type": "string",
+                "length": 3,
+                "description": "Base currency code"
+              },
+              "targets": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "length": 3
+                },
+                "description": "Target currency codes"
+              }
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/currencies/convert",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["amount", "from_currency", "to_currency"],
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Amount to convert"
+              },
+              "from_currency": {
+                "type": "string",
+                "length": 3,
+                "description": "Source currency code"
+              },
+              "to_currency": {
+                "type": "string",
+                "length": 3,
+                "description": "Target currency code"
+              }
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-022"],
+      "estimated_hours": 10,
+      "technical_notes": {
+        "patterns": "Currency conversion pattern, Rate caching pattern, Monitoring pattern",
+        "considerations": [
+          "Implement multiple exchange rate providers for reliability and accuracy",
+          "Add intelligent caching strategies with appropriate TTL values",
+          "Consider regulatory requirements for foreign exchange transactions",
+          "Design system to handle currency volatility and rate fluctuations"
+        ],
+        "security_notes": "Validate exchange rate data, prevent manipulation of currency conversions",
+        "performance_notes": "Cache exchange rates to reduce API calls, optimize conversion calculations",
+        "architectural_alignment": "Follows multi-currency support patterns from architecture"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test currency conversion accuracy and precision",
+          "Test exchange rate caching and invalidation",
+          "Test foreign transaction fee calculations",
+          "Test currency detection and routing logic"
+        ],
+        "integration_tests": [
+          "Test multi-currency payment processing end-to-end",
+          "Test exchange rate API integration and fallbacks",
+          "Test currency volatility monitoring and alerts",
+          "Test compliance reporting for foreign transactions"
+        ]
+      },
+      "definition_of_done": [
+        "Real-time exchange rates integrated and accurate",
+        "Currency conversion working with proper precision",
+        "Multi-currency pricing system operational",
+        "Foreign transaction handling compliant with regulations",
+        "Currency-specific payment routing functional",
+        "Exchange rate monitoring providing timely alerts"
+      ],
+      "notes": "Enables international payment processing and global expansion"
+    },
+    {
+      "task_id": "TASK-024",
+      "story_id": "US-016",
+      "epic_id": "EP-003",
+      "title": "Implement Subscription Management and Billing Engine",
+      "description": "Create comprehensive subscription management system with automated billing, dunning management, subscription lifecycle control, and flexible pricing tiers with proration support",
+      "branch_name": "feature/subscription-management-billing",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Subscription plan management with flexible pricing tiers implemented",
+        "Automated recurring billing engine with payment processing created",
+        "Payment failure retry logic and dunning management system built",
+        "Subscription lifecycle management (cancel, pause, resume) working",
+        "Proration calculation for subscription changes and upgrades operational",
+        "Subscription analytics and reporting dashboard developed"
+      ],
+      "implementation_steps": [
+        "Create subscription database schema with plans and relationships",
+        "Implement subscription plan management with pricing tiers",
+        "Build automated recurring billing engine with scheduling",
+        "Create payment failure handling with intelligent retry logic",
+        "Implement subscription lifecycle management (pause, resume, cancel)",
+        "Add proration calculation for mid-cycle subscription changes",
+        "Build subscription analytics and revenue tracking system",
+        "Create subscription management API and user interfaces"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/009_create_subscriptions_schema.sql",
+        "backend/packages/database/src/models/subscription-plan.model.ts",
+        "backend/packages/database/src/models/subscription.model.ts",
+        "backend/packages/payments/src/services/subscription.service.ts",
+        "backend/packages/payments/src/services/billing-engine.service.ts",
+        "backend/packages/payments/src/services/dunning.service.ts",
+        "backend/packages/payments/src/services/proration.service.ts",
+        "backend/apps/api/src/controllers/subscription.controller.ts",
+        "backend/apps/api/src/routes/subscription.routes.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "subscription_plans",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "name",
+                "type": "VARCHAR(255)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "description",
+                "type": "TEXT"
+              },
+              {
+                "name": "billing_cycle",
+                "type": "ENUM('monthly', 'quarterly', 'annually')",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "price",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "currency",
+                "type": "VARCHAR(3)",
+                "constraints": "NOT NULL, DEFAULT 'USD'"
+              },
+              {
+                "name": "trial_days",
+                "type": "INTEGER",
+                "constraints": "DEFAULT 0"
+              },
+              {
+                "name": "features",
+                "type": "JSONB",
+                "constraints": "DEFAULT '{}'"
+              },
+              {
+                "name": "is_active",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT true"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "subscriptions",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "customer_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "subscription_plan_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "status",
+                "type": "ENUM('trialing', 'active', 'past_due', 'cancelled', 'paused', 'unpaid')",
+                "constraints": "DEFAULT 'trialing'"
+              },
+              {
+                "name": "current_period_start",
+                "type": "TIMESTAMP",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "current_period_end",
+                "type": "TIMESTAMP",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "trial_end",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "cancelled_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "pause_starts_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "payment_method_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              },
+              {
+                "name": "updated_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "subscription_invoices",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "subscription_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "amount",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "currency",
+                "type": "VARCHAR(3)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "status",
+                "type": "ENUM('draft', 'open', 'paid', 'void', 'uncollectible')",
+                "constraints": "DEFAULT 'draft'"
+              },
+              {
+                "name": "due_date",
+                "type": "TIMESTAMP",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "paid_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "payment_transaction_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "retry_count",
+                "type": "INTEGER",
+                "constraints": "DEFAULT 0"
+              },
+              {
+                "name": "next_retry_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          }
+        ],
+        "indexes": [
+          {
+            "table": "subscriptions",
+            "columns": ["tenant_id", "customer_id", "status"],
+            "unique": false,
+            "reason": "Efficient subscription lookup and management"
+          },
+          {
+            "table": "subscription_invoices",
+            "columns": ["subscription_id", "status", "due_date"],
+            "unique": false,
+            "reason": "Efficient billing and dunning management"
+          }
+        ]
+      },
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/subscriptions",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["subscription_plan_id", "payment_method_id"],
+            "properties": {
+              "subscription_plan_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Subscription plan ID"
+              },
+              "payment_method_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Payment method ID for billing"
+              },
+              "trial_period_days": {
+                "type": "integer",
+                "description": "Custom trial period (overrides plan default)"
+              }
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/subscriptions/{subscriptionId}/change-plan",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["new_plan_id"],
+            "properties": {
+              "new_plan_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "New subscription plan ID"
+              },
+              "immediately": {
+                "type": "boolean",
+                "default": false,
+                "description": "Change plan immediately or at period end"
+              }
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-022"],
+      "estimated_hours": 14,
+      "technical_notes": {
+        "patterns": "Subscription pattern, Billing engine pattern, Dunning management pattern",
+        "considerations": [
+          "Implement intelligent retry logic with exponential backoff for failed payments",
+          "Add comprehensive proration calculations for mid-cycle changes",
+          "Design system to handle complex billing scenarios and edge cases",
+          "Consider regulatory requirements for subscription billing and cancellations"
+        ],
+        "security_notes": "Secure payment method storage, validate all billing calculations",
+        "performance_notes": "Optimize billing engine for high-volume subscription processing",
+        "architectural_alignment": "Follows subscription management and automated billing patterns"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test subscription plan creation and management",
+          "Test billing engine scheduling and execution",
+          "Test dunning management and retry logic",
+          "Test proration calculation accuracy"
+        ],
+        "integration_tests": [
+          "Test complete subscription lifecycle from creation to cancellation",
+          "Test automated billing and payment processing",
+          "Test subscription changes and proration calculations",
+          "Test dunning workflow and customer notifications"
+        ]
+      },
+      "definition_of_done": [
+        "Subscription plan management fully functional",
+        "Automated billing engine processing payments reliably",
+        "Dunning management handling payment failures gracefully",
+        "Subscription lifecycle management working correctly",
+        "Proration calculations accurate and fair",
+        "Analytics providing insights into subscription performance"
+      ],
+      "notes": "Enables recurring revenue models and customer retention"
+    },
+    {
+      "task_id": "TASK-025",
+      "story_id": "US-017",
+      "epic_id": "EP-003",
+      "title": "Create Invoice Generation and Delivery System",
+      "description": "Implement comprehensive invoice generation system with customizable templates, PDF generation, automated delivery via email, tax calculations, and compliance with local regulations",
+      "branch_name": "feature/invoice-generation-delivery",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Invoice template system with customizable branding implemented",
+        "PDF generation service with professional formatting created",
+        "Automated invoice delivery via email with tracking built",
+        "Invoice status tracking and management system working",
+        "Tax calculation and compliance features integrated",
+        "Invoice numbering and sequential tracking system operational"
+      ],
+      "implementation_steps": [
+        "Create invoice database schema with proper relationships",
+        "Implement invoice template engine with customizable branding",
+        "Build PDF generation service with professional layouts",
+        "Create automated invoice delivery system with email integration",
+        "Implement invoice status tracking and management workflows",
+        "Add tax calculation and compliance features for different jurisdictions",
+        "Create invoice numbering system with configurable formats",
+        "Build invoice analytics and reporting capabilities"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/010_create_invoices_schema.sql",
+        "backend/packages/database/src/models/invoice.model.ts",
+        "backend/packages/database/src/models/invoice-item.model.ts",
+        "backend/packages/payments/src/services/invoice.service.ts",
+        "backend/packages/payments/src/services/pdf-generation.service.ts",
+        "backend/packages/payments/src/services/invoice-template.service.ts",
+        "backend/packages/payments/src/services/invoice-delivery.service.ts",
+        "backend/apps/api/src/controllers/invoice.controller.ts",
+        "backend/apps/api/src/routes/invoice.routes.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "invoices",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "invoice_number",
+                "type": "VARCHAR(50)",
+                "constraints": "UNIQUE, NOT NULL"
+              },
+              {
+                "name": "customer_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "appointment_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "subscription_invoice_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "status",
+                "type": "ENUM('draft', 'sent', 'viewed', 'paid', 'overdue', 'void')",
+                "constraints": "DEFAULT 'draft'"
+              },
+              {
+                "name": "currency",
+                "type": "VARCHAR(3)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "subtotal",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "tax_amount",
+                "type": "DECIMAL(10,2)",
+                "constraints": "DEFAULT 0"
+              },
+              {
+                "name": "total_amount",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "paid_amount",
+                "type": "DECIMAL(10,2)",
+                "constraints": "DEFAULT 0"
+              },
+              {
+                "name": "due_date",
+                "type": "TIMESTAMP",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "sent_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "viewed_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "paid_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "invoice_items",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "invoice_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "description",
+                "type": "TEXT",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "quantity",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "unit_price",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "total_price",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "tax_rate",
+                "type": "DECIMAL(5,4)",
+                "constraints": "DEFAULT 0"
+              },
+              {
+                "name": "tax_amount",
+                "type": "DECIMAL(10,2)",
+                "constraints": "DEFAULT 0"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          }
+        ],
+        "indexes": [
+          {
+            "table": "invoices",
+            "columns": ["tenant_id", "status", "due_date"],
+            "unique": false,
+            "reason": "Efficient invoice lookup and management"
+          },
+          {
+            "table": "invoices",
+            "columns": ["customer_id", "status"],
+            "unique": false,
+            "reason": "Fast customer invoice history lookup"
+          }
+        ]
+      },
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/invoices",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["customer_id", "items"],
+            "properties": {
+              "customer_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Customer ID"
+              },
+              "appointment_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Associated appointment ID"
+              },
+              "due_date": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Invoice due date"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["description", "quantity", "unit_price"],
+                  "properties": {
+                    "description": {"type": "string"},
+                    "quantity": {"type": "number"},
+                    "unit_price": {"type": "number"},
+                    "tax_rate": {"type": "number"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-024"],
+      "estimated_hours": 10,
+      "technical_notes": {
+        "patterns": "Template pattern, PDF generation pattern, Delivery tracking pattern",
+        "considerations": [
+          "Use professional PDF generation library with template support",
+          "Implement customizable invoice templates with salon branding",
+          "Add tax calculation support for different jurisdictions",
+          "Design system to handle high-volume invoice generation efficiently"
+        ],
+        "security_notes": "Secure invoice storage, validate all invoice calculations",
+        "performance_notes": "Optimize PDF generation, use queuing for delivery",
+        "architectural_alignment": "Follows document generation and delivery patterns"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test invoice template rendering and customization",
+          "Test PDF generation with various layouts",
+          "Test tax calculation accuracy and compliance",
+          "Test invoice delivery tracking and analytics"
+        ],
+        "integration_tests": [
+          "Test complete invoice generation and delivery workflow",
+          "Test invoice numbering and sequential tracking",
+          "Test automated invoice generation from payments",
+          "Test customer invoice access and viewing"
+        ]
+      },
+      "definition_of_done": [
+        "Professional invoice templates fully customizable",
+        "PDF generation producing high-quality documents",
+        "Automated delivery with tracking operational",
+        "Tax calculations compliant with local regulations",
+        "Invoice management system working efficiently"
+      ],
+      "notes": "Essential for financial operations and customer billing"
+    },
+    {
+      "task_id": "TASK-026",
+      "story_id": "US-018",
+      "epic_id": "EP-003",
+      "title": "Implement Staff Commission and Tip Distribution System",
+      "description": "Create comprehensive commission calculation engine with flexible rules, tip distribution algorithms, staff performance tracking, and automated payment processing with detailed reporting",
+      "branch_name": "feature/staff-commission-tips",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Commission calculation engine with flexible rules implemented",
+        "Tip distribution and tracking system created",
+        "Staff earnings dashboard and reporting developed",
+        "Commission dispute resolution workflow implemented",
+        "Payroll integration capabilities added",
+        "Performance analytics and commission optimization tools built"
+      ],
+      "implementation_steps": [
+        "Create commission rules database schema and models",
+        "Implement flexible commission calculation engine",
+        "Build tip distribution system with multiple allocation methods",
+        "Create staff earnings tracking and reporting system",
+        "Implement commission dispute resolution workflow",
+        "Add payroll integration capabilities with data export",
+        "Build performance analytics and optimization suggestions",
+        "Create commission management API and staff dashboard"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/011_create_commission_schema.sql",
+        "backend/packages/database/src/models/commission-rule.model.ts",
+        "backend/packages/database/src/models/commission.model.ts",
+        "backend/packages/database/src/models/tip-distribution.model.ts",
+        "backend/apps/api/src/services/commission.service.ts",
+        "backend/apps/api/src/services/tip-distribution.service.ts",
+        "backend/apps/api/src/services/staff-earnings.service.ts",
+        "backend/apps/api/src/controllers/commission.controller.ts",
+        "backend/apps/api/src/routes/commission.routes.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "commission_rules",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "staff_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "service_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "rule_type",
+                "type": "ENUM('percentage', 'fixed_amount', 'tiered')",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "commission_rate",
+                "type": "DECIMAL(5,4)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "fixed_amount",
+                "type": "DECIMAL(10,2)"
+              },
+              {
+                "name": "tier_rules",
+                "type": "JSONB"
+              },
+              {
+                "name": "effective_from",
+                "type": "DATE",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "effective_to",
+                "type": "DATE"
+              },
+              {
+                "name": "is_active",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT true"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "commissions",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "staff_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "appointment_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "payment_transaction_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "commission_rule_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "commission_amount",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "currency",
+                "type": "VARCHAR(3)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "status",
+                "type": "ENUM('calculated', 'approved', 'paid', 'disputed')",
+                "constraints": "DEFAULT 'calculated'"
+              },
+              {
+                "name": "paid_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "dispute_reason",
+                "type": "TEXT"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "tip_distributions",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "payment_transaction_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "staff_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "tip_amount",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "currency",
+                "type": "VARCHAR(3)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "distribution_method",
+                "type": "ENUM('even_split', 'service_based', 'time_based', 'custom')",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "status",
+                "type": "ENUM('distributed', 'paid', 'disputed')",
+                "constraints": "DEFAULT 'distributed'"
+              },
+              {
+                "name": "paid_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          }
+        ],
+        "indexes": [
+          {
+            "table": "commissions",
+            "columns": ["tenant_id", "staff_id", "status", "created_at"],
+            "unique": false,
+            "reason": "Efficient commission tracking and reporting"
+          },
+          {
+            "table": "tip_distributions",
+            "columns": ["payment_transaction_id", "staff_id"],
+            "unique": false,
+            "reason": "Fast tip distribution lookup"
+          }
+        ]
+      },
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/commissions/rules",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["rule_type", "effective_from"],
+            "properties": {
+              "staff_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Staff member ID (optional for global rules)"
+              },
+              "service_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Service ID (optional for all services)"
+              },
+              "rule_type": {
+                "type": "string",
+                "enum": ["percentage", "fixed_amount", "tiered"],
+                "description": "Commission rule type"
+              },
+              "commission_rate": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Commission rate (0-1) for percentage rules"
+              },
+              "fixed_amount": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Fixed commission amount"
+              }
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-025"],
+      "estimated_hours": 12,
+      "technical_notes": {
+        "patterns": "Commission calculation pattern, Distribution pattern, Analytics pattern",
+        "considerations": [
+          "Design flexible commission rule system to handle various business models",
+          "Implement fair tip distribution algorithms with multiple allocation methods",
+          "Add comprehensive reporting for staff performance and earnings analysis",
+          "Consider tax implications and regulatory compliance for commission payments"
+        ],
+        "security_notes": "Secure commission calculations, validate all payment allocations",
+        "performance_notes": "Optimize commission calculations for high-volume transactions",
+        "architectural_alignment": "Follows financial calculation and reporting patterns"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test commission calculation accuracy for different rule types",
+          "Test tip distribution algorithms and fairness",
+          "Test commission dispute resolution workflow",
+          "Test staff earnings reporting and analytics"
+        ],
+        "integration_tests": [
+          "Test complete commission calculation and distribution workflow",
+          "Test tip distribution from payment transactions",
+          "Test payroll integration data export functionality",
+          "Test performance analytics and optimization suggestions"
+        ]
+      },
+      "definition_of_done": [
+        "Flexible commission calculation system working accurately",
+        "Tip distribution fair and transparent for all staff",
+        "Staff earnings dashboard providing clear insights",
+        "Commission dispute resolution workflow operational",
+        "Payroll integration providing smooth data transfer"
+      ],
+      "notes": "Critical for staff compensation and motivation"
+    },
+    {
+      "task_id": "TASK-027",
+      "story_id": "US-019",
+      "epic_id": "EP-003",
+      "title": "Create Multi-Jurisdiction Tax Calculation System",
+      "description": "Implement comprehensive tax calculation system supporting multiple jurisdictions with real-time rate updates, service-specific taxability, automatic tax filing preparation, and compliance reporting",
+      "branch_name": "feature/multi-jurisdiction-tax-calculation",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Multi-jurisdiction tax calculation engine implemented",
+        "Real-time tax rate management and update system created",
+        "Service taxability configuration system built",
+        "Tax reporting and filing preparation tools developed",
+        "Tax exemption and special rules handling implemented",
+        "Tax audit trail and compliance documentation system created"
+      ],
+      "implementation_steps": [
+        "Create tax jurisdiction and rate database schema",
+        "Implement tax calculation engine with jurisdiction support",
+        "Build real-time tax rate update integration with tax APIs",
+        "Create service taxability configuration system",
+        "Implement tax exemption and special rules handling",
+        "Build tax reporting and filing preparation tools",
+        "Add tax audit trail and compliance documentation",
+        "Create tax management API and administrative interface"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/012_create_tax_schema.sql",
+        "backend/packages/database/src/models/tax-jurisdiction.model.ts",
+        "backend/packages/database/src/models/tax-rate.model.ts",
+        "backend/packages/database/src/models/tax-rule.model.ts",
+        "backend/packages/payments/src/services/tax-calculation.service.ts",
+        "backend/packages/payments/src/services/tax-rate.service.ts",
+        "backend/apps/api/src/services/tax-compliance.service.ts",
+        "backend/apps/api/src/controllers/tax.controller.ts",
+        "backend/apps/api/src/routes/tax.routes.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "tax_jurisdictions",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "name",
+                "type": "VARCHAR(255)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "type",
+                "type": "ENUM('state', 'province', 'country', 'city', 'county')",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "code",
+                "type": "VARCHAR(10)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "is_active",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT true"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "tax_rates",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "jurisdiction_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "service_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "rate_type",
+                "type": "ENUM('sales_tax', 'vat', 'service_tax', 'other')",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "rate",
+                "type": "DECIMAL(5,4)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "effective_from",
+                "type": "DATE",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "effective_to",
+                "type": "DATE"
+              },
+              {
+                "name": "is_compound",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT false"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "tax_calculations",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "invoice_id",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "jurisdiction_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "taxable_amount",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "tax_rate",
+                "type": "DECIMAL(5,4)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "tax_amount",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "calculation_date",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          }
+        ],
+        "indexes": [
+          {
+            "table": "tax_rates",
+            "columns": ["jurisdiction_id", "service_id", "effective_from"],
+            "unique": false,
+            "reason": "Efficient tax rate lookup for calculations"
+          },
+          {
+            "table": "tax_calculations",
+            "columns": ["invoice_id", "jurisdiction_id"],
+            "unique": false,
+            "reason": "Fast tax calculation lookup and reporting"
+          }
+        ]
+      },
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/tax/calculate",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["amount", "jurisdiction_id"],
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Taxable amount"
+              },
+              "jurisdiction_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Tax jurisdiction ID"
+              },
+              "service_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Service ID for service-specific tax rates"
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "description": "Date for tax rate calculation"
+              }
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-025"],
+      "estimated_hours": 10,
+      "technical_notes": {
+        "patterns": "Tax calculation pattern, Jurisdiction management pattern, Compliance pattern",
+        "considerations": [
+          "Support complex tax scenarios including compound taxes and exemptions",
+          "Integrate with tax calculation APIs for real-time rate updates",
+          "Design system to handle various tax types and jurisdiction requirements",
+          "Consider compliance requirements for tax reporting and documentation"
+        ],
+        "security_notes": "Secure tax rate storage, validate all tax calculations",
+        "performance_notes": "Cache tax rates for performance, optimize calculation algorithms",
+        "architectural_alignment": "Follows tax calculation and compliance patterns"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test tax calculation accuracy for various jurisdictions",
+          "Test tax rate management and updates",
+          "Test service taxability configuration",
+          "Test tax exemption and special rules handling"
+        ],
+        "integration_tests": [
+          "Test complete tax calculation workflow",
+          "Test tax reporting and filing preparation",
+          "Test tax compliance documentation generation",
+          "Test multi-jurisdiction tax scenarios"
+        ]
+      },
+      "definition_of_done": [
+        "Tax calculation system handling multiple jurisdictions accurately",
+        "Real-time tax rate updates working correctly",
+        "Service taxability configuration flexible and manageable",
+        "Tax reporting tools providing compliance-ready documentation",
+        "Tax exemption handling supporting various business scenarios"
+      ],
+      "notes": "Essential for multi-location operations and tax compliance"
+    },
+    {
+      "task_id": "TASK-028",
+      "story_id": "US-020",
+      "epic_id": "EP-003",
+      "title": "Implement Automated Refund Processing Workflows",
+      "description": "Create comprehensive refund processing system with approval workflows, multi-gateway support, fee calculations, policy enforcement, and automated communication with customers and staff",
+      "branch_name": "feature/automated-refund-processing",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Refund request initiation and management system implemented",
+        "Automated refund approval workflow engine created",
+        "Multi-gateway refund processing integration built",
+        "Refund notification and communication system working",
+        "Refund analytics and reporting dashboard developed",
+        "Refund policy enforcement and validation operational"
+      ],
+      "implementation_steps": [
+        "Create refund request database schema and workflow states",
+        "Implement refund approval workflow with configurable rules",
+        "Build multi-gateway refund processing integration",
+        "Create refund notification system for customers and staff",
+        "Implement refund fee calculation and deduction logic",
+        "Build refund analytics and reporting capabilities",
+        "Add refund policy enforcement and validation",
+        "Create refund management API and administrative interface"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/013_create_refund_schema.sql",
+        "backend/packages/database/src/models/refund-request.model.ts",
+        "backend/packages/payments/src/services/refund-service.ts",
+        "backend/packages/payments/src/services/refund-workflow.service.ts",
+        "backend/packages/payments/src/services/refund-notification.service.ts",
+        "backend/apps/api/src/controllers/refund.controller.ts",
+        "backend/apps/api/src/routes/refund.routes.ts",
+        "backend/apps/api/src/services/refund-policy.service.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "refund_requests",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "tenant_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "payment_transaction_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "customer_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "requested_by",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "amount",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "reason",
+                "type": "TEXT",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "refund_type",
+                "type": "ENUM('full', 'partial')",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "status",
+                "type": "ENUM('requested', 'pending_approval', 'approved', 'processing', 'completed', 'rejected', 'cancelled')",
+                "constraints": "DEFAULT 'requested'"
+              },
+              {
+                "name": "priority",
+                "type": "ENUM('low', 'normal', 'high', 'urgent')",
+                "constraints": "DEFAULT 'normal'"
+              },
+              {
+                "name": "approval_required",
+                "type": "BOOLEAN",
+                "constraints": "DEFAULT true"
+              },
+              {
+                "name": "approved_by",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "approved_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "processed_by",
+                "type": "UUID",
+                "constraints": "FOREIGN KEY"
+              },
+              {
+                "name": "processed_at",
+                "type": "TIMESTAMP"
+              },
+              {
+                "name": "refund_fee",
+                "type": "DECIMAL(10,2)",
+                "constraints": "DEFAULT 0"
+              },
+              {
+                "name": "net_refund_amount",
+                "type": "DECIMAL(10,2)",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "notes",
+                "type": "TEXT"
+              },
+              {
+                "name": "created_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              },
+              {
+                "name": "updated_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          },
+          {
+            "name": "refund_approvals",
+            "columns": [
+              {
+                "name": "id",
+                "type": "UUID",
+                "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"
+              },
+              {
+                "name": "refund_request_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "approver_id",
+                "type": "UUID",
+                "constraints": "NOT NULL, FOREIGN KEY"
+              },
+              {
+                "name": "decision",
+                "type": "ENUM('approved', 'rejected', 'escalated')",
+                "constraints": "NOT NULL"
+              },
+              {
+                "name": "comments",
+                "type": "TEXT"
+              },
+              {
+                "name": "approved_at",
+                "type": "TIMESTAMP",
+                "constraints": "DEFAULT CURRENT_TIMESTAMP"
+              }
+            ]
+          }
+        ],
+        "indexes": [
+          {
+            "table": "refund_requests",
+            "columns": ["tenant_id", "status", "created_at"],
+            "unique": false,
+            "reason": "Efficient refund request tracking and management"
+          },
+          {
+            "table": "refund_requests",
+            "columns": ["payment_transaction_id"],
+            "unique": false,
+            "reason": "Fast lookup of refunds by original transaction"
+          }
+        ]
+      },
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/refunds/request",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["payment_transaction_id", "amount", "reason"],
+            "properties": {
+              "payment_transaction_id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "Original payment transaction ID"
+              },
+              "amount": {
+                "type": "number",
+                "minimum": 0.01,
+                "description": "Refund amount"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 10,
+                "description": "Detailed reason for refund request"
+              },
+              "refund_type": {
+                "type": "string",
+                "enum": ["full", "partial"],
+                "description": "Type of refund"
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 1000,
+                "description": "Additional notes for the refund request"
+              }
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/refunds/{refundId}/approve",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "decision": {
+                "type": "string",
+                "enum": ["approved", "rejected"],
+                "description": "Approval decision"
+              },
+              "comments": {
+                "type": "string",
+                "description": "Approval comments and reasoning"
+              }
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-022"],
+      "estimated_hours": 9,
+      "technical_notes": {
+        "patterns": "Workflow pattern, Approval pattern, Notification pattern",
+        "considerations": [
+          "Implement configurable approval workflows based on refund amount and policies",
+          "Add comprehensive audit trail for compliance and dispute resolution",
+          "Design system to handle various refund scenarios and edge cases",
+          "Consider integration with payment gateway-specific refund requirements"
+        ],
+        "security_notes": "Secure refund processing, validate all approval workflows",
+        "performance_notes": "Optimize refund processing for high-volume scenarios",
+        "architectural_alignment": "Follows workflow and approval patterns from architecture"
+      },
+      "testing_strategy": {
+        "unit_tests": [
+          "Test refund request creation and validation",
+          "Test approval workflow execution and routing",
+          "Test refund processing integration with payment gateways",
+          "Test refund fee calculation and deduction logic"
+        ],
+        "integration_tests": [
+          "Test complete refund workflow from request to completion",
+          "Test refund notification system for customers and staff",
+          "Test refund policy enforcement and validation",
+          "Test refund analytics and reporting accuracy"
+        ]
+      },
+      "definition_of_done": [
+        "Refund request workflow fully operational",
+        "Automated approval system working based on configurable rules",
+        "Multi-gateway refund processing reliable and accurate",
+        "Refund notifications keeping all stakeholders informed",
+        "Refund analytics providing business insights",
+        "Policy enforcement ensuring compliance with business rules"
+      ],
+      "notes": "Critical for customer service and financial operations"
+    }
+  ],
+  "metadata": {
+    "total_tasks": 8,
+    "total_estimated_hours": 93,
+    "generated_at": "2025-10-27T12:20:00Z",
+    "generated_by": "tech-lead-agent"
+  }
+}

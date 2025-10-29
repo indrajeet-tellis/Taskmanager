@@ -1,0 +1,202 @@
+{
+  "project_id": "550e8400-e29b-41d4-a716-446655440005",
+  "project_name": "Salon Management SaaS Backend",
+  "project_description": "Multi-tenant salon management SaaS platform backend with scalable microservices architecture, real-time communication, and comprehensive business operations support",
+  "file_structure": {
+    "base_path": "backend/",
+    "naming_conventions": [
+      "kebab-case for folders",
+      "PascalCase for classes and interfaces",
+      "camelCase for variables and functions",
+      "kebab-case for files (except TypeScript files use PascalCase for classes)"
+    ],
+    "folder_structure": [
+      "apps/api/src/controllers",
+      "apps/api/src/services",
+      "apps/api/src/repositories",
+      "apps/api/src/middleware",
+      "apps/api/src/routes",
+      "apps/api/src/validators",
+      "apps/api/src/utils",
+      "apps/api/src/types",
+      "apps/api/src/config",
+      "apps/worker",
+      "apps/websocket",
+      "packages/database",
+      "packages/auth",
+      "packages/common",
+      "packages/notifications",
+      "packages/payments",
+      "config",
+      "scripts",
+      "tests",
+      "docs"
+    ]
+  },
+  "validation_status": "valid",
+  "tech_stack": {
+    "frontend": {
+      "framework": "Not specified in backend architecture",
+      "version": "N/A",
+      "ui_library": "N/A",
+      "state_management": "N/A",
+      "build_tool": "N/A"
+    },
+    "backend": {
+      "language": "TypeScript",
+      "framework": "Express.js",
+      "version": "4.18+",
+      "api_style": "REST"
+    },
+    "database": {
+      "type": "SQL",
+      "primary": "PostgreSQL 15+",
+      "caching": "Redis 7.0+",
+      "orm": "Not specified (uses raw SQL with connection pool)"
+    },
+    "infrastructure": {
+      "hosting": "AWS (EC2, S3, CloudFront)",
+      "ci_cd": "GitHub Actions",
+      "monitoring": "Prometheus + Grafana + Sentry",
+      "logging": "CloudWatch + custom logger"
+    }
+  },
+  "architectural_patterns": [
+    {
+      "pattern": "Multi-Tenant Architecture",
+      "usage": "Core design principle with complete data isolation and tenant-aware operations throughout the application",
+      "rationale": "Enables SaaS model with secure tenant isolation while maximizing resource efficiency"
+    },
+    {
+      "pattern": "Microservices Ready",
+      "usage": "Modular monorepo structure with clear service boundaries ready for microservices migration",
+      "rationale": "Future scalability and independent deployment capability"
+    },
+    {
+      "pattern": "Repository Pattern",
+      "usage": "Data access layer abstraction in repositories folder",
+      "rationale": "Separation of concerns and testability for database operations"
+    },
+    {
+      "pattern": "Event-Driven Architecture",
+      "usage": "Background job processing with Bull Queue and Redis Pub/Sub",
+      "rationale": "Asynchronous processing for scalability and reliability"
+    },
+    {
+      "pattern": "API Gateway Pattern",
+      "usage": "Express.js with middleware architecture handling all API routing",
+      "rationale": "Centralized request handling with authentication, rate limiting, and validation"
+    },
+    {
+      "pattern": "CQRS (Command Query Responsibility Segregation)",
+      "usage": "Separate read and write operations in reporting and analytics",
+      "rationale": "Optimized performance for different data access patterns"
+    },
+    {
+      "pattern": "Domain-Driven Design",
+      "usage": "Service layer organized around business domains (appointments, billing, inventory)",
+      "rationale": "Better alignment with business logic and maintainability"
+    }
+  ],
+  "constraints": {
+    "must_use": [
+      "Node.js 20+ LTS with TypeScript 5.0+",
+      "Express.js 4.18+ for API framework",
+      "PostgreSQL 15+ with JSONB support",
+      "Redis 7.0+ for caching and queues",
+      "JWT with refresh token mechanism",
+      "Role-Based Access Control (RBAC)",
+      "Docker with multi-stage builds",
+      "GitHub Actions for CI/CD",
+      "Multi-tenant architecture with tenant isolation",
+      "AES-256 encryption for sensitive data",
+      "Rate limiting and security middleware"
+    ],
+    "must_not_use": [
+      "Direct database access without connection pooling",
+      "Plain HTTP (must use HTTPS/TLS 1.3)",
+      "Hardcoded secrets or configuration",
+      "Synchronous file operations in request handlers",
+      "SQL string concatenation (use parameterized queries)"
+    ],
+    "coding_standards": [
+      "100% TypeScript coverage with strict mode",
+      "PascalCase for classes and interfaces",
+      "camelCase for variables and functions",
+      "kebab-case for files and folders",
+      "JSDoc comments for all public APIs",
+      "Error handling with try-catch and proper HTTP status codes",
+      "Input validation with Joi or Zod schemas",
+      "Unit test coverage > 90% for business logic",
+      "ESLint + Prettier with pre-commit hooks",
+      "Semantic versioning for releases"
+    ]
+  },
+  "integration_points": [
+    {
+      "service": "Stripe",
+      "type": "Payment Gateway",
+      "authentication": "API Key + Webhook signatures",
+      "data_format": "JSON"
+    },
+    {
+      "service": "Twilio",
+      "type": "SMS Service",
+      "authentication": "API Key",
+      "data_format": "JSON"
+    },
+    {
+      "service": "SendGrid",
+      "type": "Email Service",
+      "authentication": "API Key",
+      "data_format": "JSON"
+    },
+    {
+      "service": "AWS S3",
+      "type": "File Storage",
+      "authentication": "IAM credentials",
+      "data_format": "Binary files"
+    },
+    {
+      "service": "AWS Secrets Manager",
+      "type": "Secrets Management",
+      "authentication": "IAM role",
+      "data_format": "JSON"
+    }
+  ],
+  "non_functional_requirements": {
+    "performance": {
+      "response_time_ms": 200,
+      "throughput_rps": 1000,
+      "concurrent_users": 10000
+    },
+    "security": [
+      "Zero-trust security model with defense in depth",
+      "MFA for all admin accounts",
+      "AES-256 encryption for data at rest",
+      "TLS 1.3 for data in transit",
+      "Regular vulnerability scanning",
+      "GDPR, SOC 2, PCI DSS compliance",
+      "SQL injection and XSS prevention",
+      "Rate limiting and DDoS protection"
+    ],
+    "scalability": "Auto-scaling with EC2 Auto Scaling Groups, Redis cluster for caching, database read replicas for analytics"
+  },
+  "issues_found": [
+    {
+      "severity": "medium",
+      "issue": "ORM not specified in architecture - using raw SQL",
+      "recommendation": "Consider using Prisma or TypeORM for better type safety and migrations"
+    },
+    {
+      "severity": "low",
+      "issue": "Frontend technology stack not defined in backend architecture",
+      "recommendation": "Coordinate with frontend team to ensure API compatibility"
+    },
+    {
+      "severity": "medium",
+      "issue": "Database sharding strategy not defined for massive scale",
+      "recommendation": "Plan sharding strategy for horizontal scaling beyond single database"
+    }
+  ]
+}

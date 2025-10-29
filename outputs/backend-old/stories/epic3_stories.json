@@ -1,0 +1,291 @@
+{
+  "project_id": "550e8400-e29b-41d4-a716-446655440005",
+  "epic_id": "EP-003",
+  "user_stories": [
+    {
+      "story_id": "US-014",
+      "epic_id": "EP-003",
+      "title": "Multi-Gateway Payment Integration",
+      "user_story": "As a customer, I want to pay using my preferred payment method (Stripe, PayPal, or Razorpay), so that I can complete bookings using my trusted payment provider",
+      "acceptance_criteria": [
+        "Given I am checking out, when I select Stripe as payment method, then I should be able to pay using credit card, Apple Pay, or Google Pay",
+        "Given I prefer PayPal, when I choose PayPal payment, then I should be redirected to PayPal for secure payment completion",
+        "Given I am in a supported region, when I select Razorpay, then I should see local payment options including UPI and net banking",
+        "Given my payment fails, when there is an error, then I should see clear error messages and options to retry with different payment methods",
+        "Given I complete payment, when the transaction is successful, then I should receive confirmation and the appointment should be confirmed"
+      ],
+      "definition_of_done": [
+        "Stripe payment integration with multiple payment methods",
+        "PayPal payment gateway integration implemented",
+        "Razorpay integration with local payment options",
+        "Payment error handling and retry logic created",
+        "Webhook processing for payment confirmations",
+        "Security compliance with PCI DSS requirements",
+        "Comprehensive testing for all payment scenarios"
+      ],
+      "dependencies": ["US-008"],
+      "priority": "critical",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement payment gateway abstraction layer for multiple providers",
+        "Use secure tokenization for payment card data",
+        "Add payment method token storage for recurring payments",
+        "Implement 3D Secure authentication support",
+        "Design system to handle payment gateway failures gracefully",
+        "Add comprehensive logging for payment audit trails"
+      ]
+    },
+    {
+      "story_id": "US-015",
+      "epic_id": "EP-003",
+      "title": "Multi-Currency Payment Processing",
+      "user_story": "As an international salon customer, I want to pay in my local currency, so that I can understand exact costs and avoid currency conversion fees",
+      "acceptance_criteria": [
+        "Given I am accessing from outside the US, when I view prices, then they should be displayed in my local currency based on my location",
+        "Given I am making a payment, when I select my currency, then the payment should be processed in that currency with real-time exchange rates",
+        "Given I am a salon owner, when I set up pricing, then I should be able to configure prices in multiple currencies or use automatic conversion",
+        "Given currency exchange rates fluctuate, when they change significantly, then the system should update prices accordingly",
+        "Given I receive a refund, when it's processed, then it should be in the original payment currency"
+      ],
+      "definition_of_done": [
+        "Multi-currency pricing system implemented",
+        "Real-time exchange rate integration developed",
+        "Currency detection and selection system created",
+        "Multi-currency payment processing logic built",
+        "Refund processing in original currency implemented",
+        "Currency conversion fee calculation system",
+        "Testing for various currency scenarios and edge cases"
+      ],
+      "dependencies": ["US-014"],
+      "priority": "high",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Integrate with currency exchange rate APIs (fixer.io, exchangerate-api)",
+        "Implement currency conversion caching strategy",
+        "Design database schema to store prices in multiple currencies",
+        "Add currency validation and formatting utilities",
+        "Consider currency volatility and update frequency",
+        "Implement currency-specific payment gateway routing"
+      ]
+    },
+    {
+      "story_id": "US-016",
+      "epic_id": "EP-003",
+      "title": "Automated Subscription Management and Billing",
+      "user_story": "As a salon owner, I want to manage subscription plans for my services, so that I can generate recurring revenue and provide membership benefits to customers",
+      "acceptance_criteria": [
+        "Given I am a salon owner, when I create subscription plans, then I should be able to define pricing, billing cycles, and included services",
+        "Given I am offering subscriptions, when customers subscribe, then they should be automatically billed on their billing cycle dates",
+        "Given a subscription payment fails, when retry attempts are needed, then the system should automatically retry billing according to configured rules",
+        "Given a customer wants to cancel, when they cancel their subscription, then billing should stop immediately or at the end of the current period",
+        "Given I need to change pricing, when I update subscription plans, then existing customers should be notified and given options to upgrade or downgrade"
+      ],
+      "definition_of_done": [
+        "Subscription plan management system implemented",
+        "Automated recurring billing engine created",
+        "Payment failure retry logic and dunning management",
+        "Subscription lifecycle management (cancel, pause, resume)",
+        "Subscription upgrade/downgrade functionality built",
+        "Billing analytics and reporting system developed",
+        "Comprehensive testing for subscription scenarios"
+      ],
+      "dependencies": ["US-014", "US-015"],
+      "priority": "high",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement subscription state machine for lifecycle management",
+        "Use cron jobs or scheduled tasks for recurring billing",
+        "Add proration calculation for subscription changes",
+        "Design system to handle payment method updates",
+        "Implement subscription metering for usage-based billing",
+        "Add compliance with subscription billing regulations"
+      ]
+    },
+    {
+      "story_id": "US-017",
+      "epic_id": "EP-003",
+      "title": "Invoice Generation and Delivery System",
+      "user_story": "As a salon owner, I want to automatically generate and send invoices for payments and services, so that I can maintain proper financial records and provide documentation to customers",
+      "acceptance_criteria": [
+        "Given a payment is completed, when the transaction finishes, then an invoice should be automatically generated with all service details",
+        "Given I need to send invoices, when they are generated, then they should be automatically emailed to customers with PDF attachments",
+        "Given I am managing billing, when I view invoices, then I should see a complete history with status (paid, unpaid, overdue)",
+        "Given customers need invoices, when they access their account, then they should be able to download all their past invoices",
+        "Given tax regulations require specific invoice formats, when invoices are generated, then they should comply with local requirements"
+      ],
+      "definition_of_done": [
+        "Invoice template system with customizable branding",
+        "PDF generation service for invoice documents",
+        "Automated invoice delivery via email system",
+        "Invoice status tracking and management system",
+        "Customer invoice access portal implemented",
+        "Tax calculation and compliance features added",
+        "Invoice numbering and sequential tracking system"
+      ],
+      "dependencies": ["US-016"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Use PDF generation library (PDFKit, Puppeteer) for invoice creation",
+        "Implement template engine for customizable invoice designs",
+        "Add digital signature capabilities for legal compliance",
+        "Design invoice storage system with long-term retention",
+        "Implement invoice numbering with configurable formats",
+        "Add support for multiple invoice languages and currencies"
+      ]
+    },
+    {
+      "story_id": "US-018",
+      "epic_id": "EP-003",
+      "title": "Staff Commission and Tip Distribution",
+      "user_story": "As a salon owner, I want to automatically calculate and distribute staff commissions and tips, so that I can fairly compensate my team and track payroll expenses",
+      "acceptance_criteria": [
+        "Given I am setting up staff, when I configure commission rates, then I should be able to set different rates for different services and staff levels",
+        "Given a service is completed, when payment is processed, then commissions should be automatically calculated based on configured rates",
+        "Given customers add tips, when payment includes tips, then tips should be distributed to the appropriate staff members",
+        "Given I am managing payroll, when I view commission reports, then I should see detailed breakdown of earnings by staff member and period",
+        "Given there are commission disputes, when staff review their earnings, then they should be able to see transparent calculation details"
+      ],
+      "definition_of_done": [
+        "Commission calculation engine implemented",
+        "Flexible commission rule configuration system created",
+        "Tip distribution and tracking system built",
+        "Staff earnings dashboard and reporting developed",
+        "Commission dispute resolution workflow implemented",
+        "Payroll integration capabilities added",
+        "Comprehensive testing for commission scenarios"
+      ],
+      "dependencies": ["US-014"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement complex commission calculation algorithms",
+        "Add support for tiered and performance-based commissions",
+        "Design system to handle split commissions for multiple staff",
+        "Implement tip pooling and distribution rules",
+        "Add commission accrual and payment scheduling",
+        "Consider tax implications for commission calculations"
+      ]
+    },
+    {
+      "story_id": "US-019",
+      "epic_id": "EP-003",
+      "title": "Multi-Jurisdiction Tax Calculation",
+      "user_story": "As a salon owner with multiple locations, I want automatic tax calculation based on local regulations, so that I can remain compliant with tax laws across different jurisdictions",
+      "acceptance_criteria": [
+        "Given I have multiple salon locations, when I process payments, then taxes should be calculated based on the service location's tax rules",
+        "Given tax rates change, when they are updated, then the system should automatically apply new rates to future transactions",
+        "Given I sell different service types, when I configure services, then I should be able to set tax-exempt status for specific services",
+        "Given customers need tax documentation, when they request receipts, then tax amounts should be clearly broken down by jurisdiction",
+        "Given I am reporting taxes, when I generate tax reports, then I should see summaries by tax jurisdiction and filing period"
+      ],
+      "definition_of_done": [
+        "Multi-jurisdiction tax calculation engine implemented",
+        "Tax rate management and update system created",
+        "Service taxability configuration system built",
+        "Tax reporting and filing preparation tools developed",
+        "Tax exemption and special rules handling implemented",
+        "Tax audit trail and documentation system created",
+        "Testing for various tax scenarios and jurisdictions"
+      ],
+      "dependencies": ["US-017"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Integrate with tax calculation APIs (Avalara, TaxJar)",
+        "Implement tax rule engine for complex scenarios",
+        "Design system to handle tax holidays and special exemptions",
+        "Add support for compound tax calculations",
+        "Implement tax liability tracking and reporting",
+        "Consider cross-border tax implications and regulations"
+      ]
+    },
+    {
+      "story_id": "US-020",
+      "epic_id": "EP-003",
+      "title": "Automated Refund Processing Workflows",
+      "user_story": "As a salon manager, I want to process refunds efficiently with proper approval workflows, so that I can handle customer service issues while maintaining financial controls",
+      "acceptance_criteria": [
+        "Given a customer requests a refund, when I initiate the process, then I should be able to select the refund amount and reason",
+        "Given I need approval for large refunds, when the amount exceeds threshold, then the system should require manager approval before processing",
+        "Given a refund is approved, when I process it, then the system should automatically refund to the original payment method",
+        "Given refunds are processed, when completed, then both the customer and staff should receive notifications with refund details",
+        "Given I need to track refunds, when I view reports, then I should see refund history, reasons, and financial impact analysis"
+      ],
+      "definition_of_done": [
+        "Refund request initiation and management system",
+        "Automated refund approval workflow engine",
+        "Multi-gateway refund processing integration",
+        "Refund notification and communication system",
+        "Refund analytics and reporting dashboard",
+        "Refund policy enforcement and validation",
+        "Comprehensive testing for refund scenarios"
+      ],
+      "dependencies": ["US-014"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement refund state machine for process tracking",
+        "Add approval workflow configuration and routing",
+        "Design system to handle partial and full refunds",
+        "Implement refund fee calculation and deduction",
+        "Add refund reason tracking and analysis",
+        "Consider refund policy compliance and regulations"
+      ]
+    }
+  ],
+  "metadata": {
+    "total_stories": 7,
+    "generated_at": "2025-10-27T10:40:00Z",
+    "generated_by": "story-writer-agent"
+  }
+}

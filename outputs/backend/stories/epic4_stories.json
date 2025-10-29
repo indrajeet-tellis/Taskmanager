@@ -1,0 +1,339 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-004",
+  "user_stories": [
+    {
+      "story_id": "US-024",
+      "epic_id": "EP-004",
+      "title": "Multi-Payment Gateway Integration System",
+      "user_story": "As a salon owner, I want to accept payments through multiple payment gateways, so that I can offer customers their preferred payment methods and minimize transaction failures",
+      "acceptance_criteria": [
+        "Given customers want to pay, when they check out, then they can choose from multiple payment gateways (Stripe, PayPal, Razorpay)",
+        "Given payment processing occurs, when transactions are initiated, then the system automatically fails over to backup gateways if primary fails",
+        "Given different regions have preferences, when processing payments, then appropriate gateway selection is made based on customer location and currency",
+        "Given gateway availability changes, when gateways are down, then the system routes transactions to available alternatives automatically",
+        "Given transaction processing completes, when payments succeed, then confirmation and receipts are generated with proper gateway attribution"
+      ],
+      "definition_of_done": [
+        "Multi-gateway payment processing with Stripe, PayPal, and Razorpay integration",
+        "Automatic gateway failover and load balancing system",
+        "Gateway health monitoring and status tracking",
+        "Transaction routing logic based on geographic and currency optimization",
+        "Comprehensive error handling and recovery mechanisms",
+        "Unit tests for all gateway integrations and failover scenarios",
+        "Integration tests for complete payment processing workflows",
+        "Performance testing for high-volume transaction processing"
+      ],
+      "dependencies": ["US-002"],
+      "priority": "critical",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement adapter pattern for multiple payment gateway integrations",
+        "Use Redis for gateway health status caching and monitoring",
+        "Add comprehensive transaction logging for audit purposes",
+        "Create secure API key management with encryption at rest",
+        "Implement idempotency keys to prevent duplicate transactions",
+        "Add rate limiting for payment processing to prevent abuse"
+      ]
+    },
+    {
+      "story_id": "US-025",
+      "epic_id": "EP-004",
+      "title": "Multi-Currency Support and Real-time Conversion",
+      "user_story": "As an international salon business, I want to process payments in multiple currencies with real-time conversion rates, so that I can serve global customers and handle currency fluctuations accurately",
+      "acceptance_criteria": [
+        "Given customers shop from different countries, when they view prices, then amounts are displayed in their local currency with current exchange rates",
+        "Given payments are processed, when transactions occur in foreign currencies, then real-time conversion is applied and stored for accounting",
+        "Given exchange rates fluctuate, when rates change, then the system updates conversions and recalculates outstanding amounts appropriately",
+        "Given currency conversion fees apply, when processing payments, then appropriate fees are calculated and transparently shown to customers",
+        "Given reporting is needed, when generating financial reports, then all transactions can be viewed in base currency with conversion details"
+      ],
+      "definition_of_done": [
+        "Multi-currency pricing display and conversion system",
+        "Real-time exchange rate integration with reliable providers",
+        "Currency conversion fee calculation and application",
+        "Historical exchange rate storage for accurate reporting",
+        "Base currency accounting with conversion detail tracking",
+        "Unit tests for currency conversion accuracy and edge cases",
+        "Integration tests for complete multi-currency transaction flows",
+        "Comprehensive testing for exchange rate volatility scenarios"
+      ],
+      "dependencies": ["US-024"],
+      "priority": "critical",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Integrate with reliable exchange rate APIs (Open Exchange Rates, Fixer.io)",
+        "Implement currency conversion caching with TTL for performance",
+        "Add comprehensive audit logging for currency conversions",
+        "Design database schema to support multi-currency transactions",
+        "Create fallback mechanisms for exchange rate service failures",
+        "Implement currency validation and sanitization for security"
+      ]
+    },
+    {
+      "story_id": "US-026",
+      "epic_id": "EP-004",
+      "title": "Subscription Management and Billing Automation",
+      "user_story": "As a salon business owner, I want to offer subscription plans with automated billing, so that I can create recurring revenue streams and manage customer subscriptions efficiently",
+      "acceptance_criteria": [
+        "Given I offer subscription plans, when customers subscribe, then automatic recurring billing is set up with flexible intervals (monthly, quarterly, annual)",
+        "Given subscription changes occur, when customers upgrade or downgrade plans, then billing is prorated and adjusted appropriately",
+        "Given payment failures happen, when recurring payments fail, then automated retry logic is applied with customer notifications",
+        "Given subscription lifecycle events, when cancellations or renewals occur, then appropriate notifications and billing actions are triggered",
+        "Given subscription management is needed, when viewing subscriptions, then complete subscription status, billing history, and upcoming charges are displayed"
+      ],
+      "definition_of_done": [
+        "Subscription plan management with flexible pricing and intervals",
+        "Automated recurring billing system with proration calculations",
+        "Payment failure handling with intelligent retry logic",
+        "Subscription lifecycle automation (renewals, cancellations, upgrades)",
+        "Comprehensive subscription reporting and analytics dashboard",
+        "Unit tests for subscription billing logic and proration calculations",
+        "Integration tests for complete subscription lifecycle management",
+        "Performance testing for high-volume subscription processing"
+      ],
+      "dependencies": ["US-024"],
+      "priority": "critical",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement robust job scheduling for recurring billing processing",
+        "Use database transactions for atomic subscription operations",
+        "Create comprehensive subscription state management system",
+        "Add webhook integration for payment gateway event handling",
+        "Design efficient database schema for subscription data",
+        "Implement monitoring and alerting for billing job failures"
+      ]
+    },
+    {
+      "story_id": "US-027",
+      "epic_id": "EP-004",
+      "title": "Automated Invoice Generation and Delivery",
+      "user_story": "As a salon accountant, I want automated invoice generation and delivery, so that I can maintain accurate financial records and ensure customers receive timely billing documentation",
+      "acceptance_criteria": [
+        "Given services are completed, when billing events occur, then professional invoices are automatically generated with proper formatting and branding",
+        "Given customers receive invoices, when delivery is triggered, then invoices are sent via email with PDF attachments and online payment links",
+        "Given invoice customization is needed, when configuring templates, then salon branding, tax information, and custom fields can be added",
+        "Given payment status changes, when invoices are paid or partially paid, then invoice status updates automatically and payment receipts are generated",
+        "Given accounting integration is required, when invoices are created, then they sync with external accounting systems for comprehensive bookkeeping"
+      ],
+      "definition_of_done": [
+        "Automated invoice generation with customizable templates",
+        "Multi-channel invoice delivery (email, SMS, customer portal)",
+        "Invoice status tracking and payment reconciliation system",
+        "PDF generation with professional formatting and security features",
+        "Accounting system integration (QuickBooks, Xero) for data sync",
+        "Unit tests for invoice generation and delivery workflows",
+        "Integration tests for complete invoice lifecycle management",
+        "Security testing for PDF generation and document protection"
+      ],
+      "dependencies": ["US-024"],
+      "priority": "high",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement PDF generation library with template support",
+        "Create email template system with dynamic content insertion",
+        "Add comprehensive invoice audit trail and versioning",
+        "Design efficient storage for invoice documents and metadata",
+        "Implement background job system for high-volume invoice processing",
+        "Add security features like watermarks and access controls"
+      ]
+    },
+    {
+      "story_id": "US-028",
+      "epic_id": "EP-004",
+      "title": "Commission Calculation and Tip Distribution Engine",
+      "user_story": "As a salon owner, I want automatic commission calculations and tip distribution, so that staff compensation is calculated accurately and transparently with proper tax handling",
+      "acceptance_criteria": [
+        "Given services are completed, when staff provide services, then commissions are automatically calculated based on configured rates and service types",
+        "Given tips are received, when customers add tips, then distribution is calculated according to salon policies and staff participation",
+        "Given different commission structures exist, when configuring rules, then the system supports percentage-based, flat-rate, and tiered commission models",
+        "Given tax compliance is required, when processing commissions, then appropriate tax withholdings and reporting are handled automatically",
+        "Given payroll integration is needed, when commission periods end, then data is exported to payroll systems with proper formatting"
+      ],
+      "definition_of_done": [
+        "Flexible commission calculation engine with multiple pricing models",
+        "Automated tip distribution and allocation system",
+        "Tax calculation and withholding for commission payments",
+        "Payroll system integration with data export capabilities",
+        "Commission reporting and analytics for business insights",
+        "Unit tests for commission calculation accuracy and edge cases",
+        "Integration tests for complete commission and tip workflows",
+        "Comprehensive testing for complex commission scenarios"
+      ],
+      "dependencies": ["US-024"],
+      "priority": "high",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement rule engine for complex commission calculations",
+        "Create efficient database schema for commission and tip tracking",
+        "Add comprehensive audit logging for compensation changes",
+        "Design flexible commission rule configuration system",
+        "Implement secure tax calculation with jurisdiction awareness",
+        "Add performance optimization for high-volume commission processing"
+      ]
+    },
+    {
+      "story_id": "US-029",
+      "epic_id": "EP-004",
+      "title": "Multi-Jurisdiction Tax Calculation and Compliance",
+      "user_story": "As a multi-location salon business, I want automatic tax calculation for different jurisdictions, so that I remain tax compliant across all operating regions and handle complex tax scenarios accurately",
+      "acceptance_criteria": [
+        "Given services are provided in different locations, when billing occurs, then appropriate sales taxes are calculated based on jurisdiction rules",
+        "Given tax rates change, when updates occur, then the system automatically applies new rates and recalculates outstanding amounts",
+        "Given complex tax scenarios exist, when dealing with multiple tax jurisdictions, then the system handles combination rules and exemptions correctly",
+        "Given tax reporting is required, when generating reports, then comprehensive tax liability and collection reports are available",
+        "Given tax compliance audits occur, when documentation is needed, then complete tax calculation details and audit trails are maintained"
+      ],
+      "definition_of_done": [
+        "Multi-jurisdiction tax calculation engine with current tax rates",
+        "Automatic tax rate updates and application system",
+        "Tax exemption handling and validation functionality",
+        "Comprehensive tax reporting and liability tracking",
+        "Tax audit trail and compliance documentation system",
+        "Unit tests for tax calculation accuracy across jurisdictions",
+        "Integration tests for complete tax processing workflows",
+        "Compliance testing for various tax scenarios and regulations"
+      ],
+      "dependencies": ["US-024"],
+      "priority": "high",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Integrate with tax calculation services (Avalara, TaxJar)",
+        "Implement efficient tax rate caching and update mechanisms",
+        "Add comprehensive tax rule validation and error handling",
+        "Design flexible tax configuration system for different jurisdictions",
+        "Create audit logging system for tax calculation changes",
+        "Implement performance optimization for real-time tax calculations"
+      ]
+    },
+    {
+      "story_id": "US-030",
+      "epic_id": "EP-004",
+      "title": "Refund Processing and Dispute Management System",
+      "user_story": "As a salon manager, I want streamlined refund processing and dispute management, so that I can handle customer refunds efficiently and manage payment disputes professionally",
+      "acceptance_criteria": [
+        "Given customers request refunds, when processing refunds, then the system handles partial and full refunds with proper reason tracking and approval workflows",
+        "Given payment disputes occur, when chargebacks are initiated, then the system manages dispute documentation and response workflows",
+        "Given refund policies vary, when configuring rules, then different refund policies can be applied based on service type, time period, and customer status",
+        "Given refund processing completes, when transactions are refunded, then original payment methods are used and fees are handled appropriately",
+        "Given dispute management is needed, when tracking disputes, then complete documentation, communication logs, and resolution tracking are maintained"
+      ],
+      "definition_of_done": [
+        "Flexible refund processing system with approval workflows",
+        "Payment dispute management with documentation tracking",
+        "Configurable refund policy engine with business rules",
+        "Multi-gateway refund processing with fee handling",
+        "Dispute analytics and reporting for business insights",
+        "Unit tests for refund processing and dispute management workflows",
+        "Integration tests for complete refund and dispute lifecycle",
+        "Security testing for financial transaction handling"
+      ],
+      "dependencies": ["US-024"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement secure refund processing with gateway-specific logic",
+        "Create comprehensive dispute documentation and tracking system",
+        "Add approval workflow engine with configurable rules",
+        "Design efficient database schema for refund and dispute data",
+        "Implement real-time refund status tracking and notifications",
+        "Add comprehensive logging for audit and compliance purposes"
+      ]
+    },
+    {
+      "story_id": "US-031",
+      "epic_id": "EP-004",
+      "title": "Payment Retry Logic and Dunning Management",
+      "user_story": "As a salon business owner, I want automated payment retry logic and dunning management, so that failed recurring payments are handled efficiently and customer retention is maximized",
+      "acceptance_criteria": [
+        "Given recurring payments fail, when payment failures occur, then intelligent retry logic is applied with escalating intervals and multiple attempts",
+        "Given customer communication is needed, when retries are attempted, then automated notifications are sent with appropriate messaging and payment update options",
+        "Given dunning strategies vary, when configuring policies, then different retry schedules and communication templates can be applied based on customer tiers",
+        "Given payment recovery succeeds, when retries are successful, then service access is restored and normal billing resumes automatically",
+        "Given dunning reporting is needed, when analyzing payment recovery, then comprehensive analytics on retry success rates and revenue recovery are available"
+      ],
+      "definition_of_done": [
+        "Intelligent payment retry engine with configurable escalation",
+        "Automated dunning communication system with multiple channels",
+        "Flexible dunning policy configuration and management",
+        "Customer service access management during payment issues",
+        "Comprehensive dunning analytics and recovery reporting",
+        "Unit tests for retry logic and dunning workflow automation",
+        "Integration tests for complete dunning management lifecycle",
+        "Performance testing for high-volume retry processing"
+      ],
+      "dependencies": ["US-026"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": false,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement sophisticated retry algorithm with exponential backoff",
+        "Create background job system for automated retry processing",
+        "Add comprehensive notification template management system",
+        "Design efficient database schema for dunning tracking",
+        "Implement real-time monitoring and alerting for retry failures",
+        "Add machine learning for optimal retry schedule optimization"
+      ]
+    }
+  ],
+  "metadata": {
+    "total_stories": 8,
+    "generated_at": "2025-10-27T12:00:00Z",
+    "generated_by": "story-writer-agent"
+  }
+}

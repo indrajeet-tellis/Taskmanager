@@ -1,0 +1,626 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-001",
+  "tasks": [
+    {
+      "task_id": "TASK-001",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "title": "Multi-tenant Database Schema Setup",
+      "description": "Create the foundational multi-tenant database schema with proper tenant isolation, including tenants table, users table with tenant relationships, and all necessary indexes and constraints",
+      "branch_name": "feature/auth-multi-tenant-schema",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given tenant data isolation is required, when new tenants register, then their data is completely separated with tenant_id columns",
+        "Given database queries are executed, when accessing data, then tenant_id filtering is automatically applied",
+        "Given data integrity is critical, when constraints are enforced, then cross-tenant data access is prevented at database level",
+        "Given performance is important, when queries are executed, then proper indexes on tenant_id columns ensure efficient filtering"
+      ],
+      "implementation_steps": [
+        "Create database migrations folder structure",
+        "Design and implement tenants table with id, name, subdomain, settings, created_at, updated_at",
+        "Design and implement users table with id, tenant_id, email, password_hash, role, status, created_at, updated_at",
+        "Add tenant_id foreign key constraints to ensure data integrity",
+        "Create composite indexes on (tenant_id, email) and other frequently queried columns",
+        "Add unique constraints on subdomain and (tenant_id, email) combinations",
+        "Create migration scripts with proper rollback capabilities",
+        "Test migrations on development database"
+      ],
+      "files_to_create": [
+        "backend/packages/database/migrations/001_create_tenants_table.sql",
+        "backend/packages/database/migrations/002_create_users_table.sql",
+        "backend/packages/database/models/tenant.model.ts",
+        "backend/packages/database/models/user.model.ts"
+      ],
+      "api_contracts": [],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create tenants table with tenant isolation support"
+        },
+        {
+          "type": "create_table",
+          "description": "Create users table with tenant_id foreign key and authentication fields"
+        },
+        {
+          "type": "add_index",
+          "description": "Add indexes on tenant_id columns for performance"
+        }
+      ],
+      "dependencies": [],
+      "estimated_hours": 6,
+      "architectural_notes": [
+        "Follow multi-tenant architecture patterns for complete data isolation",
+        "Use UUID v4 for primary keys to prevent collisions across tenants",
+        "Implement proper foreign key constraints to maintain data integrity",
+        "Add audit columns (created_at, updated_at) to all tables"
+      ],
+      "technical_context": {
+        "tech_stack": ["PostgreSQL", "TypeScript"],
+        "libraries_needed": ["pg", "uuid"],
+        "environment_variables": ["DATABASE_URL", "DB_HOST", "DB_PORT", "DB_NAME", "DB_USER", "DB_PASSWORD"],
+        "external_services": []
+      }
+    },
+    {
+      "task_id": "TASK-002",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "title": "Tenant Registration API Endpoint",
+      "description": "Implement the tenant registration endpoint with comprehensive validation, email verification, and secure tenant setup with admin user creation",
+      "branch_name": "feature/auth-tenant-registration-api",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given valid tenant registration data, when submitted, then a new tenant is created with unique subdomain and admin user",
+        "Given invalid data is submitted, when validation fails, then detailed field-level validation errors are returned",
+        "Given duplicate email/subdomain is used, when validation occurs, then appropriate conflict errors are returned",
+        "Given registration succeeds, when the process completes, then verification email is sent with tenant activation link",
+        "Given security is critical, when data is processed, then all inputs are validated and sanitized"
+      ],
+      "implementation_steps": [
+        "Create Zod validation schemas for tenant registration request",
+        "Implement tenant registration service with database transaction handling",
+        "Create password hashing service using bcrypt with 12 rounds minimum",
+        "Implement subdomain validation to prevent conflicts and invalid patterns",
+        "Create email service integration for verification emails",
+        "Create tenant registration controller with proper error handling",
+        "Add rate limiting to prevent abuse (5 attempts per IP per hour)",
+        "Implement comprehensive logging and audit trails"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/validators/tenant.validator.ts",
+        "backend/apps/api/src/services/tenant-registration.service.ts",
+        "backend/apps/api/src/controllers/tenant.controller.ts",
+        "backend/apps/api/src/routes/tenant.routes.ts",
+        "backend/apps/api/src/utils/password-hash.util.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/auth/register-tenant",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["tenant_name", "subdomain", "admin_email", "admin_password"],
+            "properties": {
+              "tenant_name": {"type": "string", "minLength": 2, "maxLength": 100},
+              "subdomain": {"type": "string", "pattern": "^[a-z0-9-]+$", "minLength": 3, "maxLength": 50},
+              "admin_email": {"type": "string", "format": "email"},
+              "admin_password": {"type": "string", "minLength": 8}
+            }
+          },
+          "response_schema": {
+            "type": "object",
+            "properties": {
+              "success": {"type": "boolean"},
+              "message": {"type": "string"},
+              "tenant_id": {"type": "string"},
+              "verification_token": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "database_changes": [],
+      "dependencies": ["TASK-001"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Use repository pattern for data access abstraction",
+        "Implement proper error handling without exposing sensitive information",
+        "Use database transactions to ensure data consistency",
+        "Follow REST API design principles"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Zod"],
+        "libraries_needed": ["bcrypt", "zod", "express-rate-limit"],
+        "environment_variables": ["JWT_SECRET", "EMAIL_SERVICE_API_KEY", "FRONTEND_URL"],
+        "external_services": ["SendGrid"]
+      }
+    },
+    {
+      "task_id": "TASK-003",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "title": "Email Verification Service",
+      "description": "Implement secure email verification with JWT tokens, verification link generation, and tenant activation workflow with proper error handling",
+      "branch_name": "feature/auth-email-verification-service",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given verification email is sent, when user clicks verification link, then token is validated and tenant is activated",
+        "Given invalid/expired token is used, when verification fails, then appropriate error message is shown",
+        "Given verification succeeds, when tenant is activated, then admin user can login and access system",
+        "Given security is important, when tokens are generated, then they are cryptographically secure and time-limited",
+        "Given email delivery fails, when sending fails, then proper error handling and retry logic is implemented"
+      ],
+      "implementation_steps": [
+        "Create JWT token service for verification tokens with expiration",
+        "Implement email template system for verification emails",
+        "Create verification endpoint to validate tokens and activate tenants",
+        "Add background job processing for sending verification emails",
+        "Implement email delivery tracking and error handling",
+        "Add rate limiting for verification attempts",
+        "Create proper logging and monitoring for verification process",
+        "Test verification flow end-to-end"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/email-verification.service.ts",
+        "backend/apps/api/src/services/email-template.service.ts",
+        "backend/apps/api/src/controllers/email-verification.controller.ts",
+        "backend/apps/api/src/routes/email-verification.routes.ts",
+        "backend/apps/api/src/services/verification-token.service.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/auth/verify-email",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["token"],
+            "properties": {
+              "token": {"type": "string"}
+            }
+          },
+          "response_schema": {
+            "type": "object",
+            "properties": {
+              "success": {"type": "boolean"},
+              "message": {"type": "string"},
+              "tenant_status": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "add_column",
+          "description": "Add verification_token and email_verified_at columns to tenants table"
+        }
+      ],
+      "dependencies": ["TASK-002"],
+      "estimated_hours": 6,
+      "architectural_notes": [
+        "Use secure JWT token generation with short expiration times",
+        "Implement email delivery with retry logic and error handling",
+        "Follow secure email verification best practices",
+        "Use background job processing for email delivery"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "JWT"],
+        "libraries_needed": ["jsonwebtoken", "nodemailer", "bull"],
+        "environment_variables": ["JWT_SECRET", "EMAIL_SERVICE_API_KEY", "FRONTEND_URL"],
+        "external_services": ["SendGrid", "Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-004",
+      "story_id": "US-002",
+      "epic_id": "EP-001",
+      "title": "Tenant-Aware Authentication Service",
+      "description": "Implement secure tenant-aware login with JWT tokens, session management, and proper tenant context handling with security features",
+      "branch_name": "feature/auth-tenant-login-service",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given valid tenant and credentials, when login is attempted, then JWT tokens are generated with proper tenant context",
+        "Given wrong tenant or credentials, when login fails, then generic error message is returned without information disclosure",
+        "Given account is locked, when login is attempted, then account locked message with unlock instructions is shown",
+        "Given authentication succeeds, when tokens are generated, then access token and refresh token with appropriate expiration are returned",
+        "Given security is critical, when authentication fails multiple times, then account is locked after threshold"
+      ],
+      "implementation_steps": [
+        "Create Zod validation schemas for login requests",
+        "Implement tenant extraction middleware from subdomain/headers",
+        "Create authentication service with credential validation",
+        "Implement JWT token generation with access and refresh tokens",
+        "Add account lockout mechanism with failed attempt tracking",
+        "Create login controller with proper error handling and security measures",
+        "Add comprehensive logging for security audit trails",
+        "Implement Redis-based session storage for token blacklisting"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/validators/auth.validator.ts",
+        "backend/apps/api/src/services/authentication.service.ts",
+        "backend/apps/api/src/services/token.service.ts",
+        "backend/apps/api/src/controllers/auth.controller.ts",
+        "backend/apps/api/src/routes/auth.routes.ts",
+        "backend/apps/api/src/middleware/tenant-context.middleware.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/auth/login",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["email", "password", "tenant_identifier"],
+            "properties": {
+              "email": {"type": "string", "format": "email"},
+              "password": {"type": "string"},
+              "tenant_identifier": {"type": "string"}
+            }
+          },
+          "response_schema": {
+            "type": "object",
+            "properties": {
+              "success": {"type": "boolean"},
+              "data": {
+                "type": "object",
+                "properties": {
+                  "access_token": {"type": "string"},
+                  "refresh_token": {"type": "string"},
+                  "expires_in": {"type": "number"},
+                  "user": {"type": "object"},
+                  "tenant": {"type": "object"}
+                }
+              }
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "add_column",
+          "description": "Add failed_login_attempts, locked_until columns to users table"
+        }
+      ],
+      "dependencies": ["TASK-001"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Use secure password comparison with timing attacks protection",
+        "Implement proper JWT token management with refresh token rotation",
+        "Use Redis for session management and token blacklisting",
+        "Follow OWASP security best practices for authentication"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "JWT"],
+        "libraries_needed": ["bcrypt", "jsonwebtoken", "redis"],
+        "environment_variables": ["JWT_SECRET", "JWT_REFRESH_SECRET", "REDIS_URL"],
+        "external_services": ["Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-005",
+      "story_id": "US-002",
+      "epic_id": "EP-001",
+      "title": "Token Refresh and Session Management",
+      "description": "Implement secure token refresh mechanism with rotation, session tracking, multi-device support, and secure logout handling",
+      "branch_name": "feature/auth-token-refresh-session",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given access token expires, when refresh is attempted, then new access token is generated if refresh token is valid",
+        "Given refresh token is used, when refreshed, then old refresh token is invalidated to prevent reuse attacks",
+        "Given password changes occur, when user updates password, then all active sessions are invalidated except current",
+        "Given multi-device access, when user has multiple sessions, then they can view and logout from specific devices",
+        "Given logout occurs, when user logs out, then both access and refresh tokens are invalidated immediately"
+      ],
+      "implementation_steps": [
+        "Create token refresh service with rotation mechanism",
+        "Implement Redis-based session storage with TTL expiration",
+        "Create refresh token validation and blacklisting mechanism",
+        "Add multi-device session tracking and management endpoints",
+        "Implement secure logout with token invalidation,
+        "Create session cleanup background job for expired sessions",
+        "Add comprehensive logging for session events",
+        "Implement session timeout and automatic cleanup"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/session.service.ts",
+        "backend/apps/api/src/services/token-refresh.service.ts",
+        "backend/apps/api/src/controllers/session.controller.ts",
+        "backend/apps/api/src/routes/session.routes.ts",
+        "backend/apps/api/src/middleware/auth.middleware.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/auth/refresh-token",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["refresh_token"],
+            "properties": {
+              "refresh_token": {"type": "string"}
+            }
+          },
+          "response_schema": {
+            "type": "object",
+            "properties": {
+              "success": {"type": "boolean"},
+              "data": {
+                "type": "object",
+                "properties": {
+                  "access_token": {"type": "string"},
+                  "refresh_token": {"type": "string"},
+                  "expires_in": {"type": "number"}
+                }
+              }
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create user_sessions table for session tracking"
+        }
+      ],
+      "dependencies": ["TASK-004"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Use secure HTTP-only cookies for refresh token storage",
+        "Implement token rotation to prevent token reuse attacks",
+        "Add session tracking for device and location information",
+        "Create background job for expired session cleanup"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Redis"],
+        "libraries_needed": ["jsonwebtoken", "redis", "uuid"],
+        "environment_variables": ["JWT_SECRET", "JWT_REFRESH_SECRET", "REDIS_URL"],
+        "external_services": ["Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-006",
+      "story_id": "US-003",
+      "epic_id": "EP-001",
+      "title": "RBAC Database Schema and Models",
+      "description": "Create comprehensive role-based access control database schema with roles, permissions, role assignments, and permission checking infrastructure",
+      "branch_name": "feature/auth-rbac-database-schema",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given RBAC is needed, when roles are created, then they can be defined with hierarchical relationships and custom permissions",
+        "Given permissions are assigned, when roles have permissions, then they are properly stored with inheritance support",
+        "Given users are assigned roles, when role assignments are made, then they are tenant-scoped and properly validated",
+        "Given permission checking occurs, when access is validated, then efficient queries support real-time permission evaluation",
+        "Given default roles exist, when new tenants are created, then predefined roles are automatically seeded"
+      ],
+      "implementation_steps": [
+        "Design RBAC database schema with roles, permissions, role_permissions, user_roles tables",
+        "Create database migration scripts for RBAC tables",
+        "Implement role and permission models with proper relationships",
+        "Add default roles and permissions seeding for new tenants",
+        "Create efficient database indexes for permission checking queries",
+        "Add tenant-scoped role isolation to prevent cross-tenant access",
+        "Implement role hierarchy support with parent-child relationships",
+        "Test RBAC schema with permission checking scenarios"
+      ],
+      "files_to_create": [
+        "backend/packages/database/migrations/003_create_rbac_tables.sql",
+        "backend/packages/database/models/role.model.ts",
+        "backend/packages/database/models/permission.model.ts",
+        "backend/packages/database/models/user-role.model.ts",
+        "backend/packages/database/seeds/default-roles.sql"
+      ],
+      "files_to_modify": [],
+      "api_contracts": [],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create roles table with hierarchy support"
+        },
+        {
+          "type": "create_table",
+          "description": "Create permissions table with granular access rights"
+        },
+        {
+          "type": "create_table",
+          "description": "Create role_permissions junction table for role-permission assignments"
+        },
+        {
+          "type": "create_table",
+          "description": "Create user_roles junction table for user-role assignments"
+        },
+        {
+          "type": "add_index",
+          "description": "Add indexes for efficient RBAC queries"
+        }
+      ],
+      "dependencies": ["TASK-001"],
+      "estimated_hours": 6,
+      "architectural_notes": [
+        "Use tenant-scoped roles to prevent cross-tenant access",
+        "Implement role hierarchy with inheritance support",
+        "Create efficient database indexes for permission checking",
+        "Seed default roles for quick tenant setup"
+      ],
+      "technical_context": {
+        "tech_stack": ["PostgreSQL", "TypeScript"],
+        "libraries_needed": ["pg"],
+        "environment_variables": ["DATABASE_URL"],
+        "external_services": []
+      }
+    },
+    {
+      "task_id": "TASK-007",
+      "story_id": "US-003",
+      "epic_id": "EP-001",
+      "title": "RBAC Middleware and Permission Engine",
+      "description": "Implement RBAC middleware for Express.js routes, permission checking engine with caching, and role management API endpoints",
+      "branch_name": "feature/auth-rbac-middleware-permissions",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given RBAC middleware is used, when protected routes are accessed, then permissions are validated based on user roles",
+        "Given permission caching is needed, when permissions are checked, then Redis caching provides fast evaluation",
+        "Given role management is required, when admin manages roles, then CRUD endpoints are available for roles and permissions",
+        "Given permission checks occur, when users attempt actions, then unauthorized access returns 403 with clear message",
+        "Given role inheritance exists, when permissions are evaluated, then parent role permissions are properly resolved"
+      ],
+      "implementation_steps": [
+        "Create permission checking service with role resolution logic",
+        "Implement Redis caching for frequently checked permissions",
+        "Create Express.js middleware for route protection with permissions",
+        "Build role management API endpoints with proper validation",
+        "Implement permission assignment and revocation functionality",
+        "Add comprehensive logging for permission checks and violations",
+        "Create permission inheritance resolution with hierarchy support",
+        "Add tenant-scoped permission isolation and validation"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/permission.service.ts",
+        "backend/apps/api/src/services/rbac.service.ts",
+        "backend/apps/api/src/middleware/rbac.middleware.ts",
+        "backend/apps/api/src/controllers/role.controller.ts",
+        "backend/apps/api/src/controllers/permission.controller.ts",
+        "backend/apps/api/src/routes/role.routes.ts",
+        "backend/apps/api/src/routes/permission.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/roles",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["name", "description"],
+            "properties": {
+              "name": {"type": "string"},
+              "description": {"type": "string"},
+              "parent_role_id": {"type": "string"}
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/roles/{roleId}/permissions",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["permission_ids"],
+            "properties": {
+              "permission_ids": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      ],
+      "database_changes": [],
+      "dependencies": ["TASK-006"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Use Redis caching for performance optimization of permission checks",
+        "Implement flexible permission engine supporting future feature additions",
+        "Create middleware decorators for easy permission enforcement",
+        "Add comprehensive logging for security audit and compliance"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Redis"],
+        "libraries_needed": ["redis", "casbin"],
+        "environment_variables": ["REDIS_URL"],
+        "external_services": ["Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-008",
+      "story_id": "US-008",
+      "epic_id": "EP-001",
+      "title": "Secure Password Reset System",
+      "description": "Implement secure password reset with cryptographically secure tokens, email delivery, session invalidation, and comprehensive error handling",
+      "branch_name": "feature/auth-secure-password-reset",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given password reset is requested, when user submits email, then secure reset link is sent via email with time-limited token",
+        "Given reset token is used, when within expiration, then new password can be set after token validation",
+        "Given invalid/expired token is used, when reset is attempted, then appropriate error message is shown",
+        "Given reset succeeds, when password is changed, then all active sessions are invalidated for security",
+        "Given security is critical, when reset tokens are generated, then they are cryptographically secure and properly stored"
+      ],
+      "implementation_steps": [
+        "Create password reset token service with secure token generation",
+        "Implement rate limiting for password reset requests to prevent abuse",
+        "Build password reset endpoint with token validation and update",
+        "Create email template and delivery service for reset links",
+        "Implement secure token storage with hashing for database security",
+        "Add session invalidation upon successful password reset",
+        "Create comprehensive logging for security audit trails",
+        "Test password reset flow end-to-end with security measures"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/password-reset.service.ts",
+        "backend/apps/api/src/services/reset-token.service.ts",
+        "backend/apps/api/src/controllers/password-reset.controller.ts",
+        "backend/apps/api/src/routes/password-reset.routes.ts",
+        "backend/apps/api/src/validators/password-reset.validator.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/auth/forgot-password",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["email"],
+            "properties": {
+              "email": {"type": "string", "format": "email"}
+            }
+          }
+        },
+        {
+          "endpoint": "POST /api/auth/reset-password",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["token", "new_password"],
+            "properties": {
+              "token": {"type": "string"},
+              "new_password": {"type": "string", "minLength": 8}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create password_reset_tokens table with secure token storage"
+        }
+      ],
+      "dependencies": ["TASK-004", "TASK-005"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Use cryptographically secure random tokens with adequate entropy",
+        "Implement proper token expiration and rate limiting",
+        "Store reset tokens with secure hashing to prevent token leakage",
+        "Invalidate all sessions on successful password reset"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "JWT"],
+        "libraries_needed": ["bcrypt", "crypto", "nodemailer", "express-rate-limit"],
+        "environment_variables": ["RESET_TOKEN_EXPIRATION", "EMAIL_SERVICE_API_KEY"],
+        "external_services": ["SendGrid", "Redis"]
+      }
+    }
+  ],
+  "metadata": {
+    "total_tasks": 8,
+    "generated_at": "2025-10-27T12:00:00Z",
+    "generated_by": "tech-lead-agent"
+  }
+}

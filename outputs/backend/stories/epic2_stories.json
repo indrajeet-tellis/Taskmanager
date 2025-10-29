@@ -1,0 +1,298 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-002",
+  "user_stories": [
+    {
+      "story_id": "US-009",
+      "epic_id": "EP-002",
+      "title": "Multi-Role User Profile Management API",
+      "user_story": "As a salon manager, I want to create and manage comprehensive user profiles with role assignments, so that I can properly staff my salon with appropriate permissions and access controls",
+      "acceptance_criteria": [
+        "Given I have admin permissions, when I create a new user profile, then I can assign roles, contact information, and service permissions within my tenant",
+        "Given I view user profiles, when I access the user endpoint, then I see complete profile data including assigned roles, permissions, and activity status",
+        "Given I update user information, when I submit changes, then the profile is updated with proper validation and audit logging",
+        "Given I try to assign roles beyond my permission level, when I submit the assignment, then I receive a permission denied error",
+        "Given user profiles are created, when I query users, then the results are properly scoped to my tenant with no data leakage"
+      ],
+      "definition_of_done": [
+        "User profile CRUD API endpoints with tenant isolation",
+        "Role assignment and validation service implementation",
+        "User profile data validation and sanitization",
+        "Multi-role support with hierarchical permission checking",
+        "User status management (active, suspended, terminated)",
+        "Unit tests for user profile operations and validation",
+        "Integration tests for complete user management flow",
+        "API documentation with role-based access examples"
+      ],
+      "dependencies": ["US-003"],
+      "priority": "critical",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement user profile service with proper tenant scoping",
+        "Use database transactions for role assignments to ensure consistency",
+        "Add comprehensive input validation for user profile fields",
+        "Implement proper error handling with tenant context",
+        "Create efficient database indexes for user queries",
+        "Add audit logging for all user profile changes"
+      ]
+    },
+    {
+      "story_id": "US-010",
+      "epic_id": "EP-002",
+      "title": "Staff Service Permission Management",
+      "user_story": "As a salon owner, I want to assign specific service permissions to staff members, so that employees can only perform services they are qualified and authorized to provide",
+      "acceptance_criteria": [
+        "Given I am a salon owner, when I access service permission management, then I can view all services and assign them to staff members",
+        "Given I assign service permissions, when I save the assignments, then staff members can only book and perform authorized services",
+        "Given staff members try to perform unauthorized services, when they attempt the action, then they receive appropriate permission denied responses",
+        "Given service categories exist, when I assign permissions, then I can assign at both category and individual service levels",
+        "Given staff permissions are updated, when the change is made, then the new permissions are immediately reflected in the system"
+      ],
+      "definition_of_done": [
+        "Service permission assignment and validation system",
+        "Staff service capability management API endpoints",
+        "Service category and individual service permission logic",
+        "Real-time permission validation for service operations",
+        "Bulk permission assignment for administrative efficiency",
+        "Unit tests for service permission validation logic",
+        "Integration tests for staff service booking with permissions",
+        "Performance testing for permission checking at scale"
+      ],
+      "dependencies": ["US-009"],
+      "priority": "critical",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement efficient permission caching in Redis for performance",
+        "Create flexible permission inheritance from categories to services",
+        "Add comprehensive logging for permission changes and violations",
+        "Design database schema for efficient permission queries",
+        "Implement batch operations for bulk permission assignments",
+        "Add permission versioning for audit trail purposes"
+      ]
+    },
+    {
+      "story_id": "US-011",
+      "epic_id": "EP-002",
+      "title": "Customer Self-Service Management API",
+      "user_story": "As a salon customer, I want to manage my own profile information and preferences, so that I can keep my contact details updated and control my communication preferences",
+      "acceptance_criteria": [
+        "Given I am a registered customer, when I access my profile, then I can view and update my personal information within security constraints",
+        "Given I want to update communication preferences, when I change settings, then my preferences are respected across all communication channels",
+        "Given I need to manage appointment history, when I view my profile, then I can see my past and upcoming appointments",
+        "Given I want to deactivate my account, when I request deletion, then my data is anonymized according to privacy regulations",
+        "Given I update my profile, when changes are saved, then they are validated and appropriate confirmation is provided"
+      ],
+      "definition_of_done": [
+        "Customer profile self-service API endpoints",
+        "Communication preference management system",
+        "Appointment history integration for customer profiles",
+        "Account deactivation and data anonymization processes",
+        "Profile update validation and security constraints",
+        "Unit tests for customer self-service operations",
+        "Integration tests with appointment and communication systems",
+        "Security testing for customer data protection"
+      ],
+      "dependencies": ["US-001"],
+      "priority": "high",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement customer-specific security constraints and validation",
+        "Create efficient API endpoints with proper pagination",
+        "Add comprehensive audit logging for customer profile changes",
+        "Implement proper data retention and deletion policies",
+        "Design database schema for efficient customer queries",
+        "Add rate limiting for customer API operations"
+      ]
+    },
+    {
+      "story_id": "US-012",
+      "epic_id": "EP-002",
+      "title": "User Activity Tracking and Analytics",
+      "user_story": "As a salon manager, I want to track user activity and login history, so that I can monitor staff engagement, identify usage patterns, and ensure security compliance",
+      "acceptance_criteria": [
+        "Given users interact with the system, when activities occur, then they are logged with user context, timestamps, and action details",
+        "Given I need to view user activity reports, when I access analytics endpoint, then I can filter by user, date range, and activity type",
+        "Given suspicious login patterns are detected, when automated analysis runs, then security alerts are generated for review",
+        "Given I need to export activity data, when I request export, then I receive data in appropriate formats (CSV, JSON) with proper filtering",
+        "Given activity tracking is enabled, when users perform actions, then performance impact is minimal with efficient data collection"
+      ],
+      "definition_of_done": [
+        "Comprehensive user activity logging system",
+        "Activity analytics and reporting API endpoints",
+        "Automated security pattern detection and alerting",
+        "Activity data export functionality with filtering options",
+        "Efficient data storage and query optimization",
+        "Unit tests for activity tracking and analytics functionality",
+        "Integration tests for complete activity monitoring flow",
+        "Performance testing for high-volume activity logging"
+      ],
+      "dependencies": ["US-009"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement efficient activity logging using message queues",
+        "Create time-series database structure for activity analytics",
+        "Add real-time activity monitoring dashboard support",
+        "Implement data archiving policies for historical activity data",
+        "Design efficient queries for activity reporting and analytics",
+        "Add comprehensive error handling for activity logging"
+      ]
+    },
+    {
+      "story_id": "US-013",
+      "epic_id": "EP-002",
+      "title": "Bulk User Operations API",
+      "user_story": "As a salon administrator, I want to perform bulk operations on multiple users simultaneously, so that I can efficiently manage large staff populations and perform mass updates",
+      "acceptance_criteria": [
+        "Given I need to onboard multiple staff members, when I use bulk user creation, then I can import user data from CSV or JSON files with proper validation",
+        "Given I need to update multiple users, when I perform bulk operations, then changes are applied atomically with rollback capability on errors",
+        "Given bulk operations are in progress, when I check status, then I receive progress updates and completion notifications",
+        "Given errors occur during bulk operations, when failures happen, then detailed error reporting is provided with specific failure reasons",
+        "Given bulk operations are completed, when processing finishes, then summary reports are generated showing success and failure counts"
+      ],
+      "definition_of_done": [
+        "Bulk user creation API with file upload support",
+        "Bulk update operations with transaction safety",
+        "Bulk operation status tracking and progress reporting",
+        "Comprehensive error handling and rollback mechanisms",
+        "Bulk operation result reporting and summary generation",
+        "Unit tests for bulk operation workflows and error handling",
+        "Integration tests for complete bulk operation processes",
+        "Performance testing for large-scale bulk operations"
+      ],
+      "dependencies": ["US-009"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": true,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement background job processing for bulk operations",
+        "Use database transactions for atomic bulk operations",
+        "Create efficient file parsing and validation for bulk imports",
+        "Implement progress tracking with Redis or similar storage",
+        "Add comprehensive logging for bulk operation auditing",
+        "Design API endpoints with proper request size limitations"
+      ]
+    },
+    {
+      "story_id": "US-014",
+      "epic_id": "EP-002",
+      "title": "Advanced Permission Management System",
+      "user_story": "As a salon owner, I want granular permission control over specific features and data access, so that I can create custom roles that precisely match my salon's operational requirements",
+      "acceptance_criteria": [
+        "Given I need to create custom permissions, when I access permission management, then I can define fine-grained permissions for specific features and data access",
+        "Given I create custom roles, when I assign permissions, then I can combine multiple permissions to create role templates for different staff types",
+        "Given permission inheritance is needed, when I configure role hierarchies, then permissions properly flow from parent to child roles with override capabilities",
+        "Given I need to audit permissions, when I review access control, then I can view detailed permission matrices and access patterns",
+        "Given temporary access is needed, when I assign time-limited permissions, then they automatically expire after specified duration"
+      ],
+      "definition_of_done": [
+        "Granular permission definition and management system",
+        "Custom role creation and template management",
+        "Permission inheritance and override functionality",
+        "Permission audit and reporting capabilities",
+        "Time-limited permission assignment system",
+        "Unit tests for advanced permission logic and inheritance",
+        "Integration tests for complex permission scenarios",
+        "Performance testing for permission evaluation at scale"
+      ],
+      "dependencies": ["US-003", "US-009"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement flexible permission engine with rule-based evaluation",
+        "Create efficient permission caching strategies",
+        "Add comprehensive audit logging for permission changes",
+        "Design database schema for complex permission relationships",
+        "Implement permission versioning for change tracking",
+        "Add permission recommendation engine based on roles"
+      ]
+    },
+    {
+      "story_id": "US-015",
+      "epic_id": "EP-002",
+      "title": "User Lifecycle Management API",
+      "user_story": "As a salon manager, I want to manage the complete user lifecycle from onboarding to termination, so that I can properly handle employee transitions and maintain data integrity",
+      "acceptance_criteria": [
+        "Given new employees join, when I onboard users, then comprehensive onboarding workflows are available with role assignment and initial setup",
+        "Given employees change roles or positions, when I update user status, then role transitions are handled smoothly with appropriate permission updates",
+        "Given employees leave the organization, when I terminate accounts, then data is handled according to retention policies with proper access revocation",
+        "Given users are suspended temporarily, when I manage suspensions, then access is controlled with automatic reactivation options",
+        "Given lifecycle events occur, when user status changes, then appropriate notifications are sent to relevant stakeholders"
+      ],
+      "definition_of_done": [
+        "User onboarding workflow automation system",
+        "Role transition and status change management",
+        "User termination with data retention policies",
+        "Suspension and reactivation workflow implementation",
+        "Automated notification system for lifecycle events",
+        "Unit tests for complete user lifecycle management",
+        "Integration tests for transition workflows",
+        "Comprehensive testing for data retention and deletion"
+      ],
+      "dependencies": ["US-009", "US-013"],
+      "priority": "medium",
+      "invest_validation": {
+        "independent": false,
+        "negotiable": true,
+        "valuable": true,
+        "estimable": true,
+        "small": true,
+        "testable": true
+      },
+      "technical_notes": [
+        "Implement state machine pattern for user lifecycle management",
+        "Create configurable workflows for different user types",
+        "Add comprehensive audit trail for all lifecycle events",
+        "Implement secure data handling for terminated accounts",
+        "Design notification system integration for lifecycle events",
+        "Add reporting capabilities for user lifecycle analytics"
+      ]
+    }
+  ],
+  "metadata": {
+    "total_stories": 7,
+    "generated_at": "2025-10-27T12:00:00Z",
+    "generated_by": "story-writer-agent"
+  }
+}

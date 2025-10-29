@@ -1,0 +1,500 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-001",
+  "test_cases": [
+    {
+      "test_case_id": "TC-001-001",
+      "task_id": "TASK-001",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test tenant model creation and validation with proper UUID generation and constraint enforcement",
+      "test_steps": [
+        "Create tenant model instance with valid data",
+        "Verify UUID v4 is generated for primary key",
+        "Validate email format and subdomain pattern constraints",
+        "Test tenant isolation with proper foreign key relationships"
+      ],
+      "expected_result": "Tenant model created successfully with proper constraints and UUID generation",
+      "test_data": {
+        "valid_tenant": {
+          "name": "Test Salon",
+          "subdomain": "test-salon",
+          "settings": {"theme": "default"}
+        }
+      },
+      "mocking_requirements": [],
+      "edge_cases": [
+        "Duplicate subdomain validation",
+        "Invalid subdomain characters (uppercase, spaces, special chars)",
+        "Empty tenant name or subdomain",
+        "Maximum length constraints"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-001-002",
+      "task_id": "TASK-001",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test database migrations for multi-tenant schema with proper foreign key constraints and indexes",
+      "test_steps": [
+        "Execute tenant table migration script",
+        "Execute user table migration script",
+        "Verify foreign key constraints between users and tenants",
+        "Test unique constraints on subdomain and email combinations",
+        "Validate indexes are created for performance optimization"
+      ],
+      "expected_result": "Database migrations complete successfully with all constraints and indexes properly created",
+      "test_data": {
+        "migration_files": [
+          "001_create_tenants_table.sql",
+          "002_create_users_table.sql"
+        ]
+      },
+      "mocking_requirements": ["PostgreSQL test database"],
+      "edge_cases": [
+        "Migration rollback functionality",
+        "Concurrent migration execution",
+        "Large dataset migration performance",
+        "Partial migration failure recovery"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-001-003",
+      "task_id": "TASK-002",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test tenant registration service with comprehensive validation and email verification",
+      "test_steps": [
+        "Test valid tenant registration with all required fields",
+        "Test password hashing with bcrypt (12 rounds minimum)",
+        "Test email validation for various formats",
+        "Test subdomain validation for allowed patterns",
+        "Test duplicate email and subdomain detection",
+        "Test rate limiting enforcement"
+      ],
+      "expected_result": "Tenant registration succeeds for valid data, fails appropriately for invalid data",
+      "test_data": {
+        "valid_registration": {
+          "tenant_name": "New Salon",
+          "subdomain": "new-salon-123",
+          "admin_email": "admin@example.com",
+          "admin_password": "SecurePassword123!"
+        }
+      },
+      "mocking_requirements": ["Email service", "Rate limiter", "Database"],
+      "edge_cases": [
+        "SQL injection attempts in input fields",
+        "XSS attempts in tenant name",
+        "Very long tenant names and subdomains",
+        "Special characters in subdomain",
+        "Invalid email formats",
+        "Weak password rejection"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-001-004",
+      "task_id": "TASK-002",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test tenant registration API endpoint with proper HTTP status codes and error handling",
+      "test_steps": [
+        "POST /api/auth/register-tenant with valid data",
+        "Verify 201 status and proper response format",
+        "Test duplicate email returns 409 conflict",
+        "Test invalid subdomain returns 400 bad request",
+        "Test missing required fields returns 400 bad request",
+        "Verify email verification is sent after successful registration"
+      ],
+      "expected_result": "API returns appropriate status codes and sends verification email",
+      "test_data": {
+        "endpoint": "POST /api/auth/register-tenant",
+        "valid_payload": {
+          "tenant_name": "Test Salon",
+          "subdomain": "test-salon",
+          "admin_email": "test@example.com",
+          "admin_password": "TestPassword123!"
+        }
+      },
+      "mocking_requirements": ["Email service", "Database", "Rate limiter"],
+      "edge_cases": [
+        "Malformed JSON request body",
+        "Extremely large request payloads",
+        "Concurrent registration attempts with same email",
+        "Invalid content-type headers",
+        "Missing API key authentication"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-001-005",
+      "task_id": "TASK-003",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test JWT token generation and validation for email verification with proper expiration",
+      "test_steps": [
+        "Generate verification token with tenant ID and email",
+        "Validate token format and structure",
+        "Test token expiration handling",
+        "Test token tampering detection",
+        "Verify token contains required claims"
+      ],
+      "expected_result": "JWT tokens generated and validated correctly with proper security measures",
+      "test_data": {
+        "token_claims": {
+          "tenant_id": "123e4567-e89b-12d3-a456-426614174000",
+          "email": "test@example.com",
+          "purpose": "email_verification"
+        }
+      },
+      "mocking_requirements": [],
+      "edge_cases": [
+        "Expired token handling",
+        "Invalid token format",
+        "Token manipulation attempts",
+        "Missing required claims",
+        "Algorithm mismatch attacks"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-001-006",
+      "task_id": "TASK-003",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test email verification endpoint with tenant activation and error handling",
+      "test_steps": [
+        "POST /api/auth/verify-email with valid token",
+        "Verify tenant status changes to active",
+        "Test expired token returns appropriate error",
+        "Test invalid token returns 400 bad request",
+        "Verify admin user can login after verification",
+        "Test token reuse prevention"
+      ],
+      "expected_result": "Email verification activates tenant and enables login functionality",
+      "test_data": {
+        "endpoint": "POST /api/auth/verify-email",
+        "valid_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+      },
+      "mocking_requirements": ["JWT service", "Database"],
+      "edge_cases": [
+        "Token used for different tenant",
+        "Token expiration edge cases",
+        "Database errors during activation",
+        "Concurrent verification attempts",
+        "Malformed token structures"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-001-007",
+      "task_id": "TASK-004",
+      "story_id": "US-002",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test authentication service with password verification and tenant context validation",
+      "test_steps": [
+        "Test valid credentials return access and refresh tokens",
+        "Test wrong password fails authentication",
+        "Test wrong tenant context fails authentication",
+        "Test account lockout after failed attempts",
+        "Test password hashing comparison with timing attack protection",
+        "Verify JWT tokens contain proper tenant and user context"
+      ],
+      "expected_result": "Authentication succeeds for valid credentials, fails appropriately for invalid ones",
+      "test_data": {
+        "valid_credentials": {
+          "email": "admin@example.com",
+          "password": "TestPassword123!",
+          "tenant_identifier": "test-salon"
+        }
+      },
+      "mocking_requirements": ["Database", "JWT service", "Redis for sessions"],
+      "edge_cases": [
+        "Brute force attack protection",
+        "Timing attack resistance",
+        "Non-existent user handling",
+        "Suspended account login attempts",
+        "Account locked scenarios"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-001-008",
+      "task_id": "TASK-004",
+      "story_id": "US-002",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test login API endpoint with comprehensive security measures and error handling",
+      "test_steps": [
+        "POST /api/auth/login with valid credentials",
+        "Verify access and refresh tokens returned with correct structure",
+        "Test invalid credentials return 401 unauthorized",
+        "Test rate limiting on login attempts",
+        "Test account lockout after threshold attempts",
+        "Verify tokens contain proper tenant and user information"
+      ],
+      "expected_result": "Login API returns appropriate responses and implements security measures",
+      "test_data": {
+        "endpoint": "POST /api/auth/login",
+        "valid_request": {
+          "email": "user@example.com",
+          "password": "password123",
+          "tenant_identifier": "my-salon"
+        }
+      },
+      "mocking_requirements": ["Authentication service", "Rate limiter", "Database"],
+      "edge_cases": [
+        "SQL injection in credentials",
+        "Mass assignment attacks",
+        "Large request payloads",
+        "Missing required fields",
+        "Invalid tenant identifier format"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-001-009",
+      "task_id": "TASK-005",
+      "story_id": "US-002",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test token refresh service with rotation mechanism and session management",
+      "test_steps": [
+        "Test valid refresh token generates new access token",
+        "Test token rotation invalidates old refresh token",
+        "Test expired refresh token rejection",
+        "Test token validation and user verification",
+        "Test session cleanup and expiration handling",
+        "Verify new tokens maintain same user and tenant context"
+      ],
+      "expected_result": "Token refresh works with proper security measures and session management",
+      "test_data": {
+        "valid_refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+        "user_context": {
+          "user_id": "123e4567-e89b-12d3-a456-426614174001",
+          "tenant_id": "123e4567-e89b-12d3-a456-426614174000"
+        }
+      },
+      "mocking_requirements": ["JWT service", "Redis for sessions", "Database"],
+      "edge_cases": [
+        "Token reuse attack prevention",
+        "Concurrent refresh attempts",
+        "Session hijacking prevention",
+        "Token tampering detection",
+        "Session expiration edge cases"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-001-010",
+      "task_id": "TASK-006",
+      "story_id": "US-003",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test RBAC database models and relationships with tenant isolation",
+      "test_steps": [
+        "Create role model with proper tenant isolation",
+        "Create permission model with granular access rights",
+        "Test role-permission junction table functionality",
+        "Test user-role assignment with tenant scoping",
+        "Verify role hierarchy and inheritance",
+        "Test default role seeding for new tenants"
+      ],
+      "expected_result": "RBAC models support flexible permissions with proper tenant isolation",
+      "test_data": {
+        "test_role": {
+          "name": "Stylist",
+          "description": "Can perform services and view appointments",
+          "tenant_id": "123e4567-e89b-12d3-a456-426614174000"
+        },
+        "test_permissions": [
+          "appointments:read",
+          "appointments:update",
+          "services:perform"
+        ]
+      },
+      "mocking_requirements": ["Database"],
+      "edge_cases": [
+        "Cross-tenant permission access",
+        "Role inheritance cycles",
+        "Permission duplication",
+        "Role assignment without tenant",
+        "Default role creation failures"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-001-011",
+      "task_id": "TASK-007",
+      "story_id": "US-003",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test permission checking engine with caching and role inheritance",
+      "test_steps": [
+        "Test permission validation for user roles",
+        "Test permission caching with Redis",
+        "Test role inheritance and permission aggregation",
+        "Test permission check performance under load",
+        "Verify tenant isolation in permission checks",
+        "Test permission cache invalidation"
+      ],
+      "expected_result": "Permission engine provides fast, accurate access control with proper caching",
+      "test_data": {
+        "permission_test": {
+          "user_id": "123e4567-e89b-12d3-a456-426614174001",
+          "resource": "appointments",
+          "action": "read",
+          "expected_result": true
+        }
+      },
+      "mocking_requirements": ["Redis cache", "Database"],
+      "edge_cases": [
+        "Cache miss scenarios",
+        "Race conditions in cache updates",
+        "Circular role inheritance",
+        "Permission check during role changes",
+        "Large role hierarchy performance"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-001-012",
+      "task_id": "TASK-007",
+      "story_id": "US-003",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test RBAC middleware with proper access control and error responses",
+      "test_steps": [
+        "Test middleware allows access with valid permissions",
+        "Test middleware denies access without permissions",
+        "Verify 403 status returned for unauthorized access",
+        "Test middleware with multiple required permissions",
+        "Test tenant context validation in middleware",
+        "Verify proper error logging for access attempts"
+      ],
+      "expected_result": "RBAC middleware enforces access control with appropriate error responses",
+      "test_data": {
+        "protected_endpoint": "/api/appointments",
+        "required_permission": "appointments:read",
+        "unauthorized_user": "user_without_appointment_access"
+      },
+      "mocking_requirements": ["Permission service", "Request context"],
+      "edge_cases": [
+        "Missing user context",
+        "Invalid permission format",
+        "Malformed JWT tokens",
+        "Database errors during permission check",
+        "Permission service unavailability"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-001-013",
+      "task_id": "TASK-008",
+      "story_id": "US-008",
+      "epic_id": "EP-001",
+      "test_type": "unit",
+      "description": "Test password reset service with secure token generation and validation",
+      "test_steps": [
+        "Generate secure reset token with proper entropy",
+        "Test token storage with secure hashing",
+        "Verify token expiration and time-limited validity",
+        "Test password validation during reset",
+        "Ensure all active sessions are invalidated after reset",
+        "Test token one-time use enforcement"
+      ],
+      "expected_result": "Password reset service provides secure, time-limited reset functionality",
+      "test_data": {
+        "reset_request": {
+          "email": "user@example.com",
+          "tenant_id": "123e4567-e89b-12d3-a456-426614174000"
+        }
+      },
+      "mocking_requirements": ["Email service", "Database", "Crypto service"],
+      "edge_cases": [
+        "Token entropy validation",
+        "Token expiration edge cases",
+        "Concurrent reset requests",
+        "Invalid email handling",
+        "Password strength validation during reset"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-001-014",
+      "task_id": "TASK-008",
+      "story_id": "US-008",
+      "epic_id": "EP-001",
+      "test_type": "integration",
+      "description": "Test password reset endpoints with comprehensive security measures",
+      "test_steps": [
+        "POST /api/auth/forgot-password with valid email",
+        "Verify reset email is sent with secure token",
+        "Test invalid email still returns generic success",
+        "POST /api/auth/reset-password with valid token",
+        "Verify password is updated and sessions invalidated",
+        "Test token invalidation after successful reset"
+      ],
+      "expected_result": "Password reset flow works securely with proper session management",
+      "test_data": {
+        "forgot_password_endpoint": "POST /api/auth/forgot-password",
+        "reset_password_endpoint": "POST /api/auth/reset-password",
+        "valid_email": "user@example.com",
+        "new_password": "NewSecurePassword123!"
+      },
+      "mocking_requirements": ["Email service", "Reset token service", "Database"],
+      "edge_cases": [
+        "Rate limiting on reset requests",
+        "Token reuse attempts",
+        "Invalid token formats",
+        "Expired token handling",
+        "Email enumeration prevention"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-001-015",
+      "task_id": "TASK-001",
+      "story_id": "US-001",
+      "epic_id": "EP-001",
+      "test_type": "security",
+      "description": "Test tenant data isolation and prevent cross-tenant data access",
+      "test_steps": [
+        "Create test data for tenant A",
+        "Create test data for tenant B",
+        "Attempt to access tenant B data from tenant A context",
+        "Verify all access attempts fail with proper errors",
+        "Test database constraints prevent cross-tenant data insertion",
+        "Test query filtering by tenant_id in all operations"
+      ],
+      "expected_result": "Complete tenant isolation with no possibility of cross-tenant data access",
+      "test_data": {
+        "tenant_a_id": "11111111-1111-1111-1111-111111111111",
+        "tenant_b_id": "22222222-2222-2222-2222-222222222222"
+      },
+      "mocking_requirements": ["Database with tenant isolation"],
+      "edge_cases": [
+        "SQL injection attempts to bypass tenant filtering",
+        "Direct database connection attempts",
+        "Malicious tenant_id manipulation",
+        "Cross-tenant foreign key violations",
+        "Tenant context bypass attempts"
+      ],
+      "priority": "critical"
+    }
+  ],
+  "metadata": {
+    "total_test_cases": 15,
+    "generated_at": "2025-10-27T15:00:00Z",
+    "generated_by": "test-strategist-agent"
+  }
+}

@@ -1,0 +1,593 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-003",
+  "test_cases": [
+    {
+      "test_case_id": "TC-003-001",
+      "task_id": "TASK-016",
+      "story_id": "US-016",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test appointment database schema and models with multi-tenant isolation",
+      "test_steps": [
+        "Test appointment model creation with tenant isolation",
+        "Test service model with pricing and duration relationships",
+        "Test staff availability model with working hours and exceptions",
+        "Test customer model with appointment history tracking",
+        "Test appointment status history with audit trails",
+        "Verify proper foreign key constraints and data integrity"
+      ],
+      "expected_result": "Appointment database models support complex scheduling with tenant isolation",
+      "test_data": {
+        "appointment": {
+          "tenant_id": "123e4567-e89b-12d3-a456-426614174000",
+          "service_id": "service-123",
+          "staff_id": "staff-456",
+          "customer_id": "customer-789",
+          "start_time": "2025-10-27T14:00:00Z",
+          "end_time": "2025-10-27T15:00:00Z"
+        }
+      },
+      "mocking_requirements": ["Database"],
+      "edge_cases": [
+        "Cross-tenant appointment creation prevention",
+        "Overlapping appointment validation",
+        "Invalid time range handling",
+        "Missing required relationships",
+        "Database constraint violations"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-003-002",
+      "task_id": "TASK-016",
+      "story_id": "US-016",
+      "epic_id": "EP-003",
+      "test_type": "integration",
+      "description": "Test appointment database migrations with proper schema and indexes",
+      "test_steps": [
+        "Execute appointments table migration",
+        "Execute services table migration",
+        "Execute staff availability table migration",
+        "Execute customer table migration",
+        "Verify all indexes are created for performance",
+        "Test data integrity and foreign key constraints"
+      ],
+      "expected_result": "Database migrations complete with optimized schema and proper indexes",
+      "test_data": {
+        "migration_files": [
+          "004_create_appointments_schema.sql"
+        ],
+        "indexes": ["idx_appointments_tenant_time", "idx_services_tenant_category"]
+      },
+      "mocking_requirements": ["PostgreSQL test database", "Migration runner"],
+      "edge_cases": [
+        "Migration rollback functionality",
+        "Large dataset migration performance",
+        "Index creation on existing data",
+        "Constraint validation failures",
+        "Partial migration recovery"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-003-003",
+      "task_id": "TASK-017",
+      "story_id": "US-016",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test real-time availability calculation engine with conflict detection",
+      "test_steps": [
+        "Test availability calculation for single service and staff",
+        "Test availability aggregation across multiple staff members",
+        "Test conflict detection for overlapping appointments",
+        "Test buffer time consideration in availability calculation",
+        "Test caching behavior and invalidation",
+        "Verify real-time updates reflect changes immediately"
+      ],
+      "expected_result": "Availability calculation provides accurate real-time slot information",
+      "test_data": {
+        "availability_request": {
+          "service_id": "haircut-123",
+          "staff_id": "stylist-456",
+          "start_date": "2025-10-27",
+          "end_date": "2025-10-27"
+        }
+      },
+      "mocking_requirements": ["Database", "Cache service", "WebSocket service"],
+      "edge_cases": [
+        "Concurrent availability calculation conflicts",
+        "Large date range query performance",
+        "Cache synchronization issues",
+        "Complex staff availability patterns",
+        "Real-time update latency"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-003-004",
+      "task_id": "TASK-017",
+      "story_id": "US-016",
+      "epic_id": "EP-003",
+      "test_type": "integration",
+      "description": "Test availability API with WebSocket integration and optimistic locking",
+      "test_steps": [
+        "GET /api/availability with date range and service filters",
+        "Test WebSocket real-time availability updates",
+        "Test concurrent booking attempts with optimistic locking",
+        "Verify cache TTL and invalidation behavior",
+        "Test performance under high concurrent load",
+        "Validate confidence scoring for available slots"
+      ],
+      "expected_result": "Availability API provides real-time data with conflict prevention",
+      "test_data": {
+        "endpoint": "GET /api/availability",
+        "parameters": {
+          "service_id": "hair-coloring-789",
+          "start_date": "2025-10-27",
+          "end_date": "2025-10-28"
+        }
+      },
+      "mocking_requirements": ["Availability service", "WebSocket server", "Cache service"],
+      "edge_cases": [
+        "WebSocket connection stability",
+        "Race condition handling in concurrent bookings",
+        "Cache performance under high load",
+        "Network partition handling",
+        "Client reconnection scenarios"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-003-005",
+      "task_id": "TASK-018",
+      "story_id": "US-017",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test intelligent conflict resolution system with business rule engine",
+      "test_steps": [
+        "Test conflict detection algorithms for double bookings",
+        "Test resource allocation optimization for conflicts",
+        "Test business rule engine for conflict prioritization",
+        "Test alternative staff suggestion based on qualifications",
+        "Test conflict resolution recommendation generation",
+        "Verify solution optimization based on constraints"
+      ],
+      "expected_result": "Conflict resolution system provides intelligent solutions for scheduling conflicts",
+      "test_data": {
+        "conflict_scenario": {
+          "conflicting_appointments": [
+            {
+              "service": "haircut",
+              "time": "2025-10-27T14:00:00Z",
+              "staff": "stylist-1"
+            },
+            {
+              "service": "coloring",
+              "time": "2025-10-27T14:30:00Z",
+              "staff": "stylist-1"
+            }
+          ]
+        }
+      },
+      "mocking_requirements": ["Business rule engine", "Resource allocator", "ML models"],
+      "edge_cases": [
+        "Complex multi-resource conflicts",
+        "Business rule conflicts and hierarchy",
+        "Optimization algorithm performance",
+        "Staff qualification matching accuracy",
+        "Alternative solution quality assessment"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-003-006",
+      "task_id": "TASK-018",
+      "story_id": "US-017",
+      "epic_id": "EP-003",
+      "test_type": "integration",
+      "description": "Test conflict resolution API with multiple solution options",
+      "test_steps": [
+        "POST /api/appointments/resolve-conflicts with conflict data",
+        "Test multiple solution generation and ranking",
+        "Test business rule application in conflict resolution",
+        "Test resource constraint validation",
+        "Test solution optimization scoring",
+        "Verify conflict prevention suggestions"
+      ],
+      "expected_result": "Conflict resolution API provides comprehensive solutions with business rule compliance",
+      "test_data": {
+        "conflict_data": {
+          "appointment_requests": [
+            {
+              "service_id": "service-1",
+              "preferred_time": "2025-10-27T15:00:00Z"
+            }
+          ],
+          "constraints": {
+            "staff_preferences": ["stylist-1", "stylist-2"],
+            "resource_requirements": ["room-1"]
+          }
+        }
+      },
+      "mocking_requirements": ["Conflict resolution service", "Business rule engine"],
+      "edge_cases": [
+        "Unresolvable conflict scenarios",
+        "Multiple conflicting constraints",
+        "Business rule ambiguity handling",
+        "Solution quality variance",
+        "Large-scale conflict resolution performance"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-003-007",
+      "task_id": "TASK-019",
+      "story_id": "US-018",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test RFC 5545 compatible recurring appointment pattern management",
+      "test_steps": [
+        "Test RFC 5545 recurrence rule parser implementation",
+        "Test daily, weekly, and monthly recurrence patterns",
+        "Test recurrence exception handling and modifications",
+        "Test background job generation for recurring appointments",
+        "Test recurrence pattern validation and error handling",
+        "Verify infinite and limited recurrence support"
+      ],
+      "expected_result": "Recurring appointment system supports RFC 5545 standards with flexible patterns",
+      "test_data": {
+        "recurrence_rule": {
+          "frequency": "WEEKLY",
+          "interval": 2,
+          "until": "2025-12-31T23:59:59Z",
+          "by_day": ["MO", "WE", "FR"]
+        }
+      },
+      "mocking_requirements": ["RRule parser", "Background job processor"],
+      "edge_cases": [
+        "Complex recurrence rule combinations",
+        "Exception handling with date modifications",
+        "Large recurrence set performance",
+        "Pattern validation edge cases",
+        "Background job processing reliability"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-003-008",
+      "task_id": "TASK-019",
+      "story_id": "US-018",
+      "epic_id": "EP-003",
+      "test_type": "integration",
+      "description": "Test recurring appointment API with exception management",
+      "test_steps": [
+        "POST /api/recurring-appointments with valid recurrence rule",
+        "Test exception creation for specific dates",
+        "Test pattern modification with forward/backward updates",
+        "Test recurring appointment cancellation scenarios",
+        "Test conflict resolution for recurring patterns",
+        "Verify background job generation accuracy"
+      ],
+      "expected_result": "Recurring appointment API provides comprehensive pattern management",
+      "test_data": {
+        "recurring_appointment": {
+          "service_id": "weekly-booking-123",
+          "staff_id": "stylist-456",
+          "customer_id": "customer-789",
+          "start_time": "2025-10-27T10:00:00Z",
+          "recurrence_rule": {
+            "frequency": "WEEKLY",
+            "interval": 1,
+            "end_date": "2025-12-31"
+          }
+        }
+      },
+      "mocking_requirements": ["Recurring appointment service", "Background processor"],
+      "edge_cases": [
+        "Large recurrence set generation performance",
+        "Exception date overlap handling",
+        "Pattern modification conflict resolution",
+        "Background job processing delays",
+        "Storage optimization for recurring patterns"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-003-009",
+      "task_id": "TASK-020",
+      "story_id": "US-019",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test automated waitlist management system with priority queues",
+      "test_steps": [
+        "Test waitlist entry creation with priority scoring",
+        "Test notification delivery with response timeouts",
+        "Test waitlist position tracking and updates",
+        "Test automatic offer progression through waitlist",
+        "Test waitlist expiration and cleanup policies",
+        "Verify fair position management algorithms"
+      ],
+      "expected_result": "Waitlist system provides fair and efficient appointment opportunity management",
+      "test_data": {
+        "waitlist_entry": {
+          "customer_id": "customer-123",
+          "appointment_slot_id": "slot-456",
+          "priority_score": 85,
+          "alternative_slots": ["slot-789", "slot-101"]
+        }
+      },
+      "mocking_requirements": ["Priority queue service", "Notification service", "Redis"],
+      "edge_cases": [
+        "High-volume waitlist performance",
+        "Concurrent waitlist operations",
+        "Notification delivery failures",
+        "Customer response timeout handling",
+        "Priority queue corruption scenarios"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-003-010",
+      "task_id": "TASK-020",
+      "story_id": "US-019",
+      "epic_id": "EP-003",
+      "test_type": "integration",
+      "description": "Test waitlist API endpoints with notification and position management",
+      "test_steps": [
+        "POST /api/waitlist/join with customer preferences",
+        "Test waitlist position retrieval and updates",
+        "Test notification response handling and confirmation",
+        "Test waitlist exit and cancellation scenarios",
+        "Test staff management of waitlist entries",
+        "Verify real-time position updates via WebSocket"
+      ],
+      "expected_result": "Waitlist APIs provide comprehensive waitlist management with notifications",
+      "test_data": {
+        "waitlist_request": {
+          "customer_id": "customer-789",
+          "appointment_slot_id": "premium-slot-123",
+          "alternative_slots": ["slot-456", "slot-789"]
+        }
+      },
+      "mocking_requirements": ["Waitlist service", "Notification service", "WebSocket service"],
+      "edge_cases": [
+        "Duplicate waitlist entries prevention",
+        "Notification delivery reliability",
+        "Real-time position update accuracy",
+        "Large waitlist management performance",
+        "Concurrent waitlist modifications"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-003-011",
+      "task_id": "TASK-021",
+      "story_id": "US-020",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test multi-timezone scheduling support with DST handling",
+      "test_steps": [
+        "Test timezone conversion accuracy across different zones",
+        "Test daylight saving time transition handling",
+        "Test client timezone detection and preference management",
+        "Test database storage in UTC with timezone metadata",
+        "Test timezone-aware availability calculation",
+        "Verify timezone validation and error handling"
+      ],
+      "expected_result": "Timezone system provides accurate scheduling across all timezone scenarios",
+      "test_data": {
+        "timezone_scenarios": {
+          "customer_timezone": "America/New_York",
+          "salon_timezone": "Europe/London",
+          "appointment_time": "2025-10-27T15:00:00Z",
+          "dst_transition": "2025-03-10T02:00:00Z"
+        }
+      },
+      "mocking_requirements": ["Timezone service", "IANA timezone database"],
+      "edge_cases": [
+        "DST transition ambiguous times",
+        "Invalid timezone handling",
+        "Timezone database updates",
+        "Historical timezone changes",
+        "Cross-timezone booking conflicts"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-003-012",
+      "task_id": "TASK-022",
+      "story_id": "US-021",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test buffer time and service transition management system",
+      "test_steps": [
+        "Test buffer time calculation for different service types",
+        "Test service transition time optimization",
+        "Test buffer time conflict prevention,
+        "Test dynamic buffer adjustment with approval workflows,
+        "Test buffer time analytics and optimization recommendations,
+        "Verify buffer time application in scheduling"
+      ],
+      "expected_result": "Buffer time system provides flexible service transition management",
+      "test_data": {
+        "buffer_configuration": {
+          "service_id": "coloring-service-123",
+          "staff_id": "stylist-456",
+          "preparation_time": 15,
+          "cleanup_time": 10,
+          "transition_rules": {
+            "same_service": 5,
+            "different_service": 15
+          }
+        }
+      },
+      "mocking_requirements": ["Buffer time service", "Analytics service"],
+      "edge_cases": [
+        "Conflicting buffer time rules",
+        "Complex service transition scenarios",
+        "Buffer time optimization accuracy",
+        "Emergency buffer adjustment workflows",
+        "Large-scale buffer time calculation performance"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-003-013",
+      "task_id": "TASK-023",
+      "story_id": "US-022",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test appointment status management with state machine pattern",
+      "test_steps": [
+        "Test valid status transitions between appointment states",
+        "Test invalid status transition rejection",
+        "Test no-show tracking and fee application,
+        "Test appointment confirmation workflow automation,
+        "Test cancellation handling and availability updates,
+        "Verify status change notification triggers"
+      ],
+      "expected_result": "Appointment status management enforces proper state transitions",
+      "test_data": {
+        "status_transitions": {
+          "scheduled_to_confirmed": {
+            "from": "scheduled",
+            "to": "confirmed",
+            "triggers": ["customer_confirmation", "staff_confirmation"]
+          },
+          "confirmed_to_completed": {
+            "from": "confirmed",
+            "to": "completed",
+            "triggers": ["service_completion", "payment_processing"]
+          }
+        }
+      },
+      "mocking_requirements": ["State machine service", "Notification service"],
+      "edge_cases": [
+        "Invalid status transition attempts",
+        "Concurrent status modification conflicts",
+        "Status history integrity maintenance",
+        "Notification delivery failures",
+        "Payment processing integration issues"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-003-014",
+      "task_id": "TASK-023",
+      "story_id": "US-022",
+      "epic_id": "EP-003",
+      "test_type": "integration",
+      "description": "Test appointment status API with workflow automation",
+      "test_steps": [
+        "PATCH /api/appointments/{appointmentId}/status with valid transition",
+        "Test status change validation and authorization",
+        "Test automatic notification triggering on status changes",
+        "Test real-time availability updates on cancellations",
+        "Test no-show fee application and customer notification",
+        "Verify audit logging for all status changes"
+      ],
+      "expected_result": "Appointment status API provides workflow automation with proper validation",
+      "test_data": {
+        "status_update": {
+          "appointment_id": "appointment-123",
+          "status": "completed",
+          "reason": "Service completed successfully",
+          "notes": "Customer was satisfied with the service"
+        }
+      },
+      "mocking_requirements": ["Status service", "Notification service", "Payment service"],
+      "edge_cases": [
+        "Unauthorized status modification attempts",
+        "Invalid status transition handling",
+        "Concurrent status update conflicts",
+        "Notification service unavailability",
+        "Payment processing failures on completion"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-003-015",
+      "task_id": "TASK-024",
+      "story_id": "US-023",
+      "epic_id": "EP-003",
+      "test_type": "unit",
+      "description": "Test resource allocation and room scheduling with conflict prevention",
+      "test_steps": [
+        "Test resource allocation for appointment requirements",
+        "Test room scheduling with conflict detection",
+        "Test resource availability validation and optimization",
+        "Test multi-resource appointment scheduling",
+        "Test resource unavailability handling and alternatives",
+        "Verify resource utilization analytics and optimization"
+      ],
+      "expected_result": "Resource allocation system provides efficient scheduling with conflict prevention",
+      "test_data": {
+        "resource_allocation": {
+          "appointment_id": "appointment-456",
+          "resource_requirements": [
+            {
+              "resource_type": "room",
+              "resource_id": "room-1",
+              "quantity": 1,
+              "duration": 60
+            },
+            {
+              "resource_type": "equipment",
+              "resource_id": "hair-washing-station-3",
+              "quantity": 1,
+              "duration": 30
+            }
+          ]
+        }
+      },
+      "mocking_requirements": ["Resource allocator", "Optimization service"],
+      "edge_cases": [
+        "Complex multi-resource conflicts",
+        "Resource optimization algorithm accuracy",
+        "Real-time resource status tracking",
+        "Equipment failure scenario handling",
+        "Large-scale resource allocation performance"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-003-016",
+      "task_id": "TASK-016",
+      "story_id": "US-016",
+      "epic_id": "EP-003",
+      "test_type": "security",
+      "description": "Test appointment data security and tenant isolation",
+      "test_steps": [
+        "Test cross-tenant appointment access prevention",
+        "Test appointment data encryption at rest and in transit",
+        "Test audit logging for all appointment modifications",
+        "Test rate limiting on appointment creation endpoints",
+        "Test input validation against injection attacks",
+        "Verify customer privacy protection in appointment data"
+      ],
+      "expected_result": "Appointment system maintains security and tenant data isolation",
+      "test_data": {
+        "security_tests": {
+          "tenant_isolation": "tenant_a_accessing_tenant_b_appointments",
+          "data_encryption": "appointment_pii_field_encryption",
+          "audit_trail": "appointment_modification_logging"
+        }
+      },
+      "mocking_requirements": ["Security middleware", "Encryption service", "Audit service"],
+      "edge_cases": [
+        "Appointment ID enumeration attacks",
+        "Time-based appointment data inference",
+        "Cross-tenant resource booking attempts",
+        "Malicious appointment data injection",
+        "Privacy circumvention attempts"
+      ],
+      "priority": "critical"
+    }
+  ],
+  "metadata": {
+    "total_test_cases": 16,
+    "generated_at": "2025-10-27T15:10:00Z",
+    "generated_by": "test-strategist-agent"
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "validation_summary": {
+    "timestamp": "2025-10-27T00:00:00Z",
+    "phase": "PHASE_0_PRE_VALIDATION",
+    "total_files": 32,
+    "valid_files": 23,
+    "invalid_files": 9,
+    "validation_status": "PARTIAL_COMPLETE",
+    "can_proceed_with_valid_data": true,
+    "critical_blocking_issues": false
+  },
+  "valid_files": [
+    "architecture-constraints.json",
+    "backend-api-summary.json",
+    "complexity-scores.json",
+    "complexity-summary.json",
+    "epics.json",
+    "task-dependencies.json",
+    "quality-report.json",
+    "stories/epic1_stories.json",
+    "stories/epic2_stories.json",
+    "stories/epic3_stories.json",
+    "stories/epic4_stories.json",
+    "stories/epic5_stories.json",
+    "stories/epic6_stories.json",
+    "stories/epic7_stories.json",
+    "stories/epic8_stories.json",
+    "tasks/epic1_tasks.json",
+    "tasks/epic2_tasks.json",
+    "test-cases/epic1_test-cases.json",
+    "test-cases/epic2_test-cases.json",
+    "test-cases/epic4_test-cases.json",
+    "test-cases/epic5_test-cases.json",
+    "test-cases/epic6_test-cases.json"
+  ],
+  "invalid_files_with_errors": [
+    {
+      "file": "tasks/epic3_tasks.json",
+      "error": "JSON syntax error: Invalid control character at (line 564, column 80)",
+      "status": "UNPARSEABLE_CONTROL_CHARACTERS"
+    },
+    {
+      "file": "tasks/epic4_tasks.json",
+      "error": "JSON syntax error: Invalid control character at (line 273, column 95)",
+      "status": "UNPARSEABLE_CONTROL_CHARACTERS"
+    },
+    {
+      "file": "tasks/epic5_tasks.json",
+      "error": "JSON syntax error: Invalid control character at (line 116, column 88)",
+      "status": "UNPARSEABLE_CONTROL_CHARACTERS"
+    },
+    {
+      "file": "tasks/epic6_tasks.json",
+      "error": "JSON syntax error: Invalid control character at (line 110, column 113)",
+      "status": "UNPARSEABLE_CONTROL_CHARACTERS"
+    },
+    {
+      "file": "tasks/epic7_tasks.json",
+      "error": "JSON syntax error: Invalid control character at (line 106, column 104)",
+      "status": "UNPARSEABLE_CONTROL_CHARACTERS"
+    },
+    {
+      "file": "tasks/epic8_tasks.json",
+      "error": "JSON syntax error: Invalid control character at (line 109, column 112)",
+      "status": "UNPARSEABLE_CONTROL_CHARACTERS"
+    },
+    {
+      "file": "test-cases/epic3_test-cases.json",
+      "error": "JSON syntax error: Invalid control character at (line 445, column 52)",
+      "status": "UNPARSEABLE_CONTROL_CHARACTERS"
+    },
+    {
+      "file": "test-cases/epic7_test-cases.json",
+      "error": "JSON syntax error: Invalid control character at (line 80, column 47)",
+      "status": "UNPARSEABLE_CONTROL_CHARACTERS"
+    },
+    {
+      "file": "test-cases/epic8_test-cases.json",
+      "error": "JSON syntax error: Invalid control character at (line 85, column 64)",
+      "status": "UNPARSEABLE_CONTROL_CHARACTERS"
+    }
+  ],
+  "data_coverage": {
+    "project_metadata": {"file": "architecture-constraints.json", "status": "VALID"},
+    "epics": {"file": "epics.json", "status": "VALID", "count": 8},
+    "user_stories": {"status": "VALID", "total_files": 8, "valid_files": 8, "coverage": "100%"},
+    "technical_tasks": {"status": "PARTIAL", "total_files": 8, "valid_files": 2, "coverage": "25%"},
+    "test_cases": {"status": "PARTIAL", "total_files": 8, "valid_files": 6, "coverage": "75%"},
+    "dependencies": {"file": "task-dependencies.json", "status": "VALID"},
+    "complexity_scores": {"file": "complexity-scores.json", "status": "VALID"},
+    "quality_report": {"file": "quality-report.json", "status": "VALID"},
+    "api_summary": {"file": "backend-api-summary.json", "status": "VALID"}
+  },
+  "recommendations": [
+    "Proceed with CRM integration using valid files (23/32 files available)",
+    "Manually clean remaining 9 files with control character issues",
+    "Consider regenerating problematic epic task files (epics 3-8)",
+    "Consider regenerating problematic test case files (epics 3, 7, 8)",
+    "Document file integrity issues in final integration report"
+  ],
+  "next_steps": [
+    "Proceed to PHASE 1: Send data to CRM webhooks using valid files",
+    "Document partial data transmission in integration report",
+    "Flag incomplete epics and test cases for future resolution"
+  ],
+  "webhook_readiness": {
+    "project_metadata": "READY",
+    "epics": "READY",
+    "stories": "READY",
+    "tasks": "PARTIAL_READY",
+    "test_cases": "PARTIAL_READY",
+    "dependencies": "READY",
+    "complexity_scores": "READY",
+    "quality_report": "READY",
+    "api_summary": "READY"
+  }
+}

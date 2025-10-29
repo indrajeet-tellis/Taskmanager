@@ -1,0 +1,718 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-003",
+  "tasks": [
+    {
+      "task_id": "TASK-016",
+      "story_id": "US-016",
+      "epic_id": "EP-003",
+      "title": "Appointment Database Schema and Models",
+      "description": "Create comprehensive appointment database schema with services, staff, customers, and multi-tenant support with proper indexing",
+      "branch_name": "feature/appointment-database-schema",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given appointments need to be stored, when creating database schema, then appointments table supports multi-tenant isolation with proper relationships",
+        "Given service variations exist, when storing appointment data, then services, staff, and customer relationships are properly normalized",
+        "Given performance is critical, when querying appointments, then proper indexes ensure efficient filtering and sorting",
+        "Given appointment status tracking is needed, when appointments change state, then status history is properly maintained with audit trails",
+        "Given buffer times are required, when appointments are scheduled, then buffer time calculations are supported in the schema"
+      ],
+      "implementation_steps": [
+        "Design appointments table with tenant isolation and status tracking",
+        "Create services table with pricing, duration, and category relationships",
+        "Build staff_availability table with working hours and exception handling",
+        "Create customers table with appointment history relationships",
+        "Add appointment_status_history table for audit trail and state management",
+        "Implement proper foreign key relationships and constraints",
+        "Create comprehensive indexes for efficient appointment queries",
+        "Add database migrations with proper rollback capabilities"
+      ],
+      "files_to_create": [
+        "backend/packages/database/migrations/004_create_appointments_schema.sql",
+        "backend/packages/database/models/appointment.model.ts",
+        "backend/packages/database/models/service.model.ts",
+        "backend/packages/database/models/staff-availability.model.ts",
+        "backend/packages/database/models/customer.model.ts"
+      ],
+      "files_to_modify": [],
+      "api_contracts": [],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create appointments table with multi-tenant support and status tracking"
+        },
+        {
+          "type": "create_table",
+          "description": "Create services table with pricing, duration, and category relationships"
+        },
+        {
+          "type": "create_table",
+          "description": "Create staff_availability table with working hours and exceptions"
+        },
+        {
+          "type": "create_table",
+          "description": "Create customers table with appointment history tracking"
+        },
+        {
+          "type": "create_table",
+          "description": "Create appointment_status_history table for audit trails"
+        },
+        {
+          "type": "add_index",
+          "description": "Add indexes for efficient appointment queries and filtering"
+        }
+      ],
+      "dependencies": ["TASK-001"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Use tenant_id for complete data isolation across all tables",
+        "Implement proper foreign key relationships with cascade rules",
+        "Create efficient database indexes for time-based queries",
+        "Add audit columns (created_at, updated_at) to all tables"
+      ],
+      "technical_context": {
+        "tech_stack": ["PostgreSQL", "TypeScript"],
+        "libraries_needed": ["pg"],
+        "environment_variables": ["DATABASE_URL"],
+        "external_services": []
+      }
+    },
+    {
+      "task_id": "TASK-017",
+      "story_id": "US-016",
+      "epic_id": "EP-003",
+      "title": "Real-time Availability Calculation Engine",
+      "description": "Implement real-time availability calculation with conflict detection, optimistic locking, and WebSocket integration for live updates",
+      "branch_name": "feature/real-time-availability-engine",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given availability is checked, when customers view booking interface, then accurate real-time slots for all services and staff are returned",
+        "Given concurrent bookings occur, when multiple users check availability, then conflicts are prevented with optimistic locking mechanisms",
+        "Given availability changes, when updates occur, then real-time updates are reflected via WebSocket connections",
+        "Given buffer times are configured, when calculating availability, then appropriate gaps are maintained between appointments",
+        "Given performance is critical, when calculating availability, then Redis caching provides fast response times"
+      ],
+      "implementation_steps": [
+        "Create availability calculation service with conflict detection algorithms",
+        "Implement Redis caching layer for availability data with TTL management",
+        "Build WebSocket server for real-time availability updates to clients",
+        "Create optimistic locking mechanism using database versioning or timestamps",
+        "Implement buffer time calculation and integration with availability logic",
+        "Add multi-staff availability aggregation and optimization algorithms",
+        "Create comprehensive logging for availability calculation debugging",
+        "Build performance testing suite for high-availability scenarios"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/availability-calculation.service.ts",
+        "backend/apps/api/src/services/availability-cache.service.ts",
+        "backend/apps/api/src/services/websocket-availability.service.ts",
+        "backend/apps/api/src/controllers/availability.controller.ts",
+        "backend/apps/api/src/routes/availability.routes.ts",
+        "backend/apps/api/src/middleware/optimistic-locking.middleware.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "GET /api/availability",
+          "method": "GET",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "service_id": {"type": "string"},
+              "staff_id": {"type": "string"},
+              "start_date": {"type": "string", "format": "date"},
+              "end_date": {"type": "string", "format": "date"}
+            }
+          },
+          "response_schema": {
+            "type": "object",
+            "properties": {
+              "available_slots": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "start_time": {"type": "string"},
+                    "end_time": {"type": "string"},
+                    "staff_id": {"type": "string"},
+                    "confidence": {"type": "number"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "database_changes": [],
+      "dependencies": ["TASK-016"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Use Redis caching with appropriate TTL for availability performance",
+        "Implement WebSocket connections for real-time updates",
+        "Create optimistic locking to prevent concurrent booking conflicts",
+        "Design scalable availability calculation algorithms for high load"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Redis", "WebSocket"],
+        "libraries_needed": ["ws", "redis", "uuid"],
+        "environment_variables": ["REDIS_URL", "WEBSOCKET_PORT"],
+        "external_services": ["Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-018",
+      "story_id": "US-017",
+      "epic_id": "EP-003",
+      "title": "Intelligent Conflict Resolution System",
+      "description": "Implement sophisticated conflict detection and resolution with business rule engine, resource allocation optimization, and intelligent recommendations",
+      "branch_name": "feature/intelligent-conflict-resolution",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given appointment conflicts occur, when overlapping bookings are detected, then intelligent resolution options are provided to users",
+        "Given resource conflicts exist, when multiple appointments need same resources, then alternative time slots and staff options are suggested",
+        "Given staff conflicts arise, when double-booking is attempted, then conflict resolution with alternative staff assignments is provided",
+        "Given business rules are defined, when resolving conflicts, then priority-based resolution follows configurable business policies",
+        "Given complex scenarios occur, when multiple conflicts exist, then optimized solutions consider all constraints and preferences"
+      ],
+      "implementation_steps": [
+        "Create constraint satisfaction algorithms for conflict resolution",
+        "Build flexible business rule engine for conflict prioritization",
+        "Implement resource allocation optimization using graph algorithms",
+        "Create staff suggestion system based on availability and qualifications",
+        "Add comprehensive conflict logging and audit trail system",
+        "Build machine learning model for conflict prediction and prevention",
+        "Create conflict resolution API with multiple solution options",
+        "Implement conflict prevention mechanisms with proactive alerts"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/conflict-resolution.service.ts",
+        "backend/apps/api/src/services/business-rule-engine.service.ts",
+        "backend/apps/api/src/services/resource-allocation.service.ts",
+        "backend/apps/api/src/controllers/conflict-resolution.controller.ts",
+        "backend/apps/api/src/routes/conflict-resolution.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/appointments/resolve-conflicts",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["conflict_data"],
+            "properties": {
+              "conflict_data": {
+                "type": "object",
+                "properties": {
+                  "appointment_requests": {"type": "array"},
+                  "constraints": {"type": "object"},
+                  "preferences": {"type": "object"}
+                }
+              }
+            }
+          }
+        }
+      ],
+      "database_changes": [],
+      "dependencies": ["TASK-017"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Use constraint satisfaction algorithms for complex conflict resolution",
+        "Implement machine learning for conflict prediction and prevention",
+        "Create flexible business rule engine for customizable resolution policies",
+        "Add comprehensive audit logging for conflict resolution analysis"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "ML Libraries"],
+        "libraries_needed": ["tensorflow", "ml-matrix"],
+        "environment_variables": [],
+        "external_services": []
+      }
+    },
+    {
+      "task_id": "TASK-019",
+      "story_id": "US-018",
+      "epic_id": "EP-003",
+      "title": "Recurring Appointment Pattern Management",
+      "description": "Implement RFC 5545 compatible recurring appointment system with exception handling, background processing, and conflict resolution",
+      "branch_name": "feature/recurring-appointment-patterns",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given recurring appointments are created, when setting up patterns, then daily, weekly, monthly, and custom recurrence patterns are supported",
+        "Given flexibility is needed, when configuring patterns, then end dates, maximum occurrences, and infinite recurrence options are available",
+        "Given exceptions occur, when holidays or special dates arise, then exception handling and rescheduling are automatically managed",
+        "Given pattern modifications occur, when updating recurring appointments, then existing and future appointments are updated according to user choices",
+        "Given conflicts arise, when they occur with recurring patterns, then intelligent resolution suggests alternatives or cancellation options"
+      ],
+      "implementation_steps": [
+        "Implement RFC 5545 (iCalendar) compatible recurrence rule parser",
+        "Create efficient background job system for recurring appointment generation",
+        "Build exception handling system for date modifications and cancellations",
+        "Implement batch appointment generation with conflict detection and resolution",
+        "Create flexible pattern modification with forward/backward update options",
+        "Add comprehensive recurrence rule validation and testing framework",
+        "Build optimized storage for recurring pattern metadata and exceptions",
+        "Create comprehensive testing suite for all recurrence scenarios"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/recurrence-rule.service.ts",
+        "backend/apps/api/src/services/recurring-appointment.service.ts",
+        "backend/apps/api/src/services/appointment-generation.service.ts",
+        "backend/apps/api/src/controllers/recurring-appointment.controller.ts",
+        "backend/apps/api/src/routes/recurring-appointment.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/recurring-appointments",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["service_id", "staff_id", "customer_id", "start_time", "recurrence_rule"],
+            "properties": {
+              "service_id": {"type": "string"},
+              "staff_id": {"type": "string"},
+              "customer_id": {"type": "string"},
+              "start_time": {"type": "string", "format": "date-time"},
+              "recurrence_rule": {
+                "type": "object",
+                "properties": {
+                  "frequency": {"type": "string", "enum": ["DAILY", "WEEKLY", "MONTHLY"]},
+                  "interval": {"type": "number"},
+                  "end_date": {"type": "string", "format": "date"},
+                  "max_occurrences": {"type": "number"}
+                }
+              }
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create recurring_appointments table with RFC 5545 rule storage"
+        },
+        {
+          "type": "create_table",
+          "description": "Create appointment_exceptions table for date modifications"
+        }
+      ],
+      "dependencies": ["TASK-017"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Implement RFC 5545 standard for maximum compatibility",
+        "Use background job processing for scalable recurring appointment generation",
+        "Create efficient storage for recurrence rules and exceptions",
+        "Add comprehensive conflict resolution for recurring patterns"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Bull Queue"],
+        "libraries_needed": ["rrule", "bull"],
+        "environment_variables": ["REDIS_URL"],
+        "external_services": ["Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-020",
+      "story_id": "US-019",
+      "epic_id": "EP-003",
+      "title": "Automated Waitlist Management System",
+      "description": "Implement intelligent waitlist system with priority queues, automated notifications, and fair position management with timeout handling",
+      "branch_name": "feature/automated-waitlist-system",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given appointments are fully booked, when customers try to book, then they can join waitlists for specific time slots or alternatives",
+        "Given cancellations occur, when appointments become available, then waitlisted customers are automatically notified in priority order",
+        "Given multiple waitlist positions exist, when cancellations happen, then notifications are sent sequentially with response timeouts",
+        "Given customers receive notifications, when they respond to waitlist offers, then appointments are confirmed or passed to next person",
+        "Given staff management is needed, when viewing waitlists, then complete position management and manual override options are available"
+      ],
+      "implementation_steps": [
+        "Create efficient priority queue using Redis lists for waitlist management",
+        "Implement background job system for waitlist processing and notifications",
+        "Build notification delivery tracking with response timeout handling",
+        "Create comprehensive waitlist position tracking and management system",
+        "Add rate limiting for waitlist notifications to prevent spam and overload",
+        "Implement waitlist analytics and reporting for business insights",
+        "Create waitlist expiration policies and automatic cleanup procedures",
+        "Build comprehensive testing for waitlist fairness and reliability"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/waitlist.service.ts",
+        "backend/apps/api/src/services/waitlist-notification.service.ts",
+        "backend/apps/api/src/services/priority-queue.service.ts",
+        "backend/apps/api/src/controllers/waitlist.controller.ts",
+        "backend/apps/api/src/routes/waitlist.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/waitlist/join",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["customer_id", "appointment_slot_id"],
+            "properties": {
+              "customer_id": {"type": "string"},
+              "appointment_slot_id": {"type": "string"},
+              "alternative_slots": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create waitlist_entries table with priority queue support"
+        },
+        {
+          "type": "create_table",
+          "description": "Create waitlist_notifications table for delivery tracking"
+        }
+      ],
+      "dependencies": ["TASK-017", "TASK-018"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Use Redis priority queues for efficient and scalable waitlist management",
+        "Implement comprehensive notification tracking with timeout and retry logic",
+        "Create fair waitlist ordering with customizable priority rules",
+        "Add real-time waitlist position updates via WebSocket connections"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Redis", "Bull Queue"],
+        "libraries_needed": ["redis", "bull", "uuid"],
+        "environment_variables": ["REDIS_URL", "NOTIFICATION_TIMEOUT_MINUTES"],
+        "external_services": ["Redis", "SendGrid"]
+      }
+    },
+    {
+      "task_id": "TASK-021",
+      "story_id": "US-020",
+      "epic_id": "EP-003",
+      "title": "Multi-Timezone Scheduling Support",
+      "description": "Implement comprehensive timezone support with automatic detection, daylight saving time handling, and proper timezone conversion across all scheduling components",
+      "branch_name": "feature/multi-timezone-scheduling",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given multiple salon locations exist, when viewing schedules, then all times are displayed in appropriate local time zones",
+        "Given customers book online, when selecting services, then times are shown in their local timezone with clear indicators",
+        "Given daylight saving time changes occur, when transitions happen, then existing appointments are handled correctly without conflicts",
+        "Given staff work across locations, when managing schedules, then the system properly handles timezone conversions and displays",
+        "Given reporting is needed, when generating reports, then all times can be viewed in consistent time zones"
+      ],
+      "implementation_steps": [
+        "Integrate IANA timezone database for accurate timezone handling",
+        "Create client-side timezone detection and preference management system",
+        "Implement comprehensive timezone conversion utilities and validation",
+        "Build timezone-aware database storage with UTC normalization",
+        "Create automatic DST transition handling and notification system",
+        "Design timezone configuration management for salon locations",
+        "Add comprehensive testing for timezone edge cases and transitions,
+        "Build timezone-aware API responses with proper metadata"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/timezone.service.ts",
+        "backend/apps/api/src/utils/timezone-conversion.util.ts",
+        "backend/apps/api/src/services/dst-transition.service.ts",
+        "backend/apps/api/src/middleware/timezone.middleware.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/services/availability-calculation.service.ts",
+        "backend/apps/api/src/controllers/availability.controller.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "GET /api/timezones",
+          "method": "GET",
+          "request_schema": {},
+          "response_schema": {
+            "type": "object",
+            "properties": {
+              "supported_timezones": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "timezone_id": {"type": "string"},
+                    "name": {"type": "string"},
+                    "offset": {"type": "string"},
+                    "dst_active": {"type": "boolean"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "add_column",
+          "description": "Add timezone columns to locations and user preference tables"
+        }
+      ],
+      "dependencies": ["TASK-017"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Store all times in UTC with timezone metadata for conversion flexibility",
+        "Use IANA timezone database for accurate DST handling",
+        "Implement client-side timezone detection for better user experience",
+        "Create efficient timezone caching strategies for performance"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript"],
+        "libraries_needed": ["moment-timezone", "tz-lookup"],
+        "environment_variables": ["DEFAULT_TIMEZONE"],
+        "external_services": []
+      }
+    },
+    {
+      "task_id": "TASK-022",
+      "story_id": "US-021",
+      "epic_id": "EP-003",
+      "title": "Buffer Time and Service Transition Management",
+      "description": "Implement flexible buffer time system with service-specific settings, automatic optimization, and transition time management",
+      "branch_name": "feature/buffer-time-transition-management",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given buffer times are configured, when appointments are scheduled, then appropriate gaps are automatically included between consecutive appointments",
+        "Given different services require different preparation, when scheduling, then service-specific buffer times are applied automatically",
+        "Given staff needs transition time, when back-to-back appointments occur, then sufficient preparation and cleanup time is allocated",
+        "Given emergency situations arise, when additional buffer is needed, then staff can request temporary buffer adjustments with approval",
+        "Given efficiency optimization is desired, when analyzing schedules, then the system suggests optimal buffer times based on usage patterns"
+      ],
+      "implementation_steps": [
+        "Create configurable buffer time system with service and staff-specific settings",
+        "Implement automatic buffer time application during scheduling with validation",
+        "Build service transition time calculation and optimization algorithms",
+        "Create dynamic buffer adjustment system with approval workflows for emergency changes",
+        "Add buffer time analytics and optimization recommendation engine,
+        "Implement buffer time conflict detection and resolution mechanisms,
+        "Create comprehensive reporting for buffer time effectiveness and utilization,
+        "Build intelligent buffer time suggestions based on service requirements and staff feedback"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/buffer-time.service.ts",
+        "backend/apps/api/src/services/service-transition.service.ts",
+        "backend/apps/api/src/services/buffer-optimization.service.ts",
+        "backend/apps/api/src/controllers/buffer-time.controller.ts",
+        "backend/apps/api/src/routes/buffer-time.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/services/availability-calculation.service.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/buffer-times/configure",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "service_id": {"type": "string"},
+              "staff_id": {"type": "string"},
+              "preparation_time": {"type": "number"},
+              "cleanup_time": {"type": "number"},
+              "custom_rules": {"type": "object"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create buffer_time_settings table with service and staff-specific configurations"
+        }
+      ],
+      "dependencies": ["TASK-017"],
+      "estimated_hours": 6,
+      "architectural_notes": [
+        "Implement flexible buffer time configuration system with inheritance",
+        "Use optimization algorithms for buffer time efficiency recommendations",
+        "Create intelligent buffer conflict detection and resolution",
+        "Add comprehensive analytics for buffer time effectiveness tracking"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "ML Libraries"],
+        "libraries_needed": ["ml-regression"],
+        "environment_variables": [],
+        "external_services": []
+      }
+    },
+    {
+      "task_id": "TASK-023",
+      "story_id": "US-022",
+      "epic_id": "EP-003",
+      "title": "Appointment Status Management and Lifecycle",
+      "description": "Implement comprehensive appointment status lifecycle with state machine, no-show handling, notification workflows, and status transitions",
+      "branch_name": "feature/appointment-status-lifecycle",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given appointments progress through stages, when status changes occur, then all stakeholders are notified appropriately with status updates",
+        "Given customers don't show up, when appointments are marked as no-shows, then appropriate fees are applied and booking restrictions enforced",
+        "Given appointment confirmations are needed, when reminders are sent, then system tracks confirmation responses and updates status",
+        "Given cancellations occur, when appointments are cancelled, then notifications are sent and availability updated in real-time",
+        "Given appointments are completed, when services finish, then status updates trigger follow-up workflows and payment processing"
+      ],
+      "implementation_steps": [
+        "Implement state machine pattern for appointment status management",
+        "Create comprehensive status transition validation and workflow engine,
+        "Build no-show tracking system with fee application and restriction enforcement,
+        "Implement appointment confirmation workflow with reminder scheduling and response tracking,
+        "Create cancellation handling with notification system and real-time availability updates,
+        "Build completion workflow automation with follow-up triggers and payment processing integration,
+        "Add comprehensive audit logging for all status transitions and lifecycle events,
+        "Create status transition notification system with multi-channel delivery"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/appointment-status.service.ts",
+        "backend/apps/api/src/services/status-transition.service.ts",
+        "backend/apps/api/src/services/no-show-tracking.service.ts",
+        "backend/apps/api/src/services/appointment-confirmation.service.ts",
+        "backend/apps/api/src/controllers/appointment-status.controller.ts",
+        "backend/apps/api/src/routes/appointment-status.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "PATCH /api/appointments/{appointmentId}/status",
+          "method": "PATCH",
+          "request_schema": {
+            "type": "object",
+            "required": ["status"],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["scheduled", "confirmed", "in_progress", "completed", "cancelled", "no_show"]
+              },
+              "reason": {"type": "string"},
+              "notes": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "alter_table",
+          "description": "Add status transition tracking columns to appointments table"
+        }
+      ],
+      "dependencies": ["TASK-016"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Use state machine pattern for reliable appointment status management",
+        "Implement comprehensive workflow engine for status transition automation",
+        "Create flexible notification system for stakeholder communication",
+        "Add detailed audit logging for compliance and analysis"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Bull Queue"],
+        "libraries_needed": ["bull", "state-machine"],
+        "environment_variables": ["REDIS_URL"],
+        "external_services": ["Redis", "SendGrid", "Twilio"]
+      }
+    },
+    {
+      "task_id": "TASK-024",
+      "story_id": "US-023",
+      "epic_id": "EP-003",
+      "title": "Resource Allocation and Room Scheduling",
+      "description": "Implement comprehensive resource allocation system with room management, equipment scheduling, conflict detection, and utilization optimization",
+      "branch_name": "feature/resource-allocation-room-scheduling",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given resources are needed for services, when appointments are scheduled, then appropriate rooms and equipment are automatically allocated",
+        "Given resource conflicts occur, when multiple appointments require same resources, then conflicts are prevented and alternatives suggested",
+        "Given resource availability changes, when equipment is unavailable, then affected appointments are identified and rescheduling options provided",
+        "Given resource optimization is needed, when analyzing utilization, then system provides insights into efficiency and bottlenecks",
+        "Given special requirements exist, when appointments need specific resources, then system validates availability and prevents double-booking"
+      ],
+      "implementation_steps": [
+        "Create comprehensive resource management system for rooms and equipment,
+        "Implement automatic resource allocation during appointment scheduling with conflict prevention,
+        "Build resource conflict detection and prevention mechanisms with real-time monitoring,
+        "Create resource utilization analytics and optimization recommendation engine,
+        "Implement resource availability management with maintenance schedules and exception handling,
+        "Add real-time resource status tracking with IoT integration capabilities,
+        "Create comprehensive resource scheduling algorithms with optimization strategies,
+        "Build resource conflict resolution system with intelligent alternative suggestions"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/resource-allocation.service.ts",
+        "backend/apps/api/src/services/resource-management.service.ts",
+        "backend/apps/api/src/services/resource-conflict-detection.service.ts",
+        "backend/apps/api/src/services/resource-utilization.service.ts",
+        "backend/apps/api/src/controllers/resource.controller.ts",
+        "backend/apps/api/src/routes/resource.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/resources/allocate",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["appointment_id", "resource_requirements"],
+            "properties": {
+              "appointment_id": {"type": "string"},
+              "resource_requirements": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "resource_type": {"type": "string"},
+                    "resource_id": {"type": "string"},
+                    "quantity": {"type": "number"},
+                    "duration": {"type": "number"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create resources table for rooms and equipment management"
+        },
+        {
+          "type": "create_table",
+          "description": "Create resource_allocations table for appointment resource assignments"
+        },
+        {
+          "type": "create_table",
+          "description": "Create resource_schedules table for resource availability and maintenance"
+        }
+      ],
+      "dependencies": ["TASK-017", "TASK-018"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Use efficient resource scheduling algorithms with optimization heuristics",
+        "Implement real-time resource status tracking and conflict detection,
+        "Create comprehensive resource utilization analytics and reporting,
+        "Add machine learning for resource optimization and bottleneck prediction"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "ML Libraries"],
+        "libraries_needed": ["optimization-js", "ml-regression"],
+        "environment_variables": [],
+        "external_services": []
+      }
+    }
+  ],
+  "metadata": {
+    "total_tasks": 9,
+    "generated_at": "2025-10-27T12:00:00Z",
+    "generated_by": "tech-lead-agent"
+  }
+}

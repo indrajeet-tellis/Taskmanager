@@ -3,8 +3,44 @@
   "title": "Architecture Constraints Schema",
   "description": "Schema for validated architecture constraints and technical decisions",
   "type": "object",
-  "required": ["tech_stack", "architectural_patterns", "constraints", "validation_status"],
+  "required": ["project_id", "project_name", "project_description", "tech_stack", "architectural_patterns", "constraints", "validation_status"],
   "properties": {
+    "project_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Unique project identifier (UUID v4)"
+    },
+    "project_name": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 100,
+      "description": "Project name extracted from Architecture document"
+    },
+    "project_description": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Project description extracted from Architecture document"
+    },
+    "file_structure": {
+      "type": "object",
+      "description": "File structure and naming conventions for the project",
+      "properties": {
+        "base_path": {
+          "type": "string",
+          "description": "Base path for the project (e.g., 'backend/', 'frontend/')"
+        },
+        "naming_conventions": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "File and folder naming conventions"
+        },
+        "folder_structure": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Expected folder structure"
+        }
+      }
+    },
     "validation_status": {
       "type": "string",
       "enum": ["valid", "issues_found", "incomplete"],

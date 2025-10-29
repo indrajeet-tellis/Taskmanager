@@ -1,0 +1,574 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-007",
+  "tasks": [
+    {
+      "task_id": "TASK-045",
+      "story_id": "US-044",
+      "epic_id": "EP-007",
+      "title": "Real-time Business Metrics Dashboard API",
+      "description": "Create comprehensive real-time metrics calculation and API system with sub-second latency, KPI aggregation, and mobile optimization",
+      "branch_name": "feature/real-time-business-metrics-dashboard",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given performance monitoring is needed, when accessing dashboard APIs, then real-time metrics for revenue, appointments, customer counts, and staff utilization are available",
+        "Given data freshness is critical, when viewing metrics, then data is updated in real-time with sub-second latency for key indicators",
+        "Given comprehensive KPIs exist, when analyzing performance, then financial, operational, customer, and staff performance indicators are provided",
+        "Given comparison is needed, when viewing trends, then current metrics can be compared with historical periods, targets, and benchmarks",
+        "Given mobile access is required, when using mobile devices, then optimized API responses provide efficient data transfer for mobile dashboards"
+      ],
+      "implementation_steps": [
+        "Implement efficient real-time metrics calculation and aggregation engine with stream processing",
+        "Create optimized API endpoints for dashboard data delivery with caching and performance optimization",
+        "Build comprehensive KPI calculation for all business areas with configurable metrics and definitions,
+        "Add historical comparison and trend analysis capabilities with period-over-period calculations,
+        "Implement mobile-optimized response formats with efficient data transfer and compression,
+        "Create real-time data streaming via WebSocket for interactive dashboard updates,
+        "Add comprehensive monitoring for API performance and data accuracy with alerting,
+        "Build comprehensive testing for metrics accuracy, performance, and scalability"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/metrics-calculation.service.ts",
+        "backend/apps/api/src/services/kpi-aggregation.service.ts",
+        "backend/apps/api/src/services/historical-comparison.service.ts",
+        "backend/apps/api/src/services/dashboard-data.service.ts",
+        "backend/apps/api/src/controllers/metrics.controller.ts",
+        "backend/apps/api/src/routes/metrics.routes.ts",
+        "backend/apps/api/src/websocket/dashboard-websocket.service.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "GET /api/metrics/dashboard",
+          "method": "GET",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "time_range": {"type": "string", "enum": ["today", "week", "month", "year"]},
+              "comparison_period": {"type": "string", "enum": ["previous_period", "last_year"]},
+              "kpi_types": {"type": "array", "items": {"type": "string"}}
+            }
+          },
+          "response_schema": {
+            "type": "object",
+            "properties": {
+              "current_period": {"type": "object"},
+              "comparison_period": {"type": "object"},
+              "variance_analysis": {"type": "object"},
+              "trend_data": {"type": "array"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create metrics_cache table with pre-calculated KPIs and performance optimization"
+        },
+        {
+          "type": "create_table",
+          "description": "Create metrics_history table with time-series data for trend analysis"
+        }
+      ],
+      "dependencies": ["TASK-017", "TASK-025", "TASK-040"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Implement efficient stream processing for real-time metrics calculation,
+        "Use comprehensive caching strategies with TTL management for performance,
+        "Create optimized database queries with materialized views for aggregation,
+        "Design scalable architecture for handling concurrent metric requests"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Redis", "WebSocket", "Time Series DB"],
+        "libraries_needed": ["redis", "ws", "moment", "uuid"],
+        "environment_variables": ["REDIS_URL", "WEBSOCKET_PORT", "TIME_SERIES_DB_URL"],
+        "external_services": ["Redis", "Time Series Database"]
+      }
+    },
+    {
+      "task_id": "TASK-046",
+      "story_id": "US-045",
+      "epic_id": "EP-007",
+      "title": "Custom Report Builder with Scheduling",
+      "description": "Implement flexible report builder system with drag-and-drop interface, custom calculation engine, automated scheduling, and multi-format export",
+      "branch_name": "feature/custom-report-builder-scheduling",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given specific insights are needed, when building reports, then custom reports with flexible filters, groupings, and calculations from any business data can be created",
+        "Given report variety is needed, when creating reports, then multiple visualization formats including tables, charts, and summary statistics can be chosen",
+        "Given automation is desired, when scheduling reports, then recurring report generation with customizable delivery schedules and recipients can be set up",
+        "Given sharing is important, when generating reports, then reports can be exported in multiple formats (PDF, Excel, CSV) and shared with stakeholders",
+        "Given performance matters, when generating complex reports, then system processes reports efficiently with progress tracking and notifications"
+      ],
+      "implementation_steps": [
+        "Implement flexible query builder with database abstraction layer and dynamic query generation,
+        "Create efficient report generation engine with parallel processing and optimization,
+        "Add comprehensive template management system for report formatting with customizable layouts,
+        "Design scalable architecture for handling concurrent report generation with resource management,
+        "Implement caching strategies for frequently accessed report data and templates,
+        "Add comprehensive error handling and recovery for report generation failures,
+        "Create notification system for report completion with multi-channel delivery,
+        "Build comprehensive testing for report builder functionality and calculation accuracy"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/report-builder.service.ts",
+        "backend/apps/api/src/services/report-generation.service.ts",
+        "backend/apps/api/src/services/report-template.service.ts",
+        "backend/apps/api/src/services/report-scheduling.service.ts",
+        "backend/apps/api/src/controllers/report.controller.ts",
+        "backend/apps/api/src/routes/report.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/reports/custom",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["name", "query_config"],
+            "properties": {
+              "name": {"type": "string"},
+              "description": {"type": "string"},
+              "query_config": {
+                "type": "object",
+                "properties": {
+                  "data_source": {"type": "string"},
+                  "filters": {"type": "array"},
+                  "group_by": {"type": "array"},
+                  "aggregations": {"type": "array"}
+                }
+              },
+              "schedule": {"type": "object"},
+              "delivery_config": {"type": "object"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create report_definitions table with custom report configurations and metadata"
+        },
+        {
+          "type": "create_table",
+          "description": "Create report_schedules table with automated generation scheduling and delivery"
+        },
+        {
+          "type": "create_table",
+          "description": "Create report_results table with cached report data and generation history"
+        }
+      ],
+      "dependencies": ["TASK-045"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Implement flexible query builder with database abstraction for data source flexibility,
+        "Create efficient report generation engine with parallel processing and optimization,
+        "Add comprehensive template management system for customizable report formatting,
+        "Design scalable architecture for handling concurrent report generation"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Report Libraries", "Bull Queue"],
+        "libraries_needed": ["bull", "redis", "exceljs", "puppeteer", "handlebars"],
+        "environment_variables": ["REDIS_URL", "REPORT_GENERATION_TIMEOUT"],
+        "external_services": ["Redis", "AWS S3"]
+      }
+    },
+    {
+      "task_id": "TASK-047",
+      "story_id": "US-046",
+      "epic_id": "EP-007",
+      "title": "Historical Trend Analysis and Comparison",
+      "description": "Implement advanced trend analysis engine with statistical calculations, period comparison, automated pattern detection, and predictive forecasting",
+      "branch_name": "feature/historical-trend-analysis-comparison",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given trend analysis is needed, when viewing historical data, then comprehensive trend analysis with moving averages, seasonal patterns, and growth rates is available",
+        "Given period comparison is important, when analyzing performance, then metrics can be compared across custom date ranges, periods, and years with proper normalization",
+        "Given pattern recognition is valuable, when examining data, then automated trend detection identifies significant patterns, anomalies, and business cycles",
+        "Given forecasting is needed, when planning operations, then predictive analytics provide forecasts based on historical trends and seasonality",
+        "Given visual comparison helps, when analyzing trends, then comparative visualizations clearly show performance changes and trend directions"
+      ],
+      "implementation_steps": [
+        "Implement advanced statistical analysis library for trend calculations with moving averages and volatility measurements,
+        "Create efficient time-series data processing and aggregation system with optimized queries,
+        "Add machine learning models for pattern detection and forecasting with confidence intervals,
+        "Design optimized database schema for historical trend data storage with efficient indexing,
+        "Implement flexible period comparison with normalization and adjustment capabilities,
+        "Create comprehensive trend visualization data preparation with chart-specific formatting,
+        "Add anomaly detection algorithms with automated alerting and explanation generation,
+        "Build comprehensive testing for trend analysis accuracy and statistical calculations"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/trend-analysis.service.ts",
+        "backend/apps/api/src/services/time-series-processing.service.ts",
+        "backend/apps/api/src/services/pattern-detection.service.ts",
+        "backend/apps/api/src/services/forecasting.service.ts",
+        "backend/apps/api/src/controllers/trend-analysis.controller.ts",
+        "backend/apps/api/src/routes/trend-analysis.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "GET /api/analytics/trends",
+          "method": "GET",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "metric": {"type": "string"},
+              "start_date": {"type": "string", "format": "date"},
+              "end_date": {"type": "string", "format": "date"},
+              "comparison_period": {"type": "string"},
+              "analysis_type": {"type": "string", "enum": ["trend", "seasonal", "forecast"]}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create trend_analysis_cache table with pre-calculated trends and statistical data"
+        },
+        {
+          "type": "create_table",
+          "description": "Create seasonal_patterns table with identified seasonal trends and cycles"
+        }
+      ],
+      "dependencies": ["TASK-045"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Implement advanced statistical analysis library with comprehensive trend calculations,
+        "Create efficient time-series processing with optimized database queries and caching,
+        "Add machine learning models for pattern detection and predictive analytics,
+        "Design scalable architecture for large-scale historical data processing"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "ML Libraries", "Time Series DB"],
+        "libraries_needed": ["simple-statistics", "ml-regression", "tensorflow", "moment"],
+        "environment_variables": ["ML_MODEL_PATH", "TIME_SERIES_DB_URL"],
+        "external_services": ["Time Series Database"]
+      }
+    },
+    {
+      "task_id": "TASK-048",
+      "story_id": "US-047",
+      "epic_id": "EP-007",
+      "title": "KPI Tracking and Performance Monitoring",
+      "description": "Create comprehensive KPI management system with custom definitions, real-time monitoring, automated alerting, and benchmark comparison",
+      "branch_name": "feature/kpi-tracking-performance-monitoring",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given KPI tracking is essential, when setting targets, then custom KPIs with target values, alert thresholds, and monitoring periods can be defined",
+        "Given performance monitoring is needed, when KPIs change, then real-time monitoring tracks performance against targets with visual indicators",
+        "Given proactive management is important, when KPIs deviate, then automated alerts are sent to appropriate staff with recommended actions",
+        "Given performance reviews are scheduled, when conducting reviews, then KPI performance summaries with trend analysis and variance explanations are available",
+        "Given benchmarking is valuable, when comparing performance, then KPIs can be compared against industry standards and historical performance"
+      ],
+      "implementation_steps": [
+        "Implement flexible KPI calculation engine with custom formulas and definition support,
+        "Create efficient real-time monitoring system with threshold checking and variance analysis,
+        "Add comprehensive alert management with configurable thresholds and multi-channel notification delivery,
+        "Design performance review generation with comprehensive KPI summaries and trend analysis,
+        "Implement industry benchmark integration with comparative analysis and gap identification,
+        "Create scalable architecture for handling numerous KPI calculations with performance optimization,
+        "Add comprehensive logging for KPI changes, alert events, and performance monitoring,
+        "Build comprehensive testing for KPI accuracy, alert triggering, and monitoring reliability"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/kpi-calculation.service.ts",
+        "backend/apps/api/src/services/kpi-monitoring.service.ts",
+        "backend/apps/api/src/services/alert-management.service.ts",
+        "backend/apps/api/src/services/benchmark-comparison.service.ts",
+        "backend/apps/api/src/controllers/kpi.controller.ts",
+        "backend/apps/api/src/routes/kpi.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/kpis/custom",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["name", "formula", "target_value"],
+            "properties": {
+              "name": {"type": "string"},
+              "description": {"type": "string"},
+              "formula": {"type": "string"},
+              "target_value": {"type": "number"},
+              "alert_threshold": {"type": "number"},
+              "benchmark_value": {"type": "number"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create kpi_definitions table with custom KPI configurations and formulas"
+        },
+        {
+          "type": "create_table",
+          "description": "Create kpi_monitoring table with real-time tracking and performance data"
+        },
+        {
+          "type": "create_table",
+          "description": "Create kpi_alerts table with alert history and notification tracking"
+        }
+      ],
+      "dependencies": ["TASK-045"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Implement flexible KPI calculation engine with custom formula support and validation,
+        "Create efficient real-time monitoring system with threshold checking and alert triggering,
+        "Add comprehensive alert management with multi-channel notification and escalation,
+        "Design scalable architecture for handling numerous KPI calculations"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Redis", "Notification Services"],
+        "libraries_needed": ["redis", "mathjs", "nodemailer"],
+        "environment_variables": ["REDIS_URL", "ALERT_NOTIFICATION_CONFIG"],
+        "external_services": ["Redis", "SendGrid"]
+      }
+    },
+    {
+      "task_id": "TASK-049",
+      "story_id": "US-048",
+      "epic_id": "EP-007",
+      "title": "Data Visualization Preparation API",
+      "description": "Create optimized data API system for various chart types, real-time streaming, efficient pagination, and intelligent caching",
+      "branch_name": "feature/data-visualization-preparation-api",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given chart data is needed, when requesting visualization data, then APIs provide optimized data structures specifically formatted for common chart types",
+        "Given interactive dashboards are required, when users interact with visualizations, then real-time data updates are provided through WebSocket connections",
+        "Given responsive design is important, when loading dashboard data, then APIs support pagination, filtering, and lazy loading for optimal performance",
+        "Given various chart types exist, when creating visualizations, then APIs support data preparation for bar charts, line charts, pie charts, heat maps, and custom visualizations",
+        "Given caching improves performance, when accessing dashboard data, then intelligent caching provides frequently accessed data quickly while maintaining freshness"
+      ],
+      "implementation_steps": [
+        "Implement efficient data transformation and aggregation pipelines for chart-specific optimization,
+        "Create real-time WebSocket server for dashboard data streaming with connection management,
+        "Add intelligent caching with Redis for frequently accessed data with cache invalidation and freshness control,
+        "Design optimized API response formats for minimal data transfer and client-side processing,
+        "Implement query optimization for complex data aggregation operations with efficient database usage,
+        "Create comprehensive monitoring for API performance and data accuracy with alerting,
+        "Add data compression and optimization techniques for improved transfer speeds,
+        "Build comprehensive testing for visualization data accuracy and API performance"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/visualization-data.service.ts",
+        "backend/apps/api/src/services/chart-data-transformation.service.ts",
+        "backend/apps/api/src/services/real-time-streaming.service.ts",
+        "backend/apps/api/src/services/data-aggregation.service.ts",
+        "backend/apps/api/src/controllers/visualization.controller.ts",
+        "backend/apps/api/src/routes/visualization.routes.ts",
+        "backend/apps/api/src/websocket/dashboard-streaming.service.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "GET /api/visualization/data",
+          "method": "GET",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "chart_type": {"type": "string", "enum": ["bar", "line", "pie", "heatmap", "scatter"]},
+              "data_source": {"type": "string"},
+              "filters": {"type": "object"},
+              "time_range": {"type": "object"},
+              "aggregation": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create visualization_cache table with pre-aggregated chart data and performance optimization"
+        }
+      ],
+      "dependencies": ["TASK-045"],
+      "estimated_hours": 7,
+      "architectural_notes": [
+        "Implement efficient data transformation with chart-specific optimization and aggregation,
+        "Create real-time WebSocket streaming with connection management and message queuing,
+        "Add intelligent caching strategies with cache invalidation and freshness control,
+        "Design optimized API responses for minimal data transfer and fast processing"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "Redis", "WebSocket"],
+        "libraries_needed": ["redis", "ws", "compression", "uuid"],
+        "environment_variables": ["REDIS_URL", "WEBSOCKET_PORT", "CACHE_TTL_DEFAULT"],
+        "external_services": ["Redis"]
+      }
+    },
+    {
+      "task_id": "TASK-050",
+      "story_id": "US-049",
+      "epic_id": "EP-007",
+      "title": "Data Aggregation Across Business Modules",
+      "description": "Implement cross-module data aggregation engine with unified data modeling, normalization, quality validation, and continuous pipeline processing",
+      "branch_name": "feature/cross-module-data-aggregation",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given unified analysis is needed, when aggregating data, then information from appointments, payments, inventory, and customer modules is combined into cohesive datasets",
+        "Given cross-module insights are valuable, when analyzing combined data, then relationships between different business areas can be identified and analyzed",
+        "Given comprehensive reporting is required, when generating reports, then unified datasets support analysis across all business functions without data silos",
+        "Given data consistency is critical, when aggregating information, then data from different modules is properly normalized, time-aligned, and deduplicated",
+        "Given performance matters, when processing large datasets, then aggregation operations are optimized with efficient query execution and caching"
+      ],
+      "implementation_steps": [
+        "Implement comprehensive data warehouse schema for unified analytics with star schema design,
+        "Create efficient ETL pipelines for cross-module data integration with transformation and validation,
+        "Add advanced data modeling techniques for relationship analysis and cross-functional insights,
+        "Design scalable architecture for processing large aggregated datasets with parallel processing,
+        "Implement comprehensive data quality monitoring and validation with error detection and correction,
+        "Add automated data lineage tracking for audit, compliance, and debugging purposes,
+        "Create real-time aggregation updates with incremental processing and change detection,
+        "Build comprehensive testing for data aggregation accuracy and performance validation"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/data-aggregation.service.ts",
+        "backend/apps/api/src/services/etl-pipeline.service.ts",
+        "backend/apps/api/src/services/data-modeling.service.ts",
+        "backend/apps/api/src/services/data-quality.service.ts",
+        "backend/apps/api/src/services/data-lineage.service.ts",
+        "backend/apps/api/src/controllers/cross-module-analytics.controller.ts",
+        "backend/apps/api/src/routes/cross-module-analytics.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "GET /api/analytics/cross-module",
+          "method": "GET",
+          "request_schema": {
+            "type": "object",
+            "properties": {
+              "modules": {"type": "array", "items": {"type": "string"}},
+              "relationships": {"type": "array", "items": {"type": "string"}},
+              "time_range": {"type": "object"},
+              "aggregation_level": {"type": "string", "enum": ["daily", "weekly", "monthly"]}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create data_warehouse tables with star schema design for unified analytics"
+        },
+        {
+          "type": "create_table",
+          "description": "Create etl_job_logs table with pipeline processing tracking and error monitoring"
+        }
+      ],
+      "dependencies": ["TASK-017", "TASK-025", "TASK-040"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Implement comprehensive data warehouse schema with star schema design for efficient analytics,
+        "Create efficient ETL pipelines with incremental processing and change data capture,
+        "Add advanced data modeling for relationship analysis and cross-functional insights,
+        "Design scalable architecture for processing large aggregated datasets"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "ETL Libraries", "Data Warehouse"],
+        "libraries_needed": ["bull", "redis", "pg", "moment"],
+        "environment_variables": ["DATA_WAREHOUSE_URL", "ETL_CONCURRENCY_LIMIT"],
+        "external_services": ["Redis", "Data Warehouse"]
+      }
+    },
+    {
+      "task_id": "TASK-051",
+      "story_id": "US-050",
+      "epic_id": "EP-007",
+      "title": "Advanced Analytics with Machine Learning Insights",
+      "description": "Implement comprehensive ML infrastructure with model training, deployment, predictive analytics, recommendation engine, and explainable AI",
+      "branch_name": "feature/advanced-analytics-machine-learning-insights",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Given predictive insights are valuable, when analyzing business data, then ML models provide predictions for customer behavior, demand forecasting, and revenue optimization",
+        "Given pattern discovery is important, when examining large datasets, then unsupervised learning identifies customer segments, service correlations, and operational inefficiencies",
+        "Given actionable recommendations are needed, when reviewing analytics, then AI-powered suggestions provide specific recommendations for pricing, scheduling, and resource optimization",
+        "Given anomaly detection is critical, when monitoring operations, then automated anomaly detection identifies unusual patterns, potential issues, and improvement opportunities",
+        "Given continuous improvement is desired, when more data is collected, then models automatically retrain and improve prediction accuracy over time"
+      ],
+      "implementation_steps": [
+        "Implement comprehensive machine learning infrastructure with model versioning and automated retraining,
+        "Create efficient data preprocessing pipeline for ML model training with feature engineering and validation,
+        "Add real-time inference capabilities with low-latency predictions and batch processing support,
+        "Design scalable architecture for distributed model training and serving with load balancing,
+        "Implement comprehensive model monitoring and drift detection system with performance tracking,
+        "Add explainable AI features for transparent decision-making with feature importance analysis,
+        "Create automated recommendation engine with business rule integration and feedback learning,
+        "Build comprehensive testing for model accuracy, performance, and reliability validation"
+      ],
+      "files_to_create": [
+        "backend/apps/api/src/services/ml-infrastructure.service.ts",
+        "backend/apps/api/src/services/model-training.service.ts",
+        "backend/apps/api/src/services/inference.service.ts",
+        "backend/apps/api/src/services/recommendation-engine.service.ts",
+        "backend/apps/api/src/services/model-monitoring.service.ts",
+        "backend/apps/api/src/controllers/ml-analytics.controller.ts",
+        "backend/apps/api/src/routes/ml-analytics.routes.ts"
+      ],
+      "files_to_modify": [
+        "backend/apps/api/src/index.ts"
+      ],
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/ml/predict",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["model_type", "input_data"],
+            "properties": {
+              "model_type": {"type": "string", "enum": ["demand_forecast", "customer_segmentation", "price_optimization"]},
+              "input_data": {"type": "object"},
+              "prediction_horizon": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "database_changes": [
+        {
+          "type": "create_table",
+          "description": "Create ml_models table with model metadata, versioning, and performance tracking"
+        },
+        {
+          "type": "create_table",
+          "description": "Create ml_predictions table with inference results and confidence scores"
+        }
+      ],
+      "dependencies": ["TASK-045", "TASK-047"],
+      "estimated_hours": 8,
+      "architectural_notes": [
+        "Implement comprehensive ML infrastructure with model versioning and automated lifecycle management,
+        "Create efficient data preprocessing pipeline with feature engineering and validation,
+        "Add real-time inference capabilities with low-latency predictions and batch processing,
+        "Design scalable architecture for distributed model training and serving"
+      ],
+      "technical_context": {
+        "tech_stack": ["Express.js", "TypeScript", "TensorFlow", "MLflow"],
+        "libraries_needed": ["tensorflow", "mlflow", "scikit-learn", "redis"],
+        "environment_variables": ["ML_MODEL_STORAGE_PATH", "REDIS_URL", "GPU_ENABLED"],
+        "external_services": ["Redis", "MLflow Tracking Server"]
+      }
+    }
+  ],
+  "metadata": {
+    "total_tasks": 7,
+    "generated_at": "2025-10-27T12:00:00Z",
+    "generated_by": "tech-lead-agent"
+  }
+}

@@ -1,0 +1,352 @@
+{
+  "project_id": "6e24c5d2-1f4b-4a7c-8b3d-5e9f8a7c9d6e",
+  "epic_id": "EP-006",
+  "test_cases": [
+    {
+      "test_case_id": "TC-006-001",
+      "task_id": "TASK-039",
+      "story_id": "US-038",
+      "epic_id": "EP-006",
+      "test_type": "unit",
+      "description": "Test multi-tenant product catalog management with hierarchical categories",
+      "test_steps": [
+        "Test product creation with custom attributes and tenant isolation",
+        "Test hierarchical category structure with parent-child relationships",
+        "Test product variation and bundle configuration",
+        "Test image processing and CDN integration",
+        "Test product relationship management (variations, bundles, related)",
+        "Verify search and filtering capabilities with full-text support"
+      ],
+      "expected_result": "Product catalog provides comprehensive multi-tenant inventory management",
+      "test_data": {
+        "product": {
+          "name": "Premium Hair Color Kit",
+          "category_id": "hair-coloring",
+          "price": 89.99,
+          "attributes": {
+            "brand": "L'Oréal",
+            "color_family": "brown",
+            "volume": "100ml"
+          },
+          "images": ["image1.jpg", "image2.jpg"]
+        }
+      },
+      "mocking_requirements": ["Database", "Image processor", "CDN service", "Search engine"],
+      "edge_cases": [
+        "Cross-tenant product access prevention",
+        "Large image upload handling",
+        "Complex category hierarchy depth limits",
+        "Product attribute validation edge cases",
+        "Search performance with large catalogs"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-006-002",
+      "task_id": "TASK-040",
+      "story_id": "US-039",
+      "epic_id": "EP-006",
+      "test_type": "unit",
+      "description": "Test real-time stock tracking with movement history and multi-location support",
+      "test_steps": [
+        "Test inventory transaction processing with database consistency",
+        "Test real-time stock level synchronization across locations",
+        "Test comprehensive audit logging for all inventory movements",
+        "Test stock level accuracy and reconciliation processes",
+        "Test low stock alerts and reorder point management",
+        "Verify multi-location inventory transfer capabilities"
+      ],
+      "expected_result": "Stock tracking provides accurate real-time inventory with complete audit trails",
+      "test_data": {
+        "inventory_transaction": {
+          "product_id": "product-123",
+          "location_id": "location-456",
+          "adjustment_type": "sale",
+          "quantity": -2,
+          "reason": "Customer purchase",
+          "reference_id": "sale-789"
+        }
+      },
+      "mocking_requirements": ["Database", "Redis cache", "Alert service"],
+      "edge_cases": [
+        "Concurrent inventory modification conflicts",
+        "Inventory calculation precision issues",
+        "Large volume transaction processing performance",
+        "Audit trail data integrity maintenance",
+        "Real-time synchronization failure scenarios"
+      ],
+      "priority": "critical"
+    },
+    {
+      "test_case_id": "TC-006-003",
+      "task_id": "TASK-041",
+      "story_id": "US-040",
+      "epic_id": "EP-006",
+      "test_type": "unit",
+      "description": "Test supplier management and purchase order processing system",
+      "test_steps": [
+        "Test supplier relationship management with performance tracking",
+        "Test purchase order creation with approval workflows",
+        "Test automated PO suggestions based on inventory and forecasting",
+        "Test PO to invoice matching and reconciliation",
+        "Test supplier performance analytics and reporting",
+        "Verify multi-currency PO support and conversion"
+      ],
+      "expected_result": "Supplier management provides efficient procurement with performance optimization",
+      "test_data": {
+        "purchase_order": {
+          "supplier_id": "supplier-123",
+          "items": [
+            {
+              "product_id": "product-456",
+              "quantity": 50,
+              "unit_price": 25.99
+            }
+          ],
+          "delivery_date": "2025-11-15",
+          "approval_status": "pending"
+        }
+      },
+      "mocking_requirements": ["Supplier service", "PO service", "Performance analytics"],
+      "edge_cases": [
+        "Supplier performance metric calculation accuracy",
+        "PO approval workflow complexity handling",
+        "Invoice matching discrepancy resolution",
+        "Multi-currency exchange rate volatility",
+        "Purchase order modification and cancellation"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-006-004",
+      "task_id": "TASK-042",
+      "story_id": "US-041",
+      "epic_id": "EP-006",
+      "test_type": "unit",
+      "description": "Test automated low stock alerts with ML-based demand forecasting",
+      "test_steps": [
+        "Test real-time stock monitoring with threshold checking",
+        "Test machine learning demand forecasting models",
+        "Test intelligent reorder suggestions with seasonal patterns",
+        "Test supplier selection optimization algorithms",
+        "Test budget-aware purchasing recommendations",
+        "Test alert delivery with multi-channel notifications"
+      ],
+      "expected_result": "Low stock system provides proactive inventory management with intelligent recommendations",
+      "test_data": {
+        "alert_scenario": {
+          "product_id": "popular-shampoo-123",
+          "current_stock": 15,
+          "reorder_point": 25,
+          "suggested_order": 100,
+          "recommended_supplier": "supplier-456",
+          "seasonal_adjustment": 1.2
+        }
+      },
+      "mocking_requirements": ["ML models", "Forecasting service", "Alert service"],
+      "edge_cases": [
+        "Demand forecasting accuracy validation",
+        "Seasonal pattern recognition complexity",
+        "Supplier selection optimization conflicts",
+        "Budget constraint handling scenarios",
+        "ML model performance and retraining"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-006-005",
+      "task_id": "TASK-043",
+      "story_id": "US-042",
+      "epic_id": "EP-006",
+      "test_type": "unit",
+      "description": "Test service-based product usage tracking with cost calculation",
+      "test_steps": [
+        "Test flexible service-product relationship configuration",
+        "Test automatic inventory deduction during service completion",
+        "Test service cost calculation and profitability analysis",
+        "Test waste and spoilage tracking separately from usage",
+        "Test real-time cost integration with appointment completion",
+        "Test service optimization recommendations"
+      ],
+      "expected_result": "Product usage tracking provides accurate cost calculation and inventory management",
+      "test_data": {
+        "service_usage_mapping": {
+          "service_id": "hair-coloring-service-123",
+          "product_usages": [
+            {
+              "product_id": "hair-color-456",
+              "usage_quantity": 50,
+              "usage_unit": "ml",
+              "waste_percentage": 10
+            },
+            {
+              "product_id": "developer-789",
+              "usage_quantity": 75,
+              "usage_unit": "ml",
+              "waste_percentage": 5
+            }
+          ]
+        }
+      },
+      "mocking_requirements": ["Usage tracking service", "Cost calculator", "Inventory service"],
+      "edge_cases": [
+        "Complex service-product formula calculations",
+        "Waste tracking accuracy validation",
+        "Cost calculation precision requirements",
+        "Service completion integration failures",
+        "Profitability analysis complexity"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-006-006",
+      "task_id": "TASK-044",
+      "story_id": "US-043",
+      "epic_id": "EP-006",
+      "test_type": "unit",
+      "description": "Test barcode scanning and product identification system",
+      "test_steps": [
+        "Test barcode scanning library integration and accuracy",
+        "Test efficient barcode database with quick lookup",
+        "Test batch scanning operations with performance optimization",
+        "Test barcode generation and custom label printing",
+        "Test mobile-optimized scanning interface responsiveness",
+        "Test error handling for unreadable or missing barcodes"
+      ],
+      "expected_result": "Barcode scanning system provides efficient inventory management with mobile support",
+      "test_data": {
+        "barcode_scan": {
+          "barcode": "1234567890123",
+          "action": "lookup",
+          "product_info": {
+            "name": "Premium Shampoo",
+            "sku": "SHM-001",
+            "price": 24.99
+          }
+        }
+      },
+      "mocking_requirements": ["Barcode scanner library", "Database", "Mobile interface"],
+      "edge_cases": [
+        "Barcode scanning accuracy in various conditions",
+        "Damaged or low-quality barcode handling",
+        "Large batch scanning performance limits",
+        "Mobile device camera compatibility",
+        "Custom barcode format support"
+      ],
+      "priority": "medium"
+    },
+    {
+      "test_case_id": "TC-006-007",
+      "task_id": "TASK-039",
+      "story_id": "US-038",
+      "epic_id": "EP-006",
+      "test_type": "integration",
+      "description": "Test product catalog API endpoints with search and filtering",
+      "test_steps": [
+        "POST /api/products with image upload and validation",
+        "GET /api/products with pagination, filtering, and search",
+        "Test full-text search across product attributes",
+        "Test product relationship API for variations and bundles",
+        "Test product image management and CDN integration",
+        "Verify tenant isolation in all product operations"
+      ],
+      "expected_result": "Product catalog APIs provide comprehensive inventory management capabilities",
+      "test_data": {
+        "search_request": {
+          "query": "shampoo",
+          "filters": {
+            "category": "hair-care",
+            "price_range": [10, 50],
+            "brand": "L'Oréal"
+          },
+          "sort": "price_asc",
+          "page": 1,
+          "limit": 20
+        }
+      },
+      "mocking_requirements": ["Product service", "Search engine", "Image service"],
+      "edge_cases": [
+        "Large catalog search performance",
+        "Complex filter combination handling",
+        "Image upload size and format validation",
+        "Search result accuracy and relevance",
+        "Concurrent product modification conflicts"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-006-008",
+      "task_id": "TASK-040",
+      "story_id": "US-039",
+      "epic_id": "EP-006",
+      "test_type": "integration",
+      "description": "Test inventory management API endpoints with real-time updates",
+      "test_steps": [
+        "POST /api/inventory/adjustments with various adjustment types",
+        "GET /api/inventory/levels with location and product filtering",
+        "Test real-time stock level updates via WebSocket",
+        "Test inventory audit and reconciliation workflows",
+        "Test multi-location transfer operations",
+        "Verify comprehensive audit trail access"
+      ],
+      "expected_result": "Inventory management APIs provide real-time stock tracking with audit capabilities",
+      "test_data": {
+        "inventory_adjustment": {
+          "product_id": "product-123",
+          "location_id": "location-456",
+          "adjustment_type": "purchase",
+          "quantity": 100,
+          "reason": "New stock arrival",
+          "reference_id": "purchase-789"
+        }
+      },
+      "mocking_requirements": ["Inventory service", "WebSocket service", "Audit service"],
+      "edge_cases": [
+        "Real-time update synchronization delays",
+        "Concurrent adjustment conflict resolution",
+        "Large inventory dataset query performance",
+        "Audit trail data retention and access",
+        "Multi-location transfer coordination complexity"
+      ],
+      "priority": "high"
+    },
+    {
+      "test_case_id": "TC-006-009",
+      "task_id": "TASK-039",
+      "story_id": "US-038",
+      "epic_id": "EP-006",
+      "test_type": "security",
+      "description": "Test inventory system security and data protection",
+      "test_steps": [
+        "Test cross-tenant product data isolation prevention",
+        "Test inventory transaction audit logging completeness",
+        "Test product data PII protection and access control",
+        "Test API rate limiting for inventory operations",
+        "Test input validation against injection attacks",
+        "Test file upload security for product images"
+      ],
+      "expected_result": "Inventory system maintains security and tenant data isolation",
+      "test_data": {
+        "security_tests": {
+          "tenant_isolation": "cross_tenant_product_access_prevention",
+          "audit_completeness": "inventory_modification_tracking",
+          "input_validation": "sql_injection_prevention_in_inventory_operations"
+        }
+      },
+      "mocking_requirements": ["Security middleware", "Audit service", "Rate limiter"],
+      "edge_cases": [
+        "Product data enumeration attacks",
+        "Inventory manipulation fraud attempts",
+        "Supply chain data leakage scenarios",
+        "Audit trail tampering prevention",
+        "Image upload vulnerability exploitation"
+      ],
+      "priority": "critical"
+    }
+  ],
+  "metadata": {
+    "total_test_cases": 9,
+    "generated_at": "2025-10-27T15:25:00Z",
+    "generated_by": "test-strategist-agent"
+  }
+}

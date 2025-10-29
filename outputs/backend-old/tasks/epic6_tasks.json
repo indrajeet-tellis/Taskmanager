@@ -1,0 +1,623 @@
+{
+  "project_id": "550e8400-e29b-41d4-a716-446655440005",
+  "epic_id": "EP-006",
+  "tasks": [
+    {
+      "task_id": "TASK-042",
+      "story_id": "US-033",
+      "epic_id": "EP-006",
+      "title": "Create Multi-Category Product Catalog Management",
+      "description": "Implement comprehensive product catalog system with hierarchical categories, product variations, attribute management, and multi-tenant support with search capabilities",
+      "branch_name": "feature/product-catalog-management",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Product catalog management API with full CRUD operations implemented",
+        "Category and subcategory organization system created",
+        "Product variation and attribute management built",
+        "Product image and document storage system implemented",
+        "Cost and pricing management with margin calculations added",
+        "Product search and filtering functionality developed"
+      ],
+      "implementation_steps": [
+        "Create product catalog database schema with categories and variations",
+        "Implement hierarchical category system with unlimited nesting support",
+        "Build product management API with comprehensive CRUD operations",
+        "Create product variation and attribute management system",
+        "Implement product image storage with S3 integration and optimization",
+        "Add cost and pricing management with margin calculation capabilities",
+        "Build product search with full-text and filtering capabilities",
+        "Create product analytics and usage tracking system"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/024_create_product_catalog_schema.sql",
+        "backend/packages/database/src/models/product.model.ts",
+        "backend/packages/database/src/models/product-category.model.ts",
+        "backend/packages/database/src/models/product-variation.model.ts",
+        "backend/apps/api/src/controllers/product-catalog.controller.ts",
+        "backend/apps/api/src/services/product-catalog.service.ts",
+        "backend/apps/api/src/services/product-search.service.ts",
+        "backend/apps/api/src/routes/product-catalog.routes.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "product_categories",
+            "columns": [
+              {"name": "id", "type": "UUID", "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"},
+              {"name": "tenant_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "name", "type": "VARCHAR(255)", "constraints": "NOT NULL"},
+              {"name": "description", "type": "TEXT"},
+              {"name": "parent_category_id", "type": "UUID", "constraints": "FOREIGN KEY"},
+              {"name": "sort_order", "type": "INTEGER", "constraints": "DEFAULT 0"},
+              {"name": "is_active", "type": "BOOLEAN", "constraints": "DEFAULT true"},
+              {"name": "created_at", "type": "TIMESTAMP", "constraints": "DEFAULT CURRENT_TIMESTAMP"}
+            ]
+          },
+          {
+            "name": "products",
+            "columns": [
+              {"name": "id", "type": "UUID", "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"},
+              {"name": "tenant_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "category_id", "type": "UUID", "constraints": "FOREIGN KEY"},
+              {"name": "sku", "type": "VARCHAR(100)", "constraints": "UNIQUE, NOT NULL"},
+              {"name": "name", "type": "VARCHAR(255)", "constraints": "NOT NULL"},
+              {"name": "description", "type": "TEXT"},
+              {"name": "purchase_price", "type": "DECIMAL(10,2)", "constraints": "NOT NULL"},
+              {"name": "selling_price", "type": "DECIMAL(10,2)", "constraints": "NOT NULL"},
+              {"name": "currency", "type": "VARCHAR(3)", "constraints": "NOT NULL"},
+              {"name": "supplier_id", "type": "UUID", "constraints": "FOREIGN KEY"},
+              {"name": "barcode", "type": "VARCHAR(50)"},
+              {"name": "track_stock", "type": "BOOLEAN", "constraints": "DEFAULT true"},
+              {"name": "is_active", "type": "BOOLEAN", "constraints": "DEFAULT true"},
+              {"name": "created_at", "type": "TIMESTAMP", "constraints": "DEFAULT CURRENT_TIMESTAMP"}
+            ]
+          },
+          {
+            "name": "product_variations",
+            "columns": [
+              {"name": "id", "type": "UUID", "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"},
+              {"name": "product_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "sku", "type": "VARCHAR(100)", "constraints": "UNIQUE"},
+              {"name": "attributes", "type": "JSONB", "constraints": "NOT NULL"},
+              {"name": "purchase_price", "type": "DECIMAL(10,2)"},
+              {"name": "selling_price", "type": "DECIMAL(10,2)"},
+              {"name": "barcode", "type": "VARCHAR(50)"},
+              {"name": "created_at", "type": "TIMESTAMP", "constraints": "DEFAULT CURRENT_TIMESTAMP"}
+            ]
+          }
+        ],
+        "indexes": [
+          {"table": "product_categories", "columns": ["tenant_id", "parent_category_id"], "unique": false},
+          {"table": "products", "columns": ["tenant_id", "category_id", "sku"], "unique": false},
+          {"table": "product_variations", "columns": ["product_id", "attributes"], "unique": false}
+        ]
+      },
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/products",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["name", "category_id", "purchase_price", "selling_price"],
+            "properties": {
+              "name": {"type": "string", "minLength": 2},
+              "description": {"type": "string"},
+              "category_id": {"type": "string", "format": "uuid"},
+              "sku": {"type": "string"},
+              "purchase_price": {"type": "number", "minimum": 0},
+              "selling_price": {"type": "number", "minimum": 0}
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-001"],
+      "estimated_hours": 10,
+      "technical_notes": {
+        "patterns": "Catalog pattern, Hierarchical category pattern, Variation pattern",
+        "considerations": [
+          "Design flexible attribute system for various product types",
+          "Implement efficient search with full-text capabilities",
+          "Add image optimization and CDN integration",
+          "Consider barcode generation and scanning integration"
+        ]
+      }
+    },
+    {
+      "task_id": "TASK-043",
+      "story_id": "US-034",
+      "epic_id": "EP-006",
+      "title": "Implement Real-Time Stock Level Tracking",
+      "description": "Create comprehensive inventory tracking system with real-time updates, stock movement logging, low stock alerts, and automated reconciliation capabilities",
+      "branch_name": "feature/real-time-inventory-tracking",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Real-time inventory tracking system with automatic updates implemented",
+        "Stock movement logging and audit trail created",
+        "Inventory adjustment and correction workflow built",
+        "Low stock monitoring and alerting system developed",
+        "Physical inventory counting and reconciliation tools created",
+        "Inventory accuracy reporting and variance analysis implemented"
+      ],
+      "implementation_steps": [
+        "Create inventory tracking database schema with stock levels and movements",
+        "Implement real-time stock level calculation with caching optimization",
+        "Build stock movement logging system with comprehensive audit trail",
+        "Create inventory adjustment workflow with approval processes",
+        "Implement low stock monitoring with multi-channel alerting",
+        "Build physical inventory counting tools with variance analysis",
+        "Add inventory accuracy reporting and KPI tracking",
+        "Create inventory management API with WebSocket integration"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/025_create_inventory_tracking_schema.sql",
+        "backend/packages/database/src/models/inventory.model.ts",
+        "backend/packages/database/src/models/stock-movement.model.ts",
+        "backend/apps/api/src/services/inventory-tracking.service.ts",
+        "backend/apps/api/src/services/stock-movement.service.ts",
+        "backend/apps/api/src/services/inventory-alert.service.ts",
+        "backend/apps/api/src/controllers/inventory.controller.ts",
+        "backend/apps/api/src/routes/inventory.routes.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "inventory",
+            "columns": [
+              {"name": "id", "type": "UUID", "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"},
+              {"name": "tenant_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "product_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "location_id", "type": "UUID", "constraints": "FOREIGN KEY"},
+              {"name": "current_stock", "type": "INTEGER", "constraints": "DEFAULT 0"},
+              {"name": "reserved_stock", "type": "INTEGER", "constraints": "DEFAULT 0"},
+              {"name": "available_stock", "type": "INTEGER", "constraints": "DEFAULT 0"},
+              {"name": "reorder_point", "type": "INTEGER"},
+              {"name": "max_stock", "type": "INTEGER"},
+              {"name": "last_updated", "type": "TIMESTAMP", "constraints": "DEFAULT CURRENT_TIMESTAMP"}
+            ]
+          },
+          {
+            "name": "stock_movements",
+            "columns": [
+              {"name": "id", "type": "UUID", "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"},
+              {"name": "inventory_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "movement_type", "type": "ENUM('purchase', 'sale', 'adjustment', 'transfer', 'usage', 'return')"},
+              {"name": "quantity", "type": "INTEGER", "constraints": "NOT NULL"},
+              {"name": "reference_id", "type": "UUID"},
+              {"name": "reference_type", "type": "VARCHAR(50)"},
+              {"name": "reason", "type": "TEXT"},
+              {"name": "created_by", "type": "UUID", "constraints": "FOREIGN KEY"},
+              {"name": "created_at", "type": "TIMESTAMP", "constraints": "DEFAULT CURRENT_TIMESTAMP"}
+            ]
+          }
+        ],
+        "indexes": [
+          {"table": "inventory", "columns": ["tenant_id", "product_id", "location_id"], "unique": true},
+          {"table": "stock_movements", "columns": ["inventory_id", "created_at"], "unique": false}
+        ]
+      },
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/inventory/adjustments",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["product_id", "quantity", "reason"],
+            "properties": {
+              "product_id": {"type": "string", "format": "uuid"},
+              "quantity": {"type": "integer"},
+              "reason": {"type": "string", "minLength": 5}
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-042"],
+      "estimated_hours": 11,
+      "technical_notes": {
+        "patterns": "Inventory pattern, Audit trail pattern, Real-time tracking pattern",
+        "considerations": [
+          "Implement efficient stock calculation with caching for performance",
+          "Add comprehensive movement logging for audit compliance",
+          "Design low stock alerting with multiple notification channels",
+          "Consider barcode scanning integration for physical counting"
+        ]
+      }
+    },
+    {
+      "task_id": "TASK-044",
+      "story_id": "US-035",
+      "epic_id": "EP-006",
+      "title": "Create Supplier Relationship and Order Management",
+      "description": "Implement comprehensive supplier management system with relationship tracking, purchase order creation, delivery monitoring, and performance analytics",
+      "branch_name": "feature/supplier-order-management",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Supplier management system with relationship tracking implemented",
+        "Purchase order creation and management workflow created",
+        "Order tracking and status monitoring system built",
+        "Delivery receiving and discrepancy resolution tools developed",
+        "Supplier performance analytics and reporting implemented",
+        "Integration with inventory system for automatic updates completed"
+      ],
+      "implementation_steps": [
+        "Create supplier management database schema with relationship tracking",
+        "Implement purchase order workflow with approval processes",
+        "Build order tracking system with status monitoring and notifications",
+        "Create delivery receiving workflow with quality control and discrepancy resolution",
+        "Implement supplier performance scoring and analytics system",
+        "Add integration with inventory system for automatic stock updates",
+        "Build supplier management API with comprehensive functionality",
+        "Create supplier communication and document management system"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/026_create_supplier_schema.sql",
+        "backend/packages/database/src/models/supplier.model.ts",
+        "backend/packages/database/src/models/purchase-order.model.ts",
+        "backend/apps/api/src/services/supplier.service.ts",
+        "backend/apps/api/src/services/purchase-order.service.ts",
+        "backend/apps/api/src/services/supplier-performance.service.ts",
+        "backend/apps/api/src/controllers/supplier.controller.ts",
+        "backend/apps/api/src/routes/supplier.routes.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "suppliers",
+            "columns": [
+              {"name": "id", "type": "UUID", "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"},
+              {"name": "tenant_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "name", "type": "VARCHAR(255)", "constraints": "NOT NULL"},
+              {"name": "contact_email", "type": "VARCHAR(255)"},
+              {"name": "contact_phone", "type": "VARCHAR(20)"},
+              {"name": "address", "type": "JSONB"},
+              {"name": "payment_terms", "type": "VARCHAR(100)"},
+              {"name": "performance_score", "type": "DECIMAL(3,2)", "constraints": "DEFAULT 0.00"},
+              {"name": "is_active", "type": "BOOLEAN", "constraints": "DEFAULT true"},
+              {"name": "created_at", "type": "TIMESTAMP", "constraints": "DEFAULT CURRENT_TIMESTAMP"}
+            ]
+          },
+          {
+            "name": "purchase_orders",
+            "columns": [
+              {"name": "id", "type": "UUID", "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"},
+              {"name": "tenant_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "supplier_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "order_number", "type": "VARCHAR(50)", "constraints": "UNIQUE, NOT NULL"},
+              {"name": "status", "type": "ENUM('draft', 'sent', 'confirmed', 'partial_received', 'received', 'cancelled')"},
+              {"name": "total_amount", "type": "DECIMAL(10,2)", "constraints": "NOT NULL"},
+              {"name": "currency", "type": "VARCHAR(3)", "constraints": "NOT NULL"},
+              {"name": "expected_delivery_date", "type": "DATE"},
+              {"name": "created_by", "type": "UUID", "constraints": "FOREIGN KEY"},
+              {"name": "created_at", "type": "TIMESTAMP", "constraints": "DEFAULT CURRENT_TIMESTAMP"}
+            ]
+          }
+        ],
+        "indexes": [
+          {"table": "suppliers", "columns": ["tenant_id", "is_active"], "unique": false},
+          {"table": "purchase_orders", "columns": ["supplier_id", "status", "created_at"], "unique": false}
+        ]
+      },
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/suppliers",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": {"type": "string", "minLength": 2},
+              "contact_email": {"type": "string", "format": "email"},
+              "payment_terms": {"type": "string"}
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-043"],
+      "estimated_hours": 10,
+      "technical_notes": {
+        "patterns": "Supplier relationship pattern, Purchase order pattern, Performance tracking pattern",
+        "considerations": [
+          "Implement comprehensive supplier relationship management features",
+          "Add purchase order approval workflow with configurable rules",
+          "Design supplier performance metrics and analytics",
+          "Consider EDI integration for major suppliers"
+        ]
+      }
+    },
+    {
+      "task_id": "TASK-045",
+      "story_id": "US-036",
+      "epic_id": "EP-006",
+      "title": "Implement Automated Low Stock Alerts and Reordering",
+      "description": "Create intelligent inventory management system with automated reorder point calculation, demand forecasting, seasonal adjustments, and budget impact analysis",
+      "branch_name": "feature/automated-low-stock-alerts",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Reorder point configuration and management system implemented",
+        "Automated alert system with multiple notification channels created",
+        "Automatic reorder workflow with approval processes implemented",
+        "Demand forecasting and reorder quantity optimization created",
+        "Seasonal adjustment and trend analysis tools built",
+        "Budget impact analysis for reorder recommendations developed"
+      ],
+      "implementation_steps": [
+        "Create reorder point management database schema and configuration system",
+        "Implement automated alert system with multi-channel notification delivery",
+        "Build automatic reorder workflow with approval processes and integration",
+        "Create demand forecasting engine using historical usage data",
+        "Implement seasonal pattern detection and adjustment capabilities",
+        "Add budget impact analysis for reorder recommendations",
+        "Build reorder optimization algorithms with multiple parameters",
+        "Create reorder analytics and reporting dashboard"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/027_create_reorder_schema.sql",
+        "backend/packages/database/src/models/reorder-point.model.ts",
+        "backend/packages/database/src/models/reorder-recommendation.model.ts",
+        "backend/apps/api/src/services/reorder-service.ts",
+        "backend/apps/api/src/services/demand-forecasting.service.ts",
+        "backend/apps/api/src/services/reorder-alert.service.ts",
+        "backend/apps/api/src/controllers/reorder.controller.ts",
+        "backend/apps/api/src/routes/reorder.routes.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "reorder_points",
+            "columns": [
+              {"name": "id", "type": "UUID", "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"},
+              {"name": "inventory_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "reorder_point", "type": "INTEGER", "constraints": "NOT NULL"},
+              {"name": "reorder_quantity", "type": "INTEGER", "constraints": "NOT NULL"},
+              {"name": "lead_time_days", "type": "INTEGER", "constraints": "NOT NULL"},
+              {"name": "safety_stock", "type": "INTEGER", "constraints": "DEFAULT 0"},
+              {"name": "max_stock", "type": "INTEGER"},
+              {"name": "auto_reorder", "type": "BOOLEAN", "constraints": "DEFAULT false"},
+              {"name": "supplier_id", "type": "UUID", "constraints": "FOREIGN KEY"},
+              {"name": "is_active", "type": "BOOLEAN", "constraints": "DEFAULT true"}
+            ]
+          }
+        ],
+        "indexes": [
+          {"table": "reorder_points", "columns": ["inventory_id", "is_active"], "unique": true}
+        ]
+      },
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/reorder-points",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["inventory_id", "reorder_point", "reorder_quantity", "lead_time_days"],
+            "properties": {
+              "inventory_id": {"type": "string", "format": "uuid"},
+              "reorder_point": {"type": "integer", "minimum": 0},
+              "reorder_quantity": {"type": "integer", "minimum": 1},
+              "lead_time_days": {"type": "integer", "minimum": 1}
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-044"],
+      "estimated_hours": 9,
+      "technical_notes": {
+        "patterns": "Reorder pattern, Forecasting pattern, Alert pattern",
+        "considerations": [
+          "Implement intelligent reorder point calculation with multiple factors",
+          "Add seasonal demand forecasting with trend analysis",
+          "Design approval workflow for automatic reorders",
+          "Consider integration with supplier ordering systems"
+        ]
+      }
+    },
+    {
+      "task_id": "TASK-046",
+      "story_id": "US-037",
+      "epic_id": "EP-006",
+      "title": "Create Service-Based Product Usage Tracking",
+      "description": "Implement comprehensive product usage tracking system with service-product relationships, automatic deduction, cost analysis, and performance optimization for salon operations",
+      "branch_name": "feature/service-product-usage-tracking",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Service-product relationship mapping system implemented",
+        "Automatic product usage calculation and deduction engine created",
+        "Service cost analysis and profitability reporting built",
+        "Manual usage recording and adjustment workflow developed",
+        "Usage variance analysis and exception monitoring system implemented",
+        "Service pricing optimization with cost integration tools created"
+      ],
+      "implementation_steps": [
+        "Create service-product relationship database schema with usage templates",
+        "Implement automatic product usage calculation integrated with appointment completion",
+        "Build service cost analysis engine with real-time inventory pricing",
+        "Create manual usage recording workflow with validation and approval",
+        "Implement usage variance detection and alerting system",
+        "Add service profitability analysis with cost allocation",
+        "Build service pricing optimization recommendations",
+        "Create usage analytics and performance tracking dashboard"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/028_create_usage_tracking_schema.sql",
+        "backend/packages/database/src/models/service-product-template.model.ts",
+        "backend/packages/database/src/models/product-usage.model.ts",
+        "backend/apps/api/src/services/product-usage.service.ts",
+        "backend/apps/api/src/services/service-cost.service.ts",
+        "backend/apps/api/src/services/usage-variance.service.ts",
+        "backend/apps/api/src/controllers/product-usage.controller.ts",
+        "backend/apps/api/src/routes/product-usage.routes.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "service_product_templates",
+            "columns": [
+              {"name": "id", "type": "UUID", "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"},
+              {"name": "service_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "product_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "quantity", "type": "DECIMAL(10,2)", "constraints": "NOT NULL"},
+              {"name": "unit_of_measure", "type": "VARCHAR(20)", "constraints": "NOT NULL"},
+              {"name": "is_required", "type": "BOOLEAN", "constraints": "DEFAULT true"},
+              {"name": "created_at", "type": "TIMESTAMP", "constraints": "DEFAULT CURRENT_TIMESTAMP"}
+            ]
+          },
+          {
+            "name": "product_usage_records",
+            "columns": [
+              {"name": "id", "type": "UUID", "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"},
+              {"name": "tenant_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "appointment_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "service_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "product_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "quantity_used", "type": "DECIMAL(10,2)", "constraints": "NOT NULL"},
+              {"name": "cost_per_unit", "type": "DECIMAL(10,2)", "constraints": "NOT NULL"},
+              {"name": "total_cost", "type": "DECIMAL(10,2)", "constraints": "NOT NULL"},
+              {"name": "recorded_by", "type": "UUID", "constraints": "FOREIGN KEY"},
+              {"name": "created_at", "type": "TIMESTAMP", "constraints": "DEFAULT CURRENT_TIMESTAMP"}
+            ]
+          }
+        ],
+        "indexes": [
+          {"table": "service_product_templates", "columns": ["service_id", "product_id"], "unique": true},
+          {"table": "product_usage_records", "columns": ["appointment_id", "product_id"], "unique": false}
+        ]
+      },
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/services/{serviceId}/product-templates",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["product_id", "quantity"],
+            "properties": {
+              "product_id": {"type": "string", "format": "uuid"},
+              "quantity": {"type": "number", "minimum": 0.01},
+              "unit_of_measure": {"type": "string"},
+              "is_required": {"type": "boolean"}
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-045"],
+      "estimated_hours": 8,
+      "technical_notes": {
+        "patterns": "Usage tracking pattern, Cost allocation pattern, Variance analysis pattern",
+        "considerations": [
+          "Implement flexible product usage templates for various service types",
+          "Add real-time cost calculation with current inventory pricing",
+          "Design variance detection algorithms for usage monitoring",
+          "Consider staff performance tracking for product efficiency"
+        ]
+      }
+    },
+    {
+      "task_id": "TASK-047",
+      "story_id": "US-038",
+      "epic_id": "EP-006",
+      "title": "Implement Cost Analysis and Barcode Support",
+      "description": "Create comprehensive inventory cost analysis system with barcode scanning integration, mobile support, multi-location transfers, and performance optimization tools",
+      "branch_name": "feature/cost-analysis-barcode-support",
+      "status": "pending",
+      "acceptance_criteria": [
+        "Inventory cost analysis and reporting system implemented",
+        "Barcode scanning integration for product identification created",
+        "Mobile barcode scanning application for inventory operations built",
+        "Multi-location inventory transfer tracking system created",
+        "Inventory performance metrics and KPI dashboard developed",
+        "Cost optimization recommendations and analysis tools implemented"
+      ],
+      "implementation_steps": [
+        "Create comprehensive cost analysis database schema and calculation system",
+        "Implement barcode generation and scanning integration with validation",
+        "Build mobile-friendly barcode scanning interface with camera support",
+        "Create multi-location inventory transfer workflow with approval processes",
+        "Implement inventory performance metrics calculation and tracking",
+        "Add cost optimization recommendation engine with business rules",
+        "Build cost analysis dashboard with comprehensive reporting",
+        "Create barcode label printing and management system"
+      ],
+      "files_to_modify": [],
+      "files_to_create": [
+        "backend/packages/database/migrations/029_create_cost_analysis_schema.sql",
+        "backend/packages/database/src/models/inventory-cost.model.ts",
+        "backend/packages/database/src/models/inventory-transfer.model.ts",
+        "backend/apps/api/src/services/cost-analysis.service.ts",
+        "backend/apps/api/src/services/barcode-service.ts",
+        "backend/apps/api/src/services/inventory-transfer.service.ts",
+        "backend/apps/api/src/controllers/cost-analysis.controller.ts",
+        "backend/apps/api/src/routes/cost-analysis.routes.ts"
+      ],
+      "database_changes": {
+        "new_tables": [
+          {
+            "name": "inventory_costs",
+            "columns": [
+              {"name": "id", "type": "UUID", "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"},
+              {"name": "inventory_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "cost_type", "type": "ENUM('purchase', 'holding', 'ordering', 'stockout')"},
+              {"name": "amount", "type": "DECIMAL(10,2)", "constraints": "NOT NULL"},
+              {"name": "currency", "type": "VARCHAR(3)", "constraints": "NOT NULL"},
+              {"name": "period_start", "type": "DATE", "constraints": "NOT NULL"},
+              {"name": "period_end", "type": "DATE", "constraints": "NOT NULL"},
+              {"name": "calculated_at", "type": "TIMESTAMP", "constraints": "DEFAULT CURRENT_TIMESTAMP"}
+            ]
+          },
+          {
+            "name": "inventory_transfers",
+            "columns": [
+              {"name": "id", "type": "UUID", "constraints": "PRIMARY KEY, DEFAULT uuid_generate_v4()"},
+              {"name": "tenant_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "product_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "from_location_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "to_location_id", "type": "UUID", "constraints": "NOT NULL, FOREIGN KEY"},
+              {"name": "quantity", "type": "INTEGER", "constraints": "NOT NULL"},
+              {"name": "status", "type": "ENUM('pending', 'approved', 'in_transit', 'completed', 'cancelled')"},
+              {"name": "approved_by", "type": "UUID", "constraints": "FOREIGN KEY"},
+              {"name": "created_at", "type": "TIMESTAMP", "constraints": "DEFAULT CURRENT_TIMESTAMP"}
+            ]
+          }
+        ],
+        "indexes": [
+          {"table": "inventory_costs", "columns": ["inventory_id", "cost_type", "period_start"], "unique": false},
+          {"table": "inventory_transfers", "columns": ["product_id", "status", "created_at"], "unique": false}
+        ]
+      },
+      "api_contracts": [
+        {
+          "endpoint": "POST /api/inventory/transfers",
+          "method": "POST",
+          "request_schema": {
+            "type": "object",
+            "required": ["product_id", "from_location_id", "to_location_id", "quantity"],
+            "properties": {
+              "product_id": {"type": "string", "format": "uuid"},
+              "from_location_id": {"type": "string", "format": "uuid"},
+              "to_location_id": {"type": "string", "format": "uuid"},
+              "quantity": {"type": "integer", "minimum": 1}
+            }
+          }
+        }
+      ],
+      "dependencies": ["TASK-046"],
+      "estimated_hours": 9,
+      "technical_notes": {
+        "patterns": "Cost analysis pattern, Barcode pattern, Transfer pattern",
+        "considerations": [
+          "Implement comprehensive cost calculation including various cost components",
+          "Add barcode generation with multiple format support",
+          "Design mobile-friendly interface for barcode scanning operations",
+          "Consider integration with barcode hardware and mobile devices"
+        ]
+      }
+    }
+  ],
+  "metadata": {
+    "total_tasks": 6,
+    "total_estimated_hours": 57,
+    "generated_at": "2025-10-27T12:35:00Z",
+    "generated_by": "tech-lead-agent"
+  }
+}
