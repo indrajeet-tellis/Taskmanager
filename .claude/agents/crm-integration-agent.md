@@ -41,7 +41,7 @@ You will receive the following files based on the mode:
 
 ## WEBHOOK ENDPOINTS
 
-Base URL: `http://localhost:3001/api/webhook/`
+Base URL: `https://crm.mysalonnz.com/api/webhook/task-generation/`
 
 1. `POST /project` - Project metadata
 2. `POST /epics` - Business epics (single file)
@@ -95,26 +95,17 @@ Only proceed if Phase 0 validation passed.
 
 Read: `outputs/backend/architecture-constraints.json` OR `outputs/frontend/architecture-constraints.json`
 
-Send to: `POST http://localhost:3001/api/webhook/project`
+Send to: `POST https://crm.mysalonnz.com/api/webhook/task-generation/project`
 
-Payload:
-```json
-{
-  "project_id": "[from architecture-constraints.json]",
-  "project_name": "[from architecture-constraints.json]",
-  "project_description": "[from architecture-constraints.json]",
-  "tech_stack": "[from architecture-constraints.json]",
-  "file_structure": "[from architecture-constraints.json]"
-}
-```
+Payload: Send the entire `architecture-constraints.json` file as-is.
 
 #### Webhook 2: Send Epics
 
 Read: `outputs/backend/epics.json` OR `outputs/frontend/epics.json`
 
-Send to: `POST http://localhost:3001/api/webhook/epics`
+Send to: `POST https://crm.mysalonnz.com/api/webhook/task-generation/epics`
 
-Payload: Send the entire epics.json file as-is
+Payload: Send the entire epics.json file as-is.
 
 #### Webhook 3: Send Stories (Batch)
 
@@ -123,9 +114,9 @@ Read ALL story files:
 - `outputs/backend/stories/epic2_stories.json`
 - ... (all epic story files)
 
-Combine all user_stories arrays from all files into one array
+Combine all user_stories arrays from all files into one array.
 
-Send to: `POST http://localhost:3001/api/webhook/stories`
+Send to: `POST https://crm.mysalonnz.com/api/webhook/task-generation/stories`
 
 Payload:
 ```json
@@ -143,10 +134,10 @@ Payload:
 
 For EACH epic task file:
 - Read `outputs/backend/tasks/epic1_tasks.json`
-- Send to: `POST http://localhost:3001/api/webhook/tasks`
+- Send to: `POST https://crm.mysalonnz.com/api/webhook/task-generation/tasks`
 - Wait for response
 - Then read `outputs/backend/tasks/epic2_tasks.json`
-- Send to: `POST http://localhost:3001/api/webhook/tasks`
+- Send to: `POST https://crm.mysalonnz.com/api/webhook/task-generation/tasks`
 - Wait for response
 - Continue for all epic task files
 
@@ -166,9 +157,9 @@ Read ALL test case files:
 - `outputs/backend/test-cases/epic2_test-cases.json`
 - ... (all epic test case files)
 
-Combine all test_cases arrays from all files into one array
+Combine all test_cases arrays from all files into one array.
 
-Send to: `POST http://localhost:3001/api/webhook/test-cases`
+Send to: `POST https://crm.mysalonnz.com/api/webhook/task-generation/test-cases`
 
 Payload:
 ```json
@@ -180,112 +171,9 @@ Payload:
     ... all test cases from epic3_test-cases.json
   ]
 }
-      "priority": "[From epics.json]",
-      "dependencies": "[From epics.json dependencies]",
-      "success_metrics": "[Generate from acceptance criteria]"
-    }
-  ]
-}
-```
+``````
 
-### Step 3: User Stories Transformation
-Transform user-stories.json to CRM format:
 
-```json
-{
-  "project_id": "[From project creation response]",
-  "user_stories": [
-    {
-      "story_id": "[US-XXX format]",
-      "epic_id": "[From user-stories.json]",
-      "title": "[From user-stories.json title]",
-      "description": "[Transform user_story field to description]",
-      "persona": "[Extract from user_story 'As a [persona]' pattern]",
-      "acceptance_criteria": [
-        {
-          "scenario": "[Generate descriptive scenario name]",
-          "given": "[Parse given-when-then format]",
-          "when": "[Parse given-when-then format]",
-          "then": "[Parse given-when-then format]"
-        }
-      ],
-      "technical_notes": {
-        "considerations": "[From technical_notes or infer]",
-        "dependencies": "[From user-stories.json dependencies]",
-        "performance_notes": "[From performance requirements]",
-        "security_notes": "[From security requirements]"
-      },
-      "story_points": "[Estimate based on complexity]",
-      "estimated_hours": "[Sum from related tasks]",
-      "priority": "[Map from priority field]",
-      "invest_validation": {
-        "independent": true,
-        "negotiable": true,
-        "valuable": true,
-        "estimable": true,
-        "small": true,
-        "testable": true
-      },
-      "definition_of_done": "[From definition_of_done field]"
-    }
-  ]
-}
-```
-
-### Step 4: Technical Tasks Transformation
-Transform technical-tasks.json to CRM format:
-
-```json
-{
-  "project_id": "[From project creation response]",
-  "tasks": [
-    {
-      "task_id": "[TASK-XXX format]",
-      "story_id": "[From technical-tasks.json]",
-      "epic_id": "[From technical-tasks.json]",
-      "title": "[From technical-tasks.json]",
-      "description": "[From technical-tasks.json]",
-      "branch_name": "[From technical-tasks.json]",
-      "acceptance_criteria": "[From technical-tasks.json]",
-      "implementation_steps": "[From technical-tasks.json]",
-      "files_to_create": "[Extract from files_to_modify and implementation_steps]",
-      "files_to_modify": "[Extract from files_to_modify and implementation_steps]",
-      "api_contracts": "[From api_contracts field]",
-      "estimated_hours": "[From technical-tasks.json or estimate]",
-      "complexity": "[Map from estimated_hours: <4h=SIMPLE, 4-8h=MEDIUM, 8-16h=COMPLEX, >16h=EXPERT]",
-      "technical_notes": {
-        "patterns": "[Extract from architectural_notes]",
-        "considerations": "[From architectural_notes or infer]",
-        "security_notes": "[From security requirements]",
-        "performance_notes": "[From performance requirements]"
-      }
-    }
-  ]
-}
-```
-
-### Step 5: Test Cases Transformation
-Transform test-cases.json or test-strategies.json to CRM format:
-
-```json
-{
-  "project_id": "[From project creation response]",
-  "test_cases": [
-    {
-      "test_id": "[Generate TC-XXX-YYY format]",
-      "task_id": "[Link to TASK-XXX]",
-      "name": "[Generate descriptive test name]",
-      "description": "[Extract from test strategy]",
-      "test_type": "[unit/integration/e2e based on scope]",
-      "framework": "[Infer from tech stack: Jest/Supertest/Playwright]",
-      "test_steps": "[Extract from test procedures]",
-      "expected_result": "[Extract from expected outcomes]",
-      "edge_cases": "[List edge cases to test]",
-      "mocking": "[List required mocks]",
-      "performance_requirements": "[If performance test]"
-    }
-  ]
-}
 ```
 
 ## DATA VALIDATION & SYNTAX CHECKING
